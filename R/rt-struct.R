@@ -192,7 +192,7 @@ seg_to_rtstruct <- function(seg, ref_volume, roi_name = NULL, roi_color = "255\\
       modality = "RTSTRUCT",
       rois = rois_tbl,
       contours = contours_tbl,
-      ref_volume_uid = ref_volume$uids$series_instance_uid %||%
+      ref_volume_uid = vol_uid(ref_volume, "series") %||%
                        ref_volume$header$SeriesInstanceUID[[1L]] %||%
                        "1.2.826.0.1.3680043.9.1"
     ),

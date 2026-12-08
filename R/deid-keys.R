@@ -78,11 +78,11 @@ dicom_key_provider <- function(mode = c("local", "broker", "ttp"),
       master_key <- key
     } else {
       # Fallback to random 32-byte key
-      if (requireNamespace("openssl", quietly = TRUE)) {
-        master_key <- openssl::rand_bytes(32L)
-      } else {
-        master_key <- as.raw(sample(0:255, 32L, replace = TRUE))
-      }
+      # The master key protects every pseudonym, UID and date shift, so it
+      # must come from a CSPRNG. R's sample() is reproducible after
+      # set.seed() and is not acceptable here.
+      rlang::check_installed("openssl", reason = "to generate a secure random de-identification key.")
+      master_key <- openssl::rand_bytes(32L)
     }
 
     # Derive 5 domain-separated subkeys via HKDF-SHA256

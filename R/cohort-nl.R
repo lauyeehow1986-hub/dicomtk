@@ -20,6 +20,13 @@ validate_readonly_sql <- function(sql) {
     cli::cli_abort("SQL comments and dollar-quoted strings are disallowed in read-only cohort queries.")
   }
 
+  # DuckDB treats a string literal in table position as a file to scan
+  # (replacement scan), e.g. FROM '/etc/passwd'. Quoted identifiers
+  # ("x.csv") are blocked by the index's enable_external_access = false.
+  if (grepl("\\b(FROM|JOIN)\\s*\\(?\\s*'", raw_sql, ignore.case = TRUE, perl = TRUE)) {
+    cli::cli_abort("Quoted table references (file scans) are disallowed in read-only cohort queries.")
+  }
+
   # Mask single-quoted string literals before structural & keyword checks
   masked <- gsub("'([^']|'')*'", "''", raw_sql, perl = TRUE)
   # Strip double quotes around identifiers so quoted function/keyword smuggling ("read_csv"(...)) is caught
@@ -44,9 +51,7 @@ validate_readonly_sql <- function(sql) {
   }
 
   forbidden_fn <- paste0(
-    "\\b(read_csv|read_csv_auto|read_parquet|parquet_scan|read_json|",
-    "read_json_auto|read_text|read_blob|read_xlsx|st_read|",
-    "sqlite_scan|postgres_scan|mysql_scan|iceberg_scan|delta_scan|",
+    "\\b(read_[a-z0-9_]+|[a-z0-9_]+_scan|sniff_csv|query_table|query|st_read|",
     "glob|http_get|getenv|current_setting|duckdb_[a-z0-9_]+|pragma_[a-z0-9_]+)\\s*\\("
   )
   if (grepl(forbidden_fn, masked_no_trail, ignore.case = TRUE, perl = TRUE)) {
@@ -157,6 +162,11 @@ dicom_cohort_nl <- function(index,
       }
       if (!is.null(criteria$max_slice_thickness)) {
         tbl <- tbl[!is.na(tbl$SliceThickness) & tbl$SliceThickness <= criteria$max_slice_thickness, , drop = FALSE]
+      }
+      if (!is.null(criteria$body_part)) {
+        bp_hit <- grepl(criteria$body_part, toupper(tbl$BodyPartExamined), fixed = TRUE) |
+          grepl(criteria$body_part, toupper(tbl$SeriesDescription), fixed = TRUE)
+        tbl <- tbl[bp_hit, , drop = FALSE]
       }
       results <- tibble::as_tibble(tbl)
     }

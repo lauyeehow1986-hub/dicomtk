@@ -1,6 +1,23 @@
 # Internal: safe column extractor with default NA vector
 .idx_col <- function(df, col, default = NA_character_) {
-  if (col %in% names(df)) as.character(df[[col]]) else rep(as.character(default), nrow(df))
+  n <- nrow(df)
+  if (!(col %in% names(df))) {
+    default <- as.character(default)
+    return(if (length(default) == n) default else rep(default, length.out = n))
+  }
+  as.character(df[[col]])
+}
+
+# Internal: like .idx_col(), but NA/empty values also fall back to `default`
+# so grouping by UID never drops instances that lack one.
+.idx_uid <- function(df, col, default) {
+  v <- .idx_col(df, col, default)
+  bad <- is.na(v) | !nzchar(v)
+  if (any(bad)) {
+    default <- rep(as.character(default), length.out = length(v))
+    v[bad] <- default[bad]
+  }
+  v
 }
 
 #' Build a Normalized 3-Table DICOM Archive Index (DuckDB / Parquet / Tibble)
@@ -49,9 +66,9 @@ dicom_index_build <- function(path,
       StudyInstanceUID = character(0), InstanceNumber = integer(0), file = character(0)
     )
   } else {
-    st_uids <- .idx_col(raw_df, "StudyInstanceUID", "unknown_study")
-    se_uids <- .idx_col(raw_df, "SeriesInstanceUID", "unknown_series")
-    sop_uids <- .idx_col(raw_df, "SOPInstanceUID", paste0("sop_", seq_len(n)))
+    st_uids <- .idx_uid(raw_df, "StudyInstanceUID", "unknown_study")
+    se_uids <- .idx_uid(raw_df, "SeriesInstanceUID", "unknown_series")
+    sop_uids <- .idx_uid(raw_df, "SOPInstanceUID", paste0("sop_", seq_len(n)))
     files_v <- .idx_col(raw_df, "file", NA_character_)
     inst_num <- suppressWarnings(as.integer(.idx_col(raw_df, "InstanceNumber", NA_character_)))
 
@@ -119,6 +136,10 @@ dicom_index_build <- function(path,
         DBI::dbExecute(con, sprintf("COPY %s TO '%s' (FORMAT PARQUET)", tname, gsub("'", "''", pq_path)))
       }
     }
+    # Queries only ever need the three in-database tables. Disabling
+    # external access stops DuckDB replacement scans such as
+    # `SELECT * FROM '/path/to/file.csv'` from reading host files.
+    try(DBI::dbExecute(con, "SET enable_external_access = false"), silent = TRUE)
     actual_engine <- "duckdb"
   }
 

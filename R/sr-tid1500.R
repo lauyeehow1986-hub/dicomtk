@@ -83,7 +83,7 @@ compute_recist_diameter_mm <- function(roi_mask, spacing) {
 #' @param patient_name Optional `PatientName (0010,0010)`. Defaults to `"ANONYMOUS"`.
 #' @param patient_id Optional `PatientID (0010,0020)`. Defaults to `"ANON001"`.
 #' @param study_uid Optional `StudyInstanceUID (0020,000D)`. Defaults to
-#'   `vol$uids$study_instance_uid` or a newly generated UID.
+#'   `vol$uids$study_uid` or a newly generated UID.
 #' @param title Report title (`SeriesDescription`). Default is `"Imaging Measurement Report"`.
 #'
 #' @return An S3 object of class `"dicom_sr_tid1500"` containing:
@@ -256,7 +256,7 @@ dicom_sr_tid1500 <- function(vol,
 
   written_path <- NULL
   if (!is.null(out_path)) {
-    st_uid <- study_uid %||% vol$uids$study_instance_uid %||% ""
+    st_uid <- study_uid %||% vol_uid(vol, "study") %||% ""
     meta_tags <- c(
       "SOPClassUID",
       "Modality",
