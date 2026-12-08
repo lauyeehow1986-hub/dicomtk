@@ -55,7 +55,7 @@ dicom_seg <- function(mask, ref_volume, segments = NULL) {
   vol$array <- mask
   vol$mask <- mask
   vol$segments <- tibble::as_tibble(segments)
-  vol$source_volume_uid <- ref_volume$uids$series_instance_uid %||%
+  vol$source_volume_uid <- vol_uid(ref_volume, "series") %||%
                            ref_volume$header$SeriesInstanceUID[[1L]] %||%
                            "1.2.826.0.1.3680043.9.1"
 

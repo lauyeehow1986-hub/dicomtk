@@ -213,7 +213,13 @@ nifti_as_volume <- function(x) {
       if (!is.numeric(ps) || length(ps) < 2L || any(!is.finite(ps[1:2]))) ps <- c(1, 1)
       st <- attr(x$volume, "slice_thickness")
       if (!is.numeric(st) || length(st) < 1L || !is.finite(st[1L])) st <- 1
-      aff <- diag(c(ps[1L], ps[2L], st[1L], 1))
+      # Array index 1 walks down rows (along the column direction, +y in LPS
+      # for the default IOP) by the row spacing ps[1]; index 2 walks along
+      # the row direction (+x) by the column spacing ps[2].
+      aff <- diag(4)
+      aff[1:3, 1L] <- c(0, ps[1L], 0)
+      aff[1:3, 2L] <- c(ps[2L], 0, 0)
+      aff[3L, 3L] <- st[1L]
     }
     meta <- if (inherits(x$metadata, "data.frame")) x$metadata else NULL
     return(new_dicom_volume(

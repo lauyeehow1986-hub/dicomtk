@@ -79,8 +79,12 @@ dicom_llm <- function(provider = c("ollama", "openai", "anthropic", "custom", "o
     )
   }
 
-  is_local <- provider %in% c("ollama", "offline") ||
-              grepl("^https?://(localhost|127\\.0\\.0\\.1)", base_url, ignore.case = TRUE)
+  # OLLAMA_HOST is commonly set without a scheme (e.g. "127.0.0.1:11434").
+  if (provider == "ollama" && !grepl("^[A-Za-z][A-Za-z0-9+.-]*://", base_url)) {
+    base_url <- paste0("http://", base_url)
+  }
+
+  is_local <- provider == "offline" || llm_url_is_local(base_url)
 
   structure(
     list(
@@ -252,4 +256,22 @@ ollama_list_models <- function(base_url = Sys.getenv("OLLAMA_HOST", unset = "htt
   }, error = function(e) {
     tibble::tibble(name = character(), size_gb = numeric(), modified_at = character())
   })
+}
+
+# TRUE only when the URL's host is a loopback address. Matching on the parsed
+# host (not a prefix regex) keeps hosts such as "localhost.example.com" or a
+# remote Ollama server from being treated as local.
+llm_url_is_local <- function(url) {
+  host <- tryCatch(httr2::url_parse(url)$hostname, error = function(e) NULL)
+  if (is.null(host) || length(host) == 0L || is.na(host)) return(FALSE)
+  host <- tolower(gsub("^\\[|\\]$", "", host))
+  host %in% c("localhost", "::1") || grepl("^127(\\.[0-9]{1,3}){3}$", host)
+}
+
+# Warn once per call when PHI may leave the machine un-anonymized.
+llm_warn_phi <- function(llm) {
+  if (!isTRUE(llm$is_local) && !isTRUE(llm$anonymize)) {
+    cli::cli_alert_warning("Sending un-anonymized DICOM metadata to a remote LLM endpoint!")
+  }
+  invisible(NULL)
 }

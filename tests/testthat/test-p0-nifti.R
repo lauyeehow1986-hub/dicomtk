@@ -317,6 +317,10 @@ test_that("write_nifti accepts legacy v0.1.0 dicom_series objects without $affin
   # column spacing (0.75) on i, row spacing (0.5) on j, slice thickness on k
   sf <- as_plain_matrix(RNifti::xform(nii))
   expect_equal(sqrt(colSums(sf[1:3, 1:3]^2)), c(0.75, 0.5, 2), tolerance = 1e-6)
+  # ...and, as in read_dicom_volume()'s no-IOP fallback, columns run along x
+  # and rows along y (not transposed in world space)
+  expect_equal(abs(sf[1:3, 1L]), c(0.75, 0, 0), tolerance = 1e-6)
+  expect_equal(abs(sf[1:3, 2L]), c(0, 0.5, 0), tolerance = 1e-6)
 })
 
 test_that("write_nifti appends .nii to extensionless paths and returns the real file for every backend", {

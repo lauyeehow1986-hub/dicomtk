@@ -112,6 +112,14 @@ bool cpp_write_dicom_raw_pixels(
   dicomtk::upsert_tag(dcm, 0x0028, 0x0103, std::to_string(pixel_representation));
   dicomtk::upsert_tag(dcm, 0x0062, 0x0001, "BINARY");
 
+  // The new payload is native 1-bit data: drop any encapsulated (e.g. JPEG)
+  // fragments inherited from the source so they are not written instead.
+  dcm.encapsulated_pixels = false;
+  dcm.pixel_fragments.clear();
+  dcm.transfer_syntax = "1.2.840.10008.1.2.1";
+  dcm.explicit_vr = true;
+  dcm.big_endian = false;
+
   // Replace pixel payload
   dcm.pixel_data.resize(raw_pixel_bytes.size());
   std::memcpy(dcm.pixel_data.data(), raw_pixel_bytes.begin(), raw_pixel_bytes.size());

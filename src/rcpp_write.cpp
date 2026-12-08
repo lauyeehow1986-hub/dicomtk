@@ -237,11 +237,20 @@ bool write_dicom_file(const DcmParsedFile& dcm, const std::string& out_path) {
   std::sort(meta_elems.begin(), meta_elems.end(), cmp);
   std::sort(body_elems.begin(), body_elems.end(), cmp);
 
+  // The dataset below is always encoded as Explicit VR Little Endian, and
+  // native pixel data is written uncompressed. Only keep the parsed transfer
+  // syntax when encapsulated fragments are re-emitted as-is; otherwise an
+  // Implicit VR / deflated source would be labelled with a syntax that does
+  // not match the bytes written.
+  const bool write_fragments = dcm.encapsulated_pixels && !dcm.pixel_fragments.empty();
+  const std::string out_ts = write_fragments ? dcm.transfer_syntax
+                                             : std::string("1.2.840.10008.1.2.1");
+
   // Ensure (0002,0010) TransferSyntaxUID is present in meta_elems
   bool has_ts = false;
   for (auto& m : meta_elems) {
     if (m.element == 0x0010) {
-      m.value_str = dcm.transfer_syntax;
+      m.value_str = out_ts;
       m.raw_bytes.clear();
       has_ts = true;
     }
@@ -251,7 +260,7 @@ bool write_dicom_file(const DcmParsedFile& dcm, const std::string& out_path) {
     ts_el.group = 0x0002;
     ts_el.element = 0x0010;
     ts_el.vr = "UI";
-    ts_el.value_str = dcm.transfer_syntax;
+    ts_el.value_str = out_ts;
     meta_elems.push_back(ts_el);
     std::sort(meta_elems.begin(), meta_elems.end(), cmp);
   }
@@ -287,7 +296,7 @@ bool write_dicom_file(const DcmParsedFile& dcm, const std::string& out_path) {
   }
 
   // Write Pixel Data (7FE0,0010) if present
-  if (dcm.encapsulated_pixels && !dcm.pixel_fragments.empty()) {
+  if (write_fragments) {
     append_u16_le(file_buf, 0x7FE0);
     append_u16_le(file_buf, 0x0010);
     file_buf.push_back('O');

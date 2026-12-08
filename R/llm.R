@@ -19,9 +19,7 @@ dicom_summarize <- function(path, llm = dicom_llm("ollama")) {
   if (length(path) != 1L || !file.exists(path)) {
     rlang::abort("`path` must be a single existing DICOM file path.")
   }
-  if (!llm$is_local && !llm$anonymize) {
-    cli::cli_alert_warning("Sending un-anonymized DICOM metadata to a remote LLM endpoint!")
-  }
+  llm_warn_phi(llm)
 
   ctx <- prepare_llm_metadata_context(path, anonymize = llm$anonymize)
   sys_prompt <- paste(
@@ -95,6 +93,7 @@ dicom_describe_image <- function(path,
     rlang::abort("`path` must be a single existing DICOM file path.")
   }
 
+  llm_warn_phi(llm)
   png_path <- dicom_to_png(path, frame = frame, window = window)
   on.exit(unlink(png_path), add = TRUE)
   raw_png <- readBin(png_path, what = "raw", n = file.info(png_path)$size)
@@ -238,6 +237,7 @@ dicom_ask <- function(path,
   if (missing(question) || !is.character(question) || !nzchar(trimws(question))) {
     rlang::abort("`question` must be a non-empty character string.")
   }
+  llm_warn_phi(llm)
 
   ctx <- prepare_llm_metadata_context(path, anonymize = llm$anonymize)
   stats <- compute_pixel_summary_stats(path, frame = 1L)
@@ -275,9 +275,10 @@ dicom_ask <- function(path,
     hay <- tolower(paste(hdr$keyword, hdr$name, hdr$tag))
     scores <- rep(0L, nrow(hdr))
     for (t in tokens) scores <- scores + as.integer(grepl(t, hay, fixed = TRUE))
-    hits <- hdr[scores > 0L & nzchar(hdr$value), , drop = FALSE]
+    keep <- scores > 0L & !is.na(hdr$value) & nzchar(hdr$value)
+    hits <- hdr[keep, , drop = FALSE]
     if (nrow(hits) > 0L) {
-      top <- utils::head(hits[order(scores[scores > 0L], decreasing = TRUE), , drop = FALSE], 5L)
+      top <- utils::head(hits[order(scores[keep], decreasing = TRUE), , drop = FALSE], 5L)
       return(paste(sprintf("%s (%s): %s", top$name, top$tag, top$value), collapse = "; "))
     }
   }
