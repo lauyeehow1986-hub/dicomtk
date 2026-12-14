@@ -218,3 +218,36 @@ bool cpp_dcm_transcode_rle(const std::string& in_path,
     return dicomtk::write_dicom_file(dcm, out_path);
   }
 }
+
+// Decompress any transfer syntax whose decoder is registered with the linked
+// DCMTK library (JPEG baseline/extended/lossless, JPEG-LS, RLE, ...) into
+// Explicit VR Little Endian. Only available when compiled against DCMTK.
+// [[Rcpp::export]]
+bool cpp_dcmtk_lib_decompress(const std::string& in_path,
+                              const std::string& out_path) {
+#ifdef DICOMTK_HAVE_DCMTK
+  std::unique_ptr<DcmFileFormat> ff(new DcmFileFormat());
+  OFCondition cond = ff->loadFile(in_path.c_str());
+  if (cond.bad()) {
+    Rcpp::stop("DCMTK could not read '" + in_path + "': " + cond.text());
+  }
+  DcmDataset* ds = ff->getDataset();
+  cond = ds->chooseRepresentation(EXS_LittleEndianExplicit, NULL);
+  if (cond.bad()) {
+    Rcpp::stop("DCMTK could not decompress '" + in_path + "': " + cond.text());
+  }
+  if (!ds->canWriteXfer(EXS_LittleEndianExplicit)) {
+    Rcpp::stop("No registered DCMTK decoder for the transfer syntax of '" + in_path + "'.");
+  }
+  // Drop any stale encapsulated-pixel bookkeeping before saving.
+  ds->removeAllButCurrentRepresentations();
+  cond = ff->saveFile(out_path.c_str(), EXS_LittleEndianExplicit);
+  if (cond.bad()) {
+    Rcpp::stop("DCMTK could not write '" + out_path + "': " + cond.text());
+  }
+  return true;
+#else
+  Rcpp::stop("dicomtk was not compiled against the DCMTK library.");
+  return false;
+#endif
+}

@@ -113,6 +113,7 @@ dcmj2pnm <- function(file, outfile = tempfile(fileext = ".png"), opts = "--write
 #' @rdname legacy-dcmtk
 #' @export
 dcmdjpeg <- function(file, outfile = tempfile(fileext = ".dcm"), ...) {
+  # JPEG decoding is delegated to DCMTK (linked library or `dcmdjpeg` binary).
   dicom_decompress(path = file, out_path = outfile)
 }
 

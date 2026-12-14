@@ -20,7 +20,7 @@ if [ -d "src/dcmtk" ] && [ -n "${DICOMTK_BUILD_DCMTK}" ]; then
       -DCMAKE_POSITION_INDEPENDENT_CODE=ON && \
       cmake --build . --parallel 2)
     if [ -f "src/dcmtk-build/lib/libdcmdata.a" ]; then
-      PKG_CPPFLAGS="${PKG_CPPFLAGS} -DDICOMTK_HAVE_DCMTK -Isrc/dcmtk-build/config/include -Isrc/dcmtk/ofstd/include -Isrc/dcmtk/oflog/include -Isrc/dcmtk/dcmdata/include -Isrc/dcmtk/dcmimgle/include -Isrc/dcmtk/dcmimage/include -Isrc/dcmtk/dcmjpeg/include -Isrc/dcmtk/dcmjpls/include -Isrc/dcmtk/dcmnet/include -Isrc/dcmtk/dcmsr/include -Isrc/dcmtk/dcmiod/include -Isrc/dcmtk/dcmfg/include -Isrc/dcmtk/dcmrt/include -Isrc/dcmtk/dcmseg/include -Isrc/dcmtk/dcmpmap/include -Isrc/dcmtk/dcmtract/include -Isrc/dcmtk/dcmect/include"
+      PKG_CPPFLAGS="${PKG_CPPFLAGS} -DDICOMTK_HAVE_DCMTK -Isrc/dcmtk-build/config/include -Isrc/dcmtk/ofstd/include -Isrc/dcmtk/oflog/include -Isrc/dcmtk/dcmdata/include -Isrc/dcmtk/dcmimgle/include -Isrc/dcmtk/dcmimage/include -Isrc/dcmtk/dcmjpeg/include -Isrc/dcmtk/dcmjpls/include -DDICOMTK_HAVE_DCMJPLS -Isrc/dcmtk/dcmnet/include -Isrc/dcmtk/dcmsr/include -Isrc/dcmtk/dcmiod/include -Isrc/dcmtk/dcmfg/include -Isrc/dcmtk/dcmrt/include -Isrc/dcmtk/dcmseg/include -Isrc/dcmtk/dcmpmap/include -Isrc/dcmtk/dcmtract/include -Isrc/dcmtk/dcmect/include"
       PKG_LIBS="-Lsrc/dcmtk-build/lib -ldcmrt -ldcmseg -ldcmpmap -ldcmtract -ldcmect -ldcmsr -ldcmiod -ldcmfg -ldcmnet -ldcmjpls -ldcmtkcharls -ldcmjpeg -lijg8 -lijg12 -lijg16 -ldcmimage -ldcmimgle -ldcmdata -loflog -loficonv -lofstd -lz -lpthread"
     fi
   fi

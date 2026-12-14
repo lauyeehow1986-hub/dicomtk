@@ -59,6 +59,7 @@ reference:
       - is_dicom
       - have_dcmtk
       - dicom_info
+      - dicom_capabilities
       - dicom_sync_upstream
 
   - title: "Synthetic Modality Phantoms"
@@ -125,6 +126,7 @@ reference:
       - dcm2pdf
       - dicom_compress
       - dicom_decompress
+      - dicom_codecs
 
   - title: "PACS Networking & Worklists"
     desc: "DIMSE C-ECHO, C-FIND, C-GET, C-STORE, local index DB, worklists, and TLS."
