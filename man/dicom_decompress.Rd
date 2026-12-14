@@ -4,20 +4,45 @@
 \alias{dicom_decompress}
 \title{Decompress an Encapsulated DICOM File}
 \usage{
-dicom_decompress(path, out_path = tempfile(fileext = ".dcm"))
+dicom_decompress(
+  path,
+  out_path = tempfile(fileext = ".dcm"),
+  backend = c("auto", "native", "library", "cli")
+)
 }
 \arguments{
 \item{path}{Input compressed DICOM file path.}
 
 \item{out_path}{Output uncompressed DICOM file path. Defaults to a temporary
 \code{.dcm} file.}
+
+\item{backend}{Decoder to use: \code{"auto"} (default; native, then DCMTK
+library, then DCMTK command-line tools), \code{"native"}, \code{"library"}, or
+\code{"cli"}.}
 }
 \value{
 Invisibly returns \code{out_path}.
 }
 \description{
-Decompresses RLE-compressed (or encapsulated) DICOM files into standard
-Explicit VR Little Endian (\verb{1.2.840.10008.1.2.1}) uncompressed DICOM format.
+Decompresses an encapsulated DICOM file into standard Explicit VR Little
+Endian (\verb{1.2.840.10008.1.2.1}) uncompressed DICOM.
+}
+\details{
+The decoder is chosen from the file's transfer syntax:
+\itemize{
+\item \strong{Native} (always available): RLE Lossless (\verb{1.2.840.10008.1.2.5}) and
+files that are already uncompressed.
+\item \strong{DCMTK library}: when \code{dicomtk} was compiled against DCMTK (see
+\code{\link[=dicom_codecs]{dicom_codecs()}}), any transfer syntax with a registered DCMTK decoder,
+e.g. JPEG Baseline/Extended/Lossless and JPEG-LS, is decoded in-process.
+\item \strong{DCMTK command-line tools}: otherwise the DCMTK installation on your
+system is used (\code{dcmdjpeg} for JPEG, \code{dcmdjpls} for JPEG-LS, \code{dcmdrle}
+for RLE, \code{dcmconv} for Deflated). Binaries are looked up in
+\code{getOption("dicomtk.dcmtk_bin")}, then the \code{DCMTK_BIN} environment
+variable, then the \code{PATH}.
+}
+
+So JPEG-compressed images decode with whatever your DCMTK supports.
 }
 \examples{
 dcm_file <- system.file("extdata", "example.dcm", package = "dicomtk")
@@ -25,4 +50,7 @@ rle_file <- dicom_compress(dcm_file)
 dec_file <- dicom_decompress(rle_file)
 is_dicom(dec_file)
 unlink(c(rle_file, dec_file))
+}
+\seealso{
+\code{\link[=dicom_codecs]{dicom_codecs()}} to list which transfer syntaxes can be decoded.
 }
