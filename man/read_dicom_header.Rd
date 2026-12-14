@@ -7,9 +7,11 @@
 read_dicom_header(
   file,
   replace_names = FALSE,
-  add_opts = NULL,
+  add_opts = lifecycle::deprecated(),
   verbose = FALSE,
   wide = FALSE,
+  path = lifecycle::deprecated(),
+  fail_on_nonzero_exit = lifecycle::deprecated(),
   ...
 )
 }
@@ -20,14 +22,21 @@ read_dicom_header(
 tag names are automatically resolved against the built-in DCMTK 3.7.1
 dictionary.}
 
-\item{add_opts}{Character vector of options (ignored in native C++ mode,
-kept for backward compatibility).}
+\item{add_opts}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} DCMTK \code{dcmdump} flags.
+A non-empty value is an error; \code{dicomtk} does not call DCMTK programs.}
 
 \item{verbose}{Logical. Print progress information. Default is \code{FALSE}.}
 
 \item{wide}{Logical. Return wide format (1 row per file). Default is \code{FALSE}.}
 
-\item{...}{Additional arguments passed to \code{\link[=read_dicom]{read_dicom()}}.}
+\item{path}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Directory to search with the
+glob pattern in \code{file} (default \code{"*.dcm"}), recursing if \code{recursive = TRUE}.
+Pass file or directory paths as \code{file} instead.}
+
+\item{fail_on_nonzero_exit}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Ignored.}
+
+\item{...}{Additional arguments passed to \code{\link[=read_dicom]{read_dicom()}}, such as
+\code{recursive}.}
 }
 \value{
 A \link[tibble:tibble]{tibble::tibble} containing the parsed DICOM header elements.
@@ -37,6 +46,12 @@ Reads the header elements of one or more DICOM files into a tidy tibble.
 Compatible with both \code{dicomtk} tidy pipelines and legacy \code{dcmtk::read_dicom_header()}
 arguments.
 }
+\section{Migrating from \code{dcmtk}}{
+
+A glob pattern in \code{file} (e.g. \code{"*.dcm"}) is expanded with \code{\link[=Sys.glob]{Sys.glob()}}
+with a deprecation warning; pass explicit paths or a directory instead.
+}
+
 \examples{
 dcm_file <- system.file("extdata", "example.dcm", package = "dicomtk")
 read_dicom_header(dcm_file)
