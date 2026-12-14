@@ -17,6 +17,10 @@ cpp_dcm_transcode_rle <- function(in_path, out_path, compress = TRUE) {
     .Call(`_dicomtk_cpp_dcm_transcode_rle`, in_path, out_path, compress)
 }
 
+cpp_dcmtk_lib_decompress <- function(in_path, out_path) {
+    .Call(`_dicomtk_cpp_dcmtk_lib_decompress`, in_path, out_path)
+}
+
 cpp_hmac_sha256_hex <- function(key, data) {
     .Call(`_dicomtk_cpp_hmac_sha256_hex`, key, data)
 }
@@ -69,8 +73,16 @@ cpp_dcmtk_version <- function() {
     .Call(`_dicomtk_cpp_dcmtk_version`)
 }
 
+cpp_dcmtk_linked <- function() {
+    .Call(`_dicomtk_cpp_dcmtk_linked`)
+}
+
 cpp_dict_lookup <- function(query) {
     .Call(`_dicomtk_cpp_dict_lookup`, query)
+}
+
+cpp_dcmtk_has_jpls <- function() {
+    .Call(`_dicomtk_cpp_dcmtk_has_jpls`)
 }
 
 cpp_dicom_echo <- function(host, port, called_ae = "ANY-SCP", calling_ae = "DICOMTK", timeout_ms = 5000L) {

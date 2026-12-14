@@ -125,6 +125,7 @@ reference:
       - dcm2pdf
       - dicom_compress
       - dicom_decompress
+      - dicom_codecs
 
   - title: "PACS Networking & Worklists"
     desc: "DIMSE C-ECHO, C-FIND, C-GET, C-STORE, local index DB, worklists, and TLS."
