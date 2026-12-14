@@ -4,7 +4,13 @@
 \alias{dcm2xml}
 \title{Convert a DICOM File to XML (Native DICOM Model PS3.19)}
 \usage{
-dcm2xml(file, out_path = NULL, opts = "", ...)
+dcm2xml(
+  file,
+  out_path = NULL,
+  opts = lifecycle::deprecated(),
+  outfile = lifecycle::deprecated(),
+  ...
+)
 }
 \arguments{
 \item{file}{Path to input DICOM file.}
@@ -13,8 +19,11 @@ dcm2xml(file, out_path = NULL, opts = "", ...)
 to a temporary \code{.xml} file and returns its path (with the XML string
 attached as attribute \code{"xml"}).}
 
-\item{opts}{Optional arguments (ignored in native C++ mode, kept for legacy
-compatibility).}
+\item{opts}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} DCMTK \code{dcm2xml} command-line
+flags. A non-empty value is an error; \code{dicomtk} does not call DCMTK
+programs.}
+
+\item{outfile}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{out_path}.}
 
 \item{...}{Additional unused arguments.}
 }

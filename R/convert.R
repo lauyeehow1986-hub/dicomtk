@@ -84,8 +84,10 @@ dicom_to_nifti <- function(path, out_path = NULL) {
 #' @param out_path Optional output `.xml` file path. If `NULL` (default), writes
 #'   to a temporary `.xml` file and returns its path (with the XML string
 #'   attached as attribute `"xml"`).
-#' @param opts Optional arguments (ignored in native C++ mode, kept for legacy
-#'   compatibility).
+#' @param opts `r lifecycle::badge("deprecated")` DCMTK `dcm2xml` command-line
+#'   flags. A non-empty value is an error; `dicomtk` does not call DCMTK
+#'   programs.
+#' @param outfile `r lifecycle::badge("deprecated")` Use `out_path`.
 #' @param ... Additional unused arguments.
 #'
 #' @return Character string of the output `.xml` file path.
@@ -95,7 +97,12 @@ dicom_to_nifti <- function(path, out_path = NULL) {
 #' xml_file <- dcm2xml(dcm_file)
 #' head(readLines(xml_file), 10)
 #' unlink(xml_file)
-dcm2xml <- function(file, out_path = NULL, opts = "", ...) {
+dcm2xml <- function(file,
+                    out_path = NULL,
+                    opts = lifecycle::deprecated(),
+                    outfile = lifecycle::deprecated(),
+                    ...) {
+  out_path <- legacy_out_path("dcm2xml", out_path, missing(out_path), opts, outfile)
   if (length(file) != 1L || !file.exists(file)) {
     rlang::abort("`file` must be a single existing DICOM file path.")
   }
@@ -114,12 +121,23 @@ dcm2xml <- function(file, out_path = NULL, opts = "", ...) {
 #'
 #' @param file Path to an Encapsulated PDF DICOM file.
 #' @param out_path Output `.pdf` path. Defaults to a temporary `.pdf` file.
-#' @param opts Optional arguments (kept for legacy compatibility).
+#' @param opts `r lifecycle::badge("deprecated")` DCMTK `dcm2pdf` command-line
+#'   flags. A non-empty value is an error; `dicomtk` does not call DCMTK
+#'   programs.
+#' @param outfile `r lifecycle::badge("deprecated")` Use `out_path`.
 #' @param ... Additional unused arguments.
 #'
 #' @return Character string of the output `.pdf` file path.
 #' @export
-dcm2pdf <- function(file, out_path = tempfile(fileext = ".pdf"), opts = "", ...) {
+dcm2pdf <- function(file,
+                    out_path = tempfile(fileext = ".pdf"),
+                    opts = lifecycle::deprecated(),
+                    outfile = lifecycle::deprecated(),
+                    ...) {
+  out_path <- legacy_out_path("dcm2pdf", out_path, missing(out_path), opts, outfile)
+  if (is.null(out_path)) {
+    out_path <- tempfile(fileext = ".pdf")
+  }
   if (length(file) != 1L || !file.exists(file)) {
     rlang::abort("`file` must be a single existing DICOM file path.")
   }
