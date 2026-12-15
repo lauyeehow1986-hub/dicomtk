@@ -13,3 +13,33 @@ compare `dicomtk` against an independent implementation.
 Regenerate from the package root with:
 
     python3 tools/make_fixtures.py
+
+## Conformance files (downloaded, not bundled)
+
+`tests/testthat/test-conformance.R` assesses dicomtk against 38 third-party
+reference files from pydicom, pydicom-data and highdicom (all MIT). They cover:
+- RT Structure Set, RT Dose and RT Plan;
+- SR, SEG (binary, fractional, overlapping), WSI and bulk annotations;
+- waveforms, overlays, Modality/VOI LUT sequences and Float Pixel Data;
+- private and UN sequences;
+- ISO 2022 character sets;
+- every compressed transfer syntax.
+
+These files are not shipped in the package. To fetch them into the user
+cache, run:
+
+    Rscript tools/download_fixtures.R
+
+The manifest is `dicomtk_conformance_manifest()` in
+`tests/testthat/helper-fixtures.R`. The pydicom-decoded expected values are
+in `tests/testthat/fixtures/conformance_expected.json`; to regenerate them,
+run:
+
+    python3 tools/make_conformance_expected.py
+
+Each test skips when its file has not been downloaded.
+
+`tests/testthat/test-generated-encodings.R` makes JPEG (.50/.51/.57/.70),
+JPEG-LS (.80/.81), JPEG 2000 (.90), RLE, DICOMDIR, encapsulated PDF and GSPS
+files at test time, using the DCMTK and GDCM command-line tools. Each test
+skips when its tool is not installed.

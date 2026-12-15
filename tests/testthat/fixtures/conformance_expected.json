@@ -1,0 +1,729 @@
+{
+ "files": {
+  "chr_h31": {
+   "bits_allocated": 8,
+   "columns": 32,
+   "frame1": {
+    "max": 255.0,
+    "min": 0.0,
+    "shape": [
+     32,
+     32
+    ],
+    "sum": 141765.0,
+    "sumsq": 30583227.0
+   },
+   "frames": 1,
+   "modality": "OT",
+   "patient_name": "Yamada^Tarou=山田^太郎=やまだ^たろう",
+   "photometric": "MONOCHROME2",
+   "rows": 32,
+   "samples_per_pixel": 1,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.7",
+   "specific_character_set": [
+    "",
+    "ISO 2022 IR 87"
+   ],
+   "transfer_syntax": "1.2.840.10008.1.2.1"
+  },
+  "chr_i2": {
+   "bits_allocated": 8,
+   "columns": 32,
+   "frame1": {
+    "max": 255.0,
+    "min": 0.0,
+    "shape": [
+     32,
+     32
+    ],
+    "sum": 141765.0,
+    "sumsq": 30583227.0
+   },
+   "frames": 1,
+   "modality": "OT",
+   "patient_name": "Hong^Gildong=洪^吉洞=홍^길동",
+   "photometric": "MONOCHROME2",
+   "rows": 32,
+   "samples_per_pixel": 1,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.7",
+   "specific_character_set": [
+    "",
+    "ISO 2022 IR 149"
+   ],
+   "transfer_syntax": "1.2.840.10008.1.2.1"
+  },
+  "chr_sq_encoding": {
+   "modality": null,
+   "patient_name": null,
+   "sop_class_uid": null,
+   "specific_character_set": "ISO_IR 192",
+   "transfer_syntax": "1.2.840.10008.1.2.1"
+  },
+  "chr_x2": {
+   "bits_allocated": 8,
+   "columns": 32,
+   "frame1": {
+    "max": 255.0,
+    "min": 0.0,
+    "shape": [
+     32,
+     32
+    ],
+    "sum": 141765.0,
+    "sumsq": 30583227.0
+   },
+   "frames": 1,
+   "modality": "OT",
+   "patient_name": "Wang^XiaoDong=王^小东",
+   "photometric": "MONOCHROME2",
+   "rows": 32,
+   "samples_per_pixel": 1,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.7",
+   "specific_character_set": "GB18030",
+   "transfer_syntax": "1.2.840.10008.1.2.1"
+  },
+  "color_pl": {
+   "bits_allocated": 8,
+   "columns": 256,
+   "frame1": {
+    "max": 248.0,
+    "min": 16.0,
+    "shape": [
+     120,
+     256,
+     3
+    ],
+    "sum": 3931744.0,
+    "sumsq": 270930944.0
+   },
+   "frames": 1,
+   "modality": "US",
+   "patient_name": "Anonymized",
+   "photometric": "RGB",
+   "rows": 120,
+   "samples_per_pixel": 3,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.6",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2.1"
+  },
+  "examples_palette": {
+   "bits_allocated": 8,
+   "columns": 800,
+   "frame1": {
+    "max": 255.0,
+    "min": 0.0,
+    "shape": [
+     350,
+     800
+    ],
+    "sum": 15024554.0,
+    "sumsq": 3441162504.0
+   },
+   "frame1_rgb": {
+    "max": 65280.0,
+    "min": 0.0,
+    "shape": [
+     350,
+     800,
+     3
+    ],
+    "sum": 4406822400.0,
+    "sumsq": 138760900182016.0
+   },
+   "frames": 1,
+   "modality": "US",
+   "patient_name": "OB^^^^",
+   "photometric": "PALETTE COLOR",
+   "rows": 350,
+   "samples_per_pixel": 1,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.6.1",
+   "specific_character_set": "ISO_IR 100",
+   "transfer_syntax": "1.2.840.10008.1.2.1"
+  },
+  "explvr_bigend_nometa": {
+   "modality": "RTPLAN",
+   "patient_name": null,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.481.8",
+   "specific_character_set": "ISO_IR 100",
+   "transfer_syntax": null
+  },
+  "hd_sr_document": {
+   "modality": "SR",
+   "n_content_items": 8,
+   "patient_name": "CompressedSamples^CT1",
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.88.34",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2.1"
+  },
+  "htj2k_lossless_rgb": {
+   "bits_allocated": 8,
+   "columns": 640,
+   "frame1": {
+    "max": 255.0,
+    "min": 0.0,
+    "shape": [
+     480,
+     640,
+     3
+    ],
+    "sum": 117137474.0,
+    "sumsq": 18184735238.0
+   },
+   "frames": 1,
+   "modality": null,
+   "patient_name": null,
+   "photometric": "RGB",
+   "rows": 480,
+   "samples_per_pixel": 3,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.7",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2.4.201"
+  },
+  "image_dfl": {
+   "bits_allocated": 8,
+   "columns": 512,
+   "frame1": {
+    "max": 255.0,
+    "min": 0.0,
+    "shape": [
+     512,
+     512
+    ],
+    "sum": 33322688.0,
+    "sumsq": 5509801660.0
+   },
+   "frames": 1,
+   "modality": "OT",
+   "patient_name": "^^^^",
+   "photometric": "MONOCHROME2",
+   "rows": 512,
+   "samples_per_pixel": 1,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.7",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2.1.99"
+  },
+  "j2k": {
+   "bits_allocated": 16,
+   "columns": 256,
+   "frame1": {
+    "max": 245.0,
+    "min": -30.0,
+    "shape": [
+     1024,
+     256
+    ],
+    "sum": 3527976.0,
+    "sumsq": 164034874.0
+   },
+   "frames": 1,
+   "modality": "NM",
+   "patient_name": "CompressedSamples^NM1",
+   "photometric": "MONOCHROME2",
+   "rows": 1024,
+   "samples_per_pixel": 1,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.7",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2.4.91"
+  },
+  "j2k_lossless": {
+   "bits_allocated": 16,
+   "columns": 64,
+   "frame1": {
+    "max": 2145.0,
+    "min": 127.0,
+    "shape": [
+     64,
+     64
+    ],
+    "sum": 2125338.0,
+    "sumsq": 1788440652.0
+   },
+   "frames": 1,
+   "modality": "MR",
+   "patient_name": "CompressedSamples^MR1",
+   "photometric": "MONOCHROME2",
+   "rows": 64,
+   "samples_per_pixel": 1,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.4",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2.4.90"
+  },
+  "jlsl_16_15": {
+   "bits_allocated": 16,
+   "columns": 128,
+   "frame1": {
+    "max": 16383.0,
+    "min": -16384.0,
+    "shape": [
+     128,
+     128
+    ],
+    "sum": -66250735.0,
+    "sumsq": 863936367087.0
+   },
+   "frames": 1,
+   "modality": null,
+   "patient_name": null,
+   "photometric": "MONOCHROME2",
+   "rows": 128,
+   "samples_per_pixel": 1,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.7",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2.4.80"
+  },
+  "jpeg_lossy": {
+   "bits_allocated": 16,
+   "columns": 256,
+   "frames": 1,
+   "modality": "NM",
+   "patient_name": "CompressedSamples^NM1",
+   "photometric": "MONOCHROME2",
+   "pixel_error": "RuntimeError: Unable to decode as exceptions were raised by all available plugins:\n  gdcm: GDCM does not support 'JPEG Extended' for samples with 12-bit precision\n  pylibjpeg: libjpeg error code '-1038' returned from Decode(): A misplaced marker segment was found - scan start must be zero and scan stop must be 63 for the sequential operating modes\n  pillow: Pillow does not support 'JPEG Extended' for samples with 12-bit precision",
+   "rows": 1024,
+   "samples_per_pixel": 1,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.7",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2.4.51"
+  },
+  "jpeg_rgb_dcmtk": {
+   "bits_allocated": 8,
+   "columns": 100,
+   "frame1": {
+    "max": 255.0,
+    "min": 0.0,
+    "shape": [
+     100,
+     100,
+     3
+    ],
+    "sum": 3832000.0,
+    "sumsq": 804107800.0
+   },
+   "frames": 1,
+   "modality": "OT",
+   "patient_name": "Lestrade^G",
+   "photometric": "YBR_FULL",
+   "rows": 100,
+   "samples_per_pixel": 3,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.7",
+   "specific_character_set": "ISO_IR 192",
+   "transfer_syntax": "1.2.840.10008.1.2.4.50"
+  },
+  "jpegls_lossless": {
+   "bits_allocated": 16,
+   "columns": 64,
+   "frame1": {
+    "max": 2145.0,
+    "min": 127.0,
+    "shape": [
+     64,
+     64
+    ],
+    "sum": 2125338.0,
+    "sumsq": 1788440652.0
+   },
+   "frames": 1,
+   "modality": "MR",
+   "patient_name": "CompressedSamples^MR1",
+   "photometric": "MONOCHROME2",
+   "rows": 64,
+   "samples_per_pixel": 1,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.4",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2.4.80"
+  },
+  "jpegls_near_lossless": {
+   "bits_allocated": 16,
+   "columns": 10,
+   "frame1": {
+    "max": 65535.0,
+    "min": 0.0,
+    "shape": [
+     50,
+     10
+    ],
+    "sum": 6007250.0,
+    "sumsq": 282736941250.0
+   },
+   "frames": 1,
+   "modality": null,
+   "patient_name": null,
+   "photometric": "MONOCHROME2",
+   "rows": 50,
+   "samples_per_pixel": 1,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.7",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2.4.81"
+  },
+  "liver_1frame": {
+   "bits_allocated": 1,
+   "columns": 512,
+   "frame1": {
+    "max": 1.0,
+    "min": 0.0,
+    "shape": [
+     512,
+     512
+    ],
+    "sum": 36233.0,
+    "sumsq": 36233.0
+   },
+   "frames": 1,
+   "modality": "SEG",
+   "patient_name": "JANCT000",
+   "photometric": "MONOCHROME2",
+   "rows": 512,
+   "samples_per_pixel": 1,
+   "segment_labels": [
+    "Liver"
+   ],
+   "segmentation_type": "BINARY",
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.66.4",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2.1"
+  },
+  "mlut_18": {
+   "bits_allocated": 16,
+   "columns": 512,
+   "frame1": {
+    "max": 2047.0,
+    "min": -2048.0,
+    "shape": [
+     512,
+     512
+    ],
+    "sum": 6582898.0,
+    "sumsq": 383103415416.0
+   },
+   "frames": 1,
+   "modality": "OT",
+   "patient_name": "Modality^LUT^Test",
+   "photometric": "MONOCHROME2",
+   "rows": 512,
+   "samples_per_pixel": 1,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.7",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2.1"
+  },
+  "mr_overlays": {
+   "bits_allocated": 16,
+   "columns": 484,
+   "frame1": {
+    "max": 1123.0,
+    "min": 0.0,
+    "shape": [
+     484,
+     484
+    ],
+    "sum": 28033480.0,
+    "sumsq": 9784340424.0
+   },
+   "frames": 1,
+   "modality": "MR",
+   "patient_name": "Sssssss^Jsssss",
+   "photometric": "MONOCHROME2",
+   "rows": 484,
+   "samples_per_pixel": 1,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.4",
+   "specific_character_set": "ISO_IR 100",
+   "transfer_syntax": "1.2.840.10008.1.2.1"
+  },
+  "nested_priv_sq": {
+   "modality": null,
+   "patient_name": null,
+   "sop_class_uid": null,
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2"
+  },
+  "ot_pal_8_face": {
+   "bits_allocated": 8,
+   "columns": 640,
+   "frames": 1,
+   "modality": "OT",
+   "patient_name": "Anonymized",
+   "photometric": "PALETTE COLOR",
+   "pixel_error": "AttributeError: Unable to decode the pixel data as the dataset's 'file_meta' has no (0002,0010) 'Transfer Syntax UID' element",
+   "rows": 480,
+   "samples_per_pixel": 1,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.7",
+   "specific_character_set": null,
+   "transfer_syntax": null
+  },
+  "parametric_map_float": {
+   "columns": 128,
+   "float_pixels": true,
+   "frame1": {
+    "max": 0.9415791630744934,
+    "min": 0.0,
+    "shape": [
+     128,
+     128
+    ],
+    "sum": 9617.08536104724,
+    "sumsq": 6137.245550323424
+   },
+   "frames": 1,
+   "modality": "OT",
+   "patient_name": "CompressedSamples^CT1",
+   "rows": 128,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.30",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2.1"
+  },
+  "priv_sq": {
+   "modality": null,
+   "patient_name": null,
+   "sop_class_uid": null,
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2"
+  },
+  "rgb_32bit_2frame": {
+   "bits_allocated": 32,
+   "columns": 100,
+   "frame1": {
+    "max": 4294967295.0,
+    "min": 0.0,
+    "shape": [
+     100,
+     100,
+     3
+    ],
+    "sum": 64525567479000.0,
+    "sumsq": 2.2876771141574847e+23
+   },
+   "frames": 2,
+   "modality": "OT",
+   "patient_name": "Lestrade^G",
+   "photometric": "RGB",
+   "rows": 100,
+   "samples_per_pixel": 3,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.7",
+   "specific_character_set": "ISO_IR 192",
+   "transfer_syntax": "1.2.840.10008.1.2.1"
+  },
+  "rgb_expb_32bit_2frame": {
+   "bits_allocated": 32,
+   "columns": 100,
+   "frame1": {
+    "max": 4294967295.0,
+    "min": 0.0,
+    "shape": [
+     100,
+     100,
+     3
+    ],
+    "sum": 64525567479000.0,
+    "sumsq": 2.2876771141574847e+23
+   },
+   "frames": 2,
+   "modality": "OT",
+   "patient_name": "Lestrade^G",
+   "photometric": "RGB",
+   "rows": 100,
+   "samples_per_pixel": 3,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.7",
+   "specific_character_set": "ISO_IR 192",
+   "transfer_syntax": "1.2.840.10008.1.2.2"
+  },
+  "rtdose": {
+   "bits_allocated": 32,
+   "columns": 10,
+   "frame1": {
+    "max": 1254000.0,
+    "min": 795000.0,
+    "shape": [
+     10,
+     10
+    ],
+    "sum": 101378000.0,
+    "sumsq": 104857098000000.0
+   },
+   "frames": 15,
+   "modality": "RTDOSE",
+   "patient_name": "Lastname^Firstname",
+   "photometric": "MONOCHROME2",
+   "rows": 10,
+   "samples_per_pixel": 1,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.481.2",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2"
+  },
+  "rtplan": {
+   "modality": "RTPLAN",
+   "n_beams": 1,
+   "patient_name": "Last^First^mid^pre",
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.481.5",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2"
+  },
+  "rtstruct": {
+   "modality": "RTSTRUCT",
+   "patient_name": "Test^Phantom30sep",
+   "roi_names": [
+    "patient",
+    "Isocenter 1",
+    "Isocenter 2"
+   ],
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.481.3",
+   "specific_character_set": "ISO_IR 100",
+   "transfer_syntax": null
+  },
+  "seg_binary_overlap": {
+   "bits_allocated": 1,
+   "columns": 16,
+   "frame1": {
+    "max": 1.0,
+    "min": 0.0,
+    "shape": [
+     16,
+     16
+    ],
+    "sum": 16.0,
+    "sumsq": 16.0
+   },
+   "frames": 8,
+   "modality": "SEG",
+   "patient_name": "Doe^Archibald",
+   "photometric": "MONOCHROME2",
+   "rows": 16,
+   "samples_per_pixel": 1,
+   "segment_labels": [
+    "first segment",
+    "second segment"
+   ],
+   "segmentation_type": "BINARY",
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.66.4",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2"
+  },
+  "seg_fractional": {
+   "bits_allocated": 8,
+   "columns": 16,
+   "frame1": {
+    "max": 128.0,
+    "min": 0.0,
+    "shape": [
+     16,
+     16
+    ],
+    "sum": 17664.0,
+    "sumsq": 2170880.0
+   },
+   "frames": 3,
+   "modality": "SEG",
+   "patient_name": "Doe^Archibald",
+   "photometric": "MONOCHROME2",
+   "rows": 16,
+   "samples_per_pixel": 1,
+   "segment_labels": [
+    "first segment"
+   ],
+   "segmentation_type": "FRACTIONAL",
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.66.4",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2"
+  },
+  "sm_annotations": {
+   "modality": "ANN",
+   "patient_name": "Test^Patient",
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.91.1",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2.1"
+  },
+  "sm_image": {
+   "bits_allocated": 8,
+   "columns": 10,
+   "frame1": {
+    "max": 244.0,
+    "min": 243.0,
+    "shape": [
+     10,
+     10,
+     3
+    ],
+    "sum": 73148.0,
+    "sumsq": 17835476.0
+   },
+   "frames": 25,
+   "modality": "SM",
+   "patient_name": "Test^Patient",
+   "photometric": "RGB",
+   "rows": 10,
+   "samples_per_pixel": 3,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.77.1.6",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2.1"
+  },
+  "test_sr": {
+   "modality": "SR",
+   "n_content_items": 5,
+   "patient_name": "Test^S R",
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.88.33",
+   "specific_character_set": "ISO_IR 100",
+   "transfer_syntax": "1.2.840.10008.1.2.1"
+  },
+  "un_sequence": {
+   "modality": null,
+   "patient_name": null,
+   "sop_class_uid": null,
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2.4.70"
+  },
+  "vlut_04": {
+   "bits_allocated": 8,
+   "columns": 512,
+   "frame1": {
+    "max": 255.0,
+    "min": 0.0,
+    "shape": [
+     512,
+     512
+    ],
+    "sum": 33772018.0,
+    "sumsq": 5835688272.0
+   },
+   "frames": 1,
+   "modality": "OT",
+   "patient_name": "VOI^LUT^Test",
+   "photometric": "MONOCHROME2",
+   "rows": 512,
+   "samples_per_pixel": 1,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.7",
+   "specific_character_set": null,
+   "transfer_syntax": "1.2.840.10008.1.2.1"
+  },
+  "waveform_ecg": {
+   "modality": "ECG",
+   "n_waveforms": 2,
+   "patient_name": "Anonymous",
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.9.1.1",
+   "specific_character_set": "ISO_IR 100",
+   "transfer_syntax": "1.2.840.10008.1.2.1"
+  },
+  "ybr_full_422": {
+   "bits_allocated": 8,
+   "columns": 100,
+   "frame1": {
+    "max": 255.0,
+    "min": 0.0,
+    "shape": [
+     100,
+     100,
+     3
+    ],
+    "sum": 3832000.0,
+    "sumsq": 804107800.0
+   },
+   "frames": 1,
+   "modality": "OT",
+   "patient_name": "Lestrade^G",
+   "photometric": "YBR_FULL_422",
+   "rows": 100,
+   "samples_per_pixel": 3,
+   "sop_class_uid": "1.2.840.10008.5.1.4.1.1.7",
+   "specific_character_set": "ISO_IR 192",
+   "transfer_syntax": "1.2.840.10008.1.2.1"
+  }
+ },
+ "pydicom": "3.0.1"
+}
