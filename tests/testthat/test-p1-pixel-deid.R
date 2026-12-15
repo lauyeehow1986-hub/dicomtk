@@ -300,19 +300,19 @@ test_that("C++ bounds checks, NA boxes, and BitsAllocated > 16 guards", {
     "smaller than rows"
   )
 
-  # 2. cpp_apply_pixel_mask bits_allocated > 16 guard
+  # 2. cpp_apply_pixel_mask BitsAllocated guard (8, 16 or 32 only)
   expect_error(
     dicomtk:::cpp_apply_pixel_mask(
       raw_pixel_data = as.raw(rep(0, 100)),
       rows = 5L,
       cols = 5L,
       frames = 1L,
-      bits_allocated = 32L,
+      bits_allocated = 1L,
       pixel_representation = 0L,
       samples_per_pixel = 1L,
       boxes = matrix(c(1L, 1L, 2L, 2L), nrow = 1L)
     ),
-    "BitsAllocated <= 16"
+    "BitsAllocated 8, 16 or 32"
   )
 
   # 3. cpp_apply_pixel_mask box ncol < 4 guard

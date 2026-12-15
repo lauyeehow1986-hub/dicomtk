@@ -100,21 +100,9 @@ read_dicom_seg <- function(path, ref_volume = NULL) {
 
   mask <- NULL
   if (identical(bits_alloc, 1L) && !is.na(rows) && !is.na(cols)) {
-    # 1-bit packed binary frames
-    raw_bytes <- cpp_read_dicom_raw_pixels(normalizePath(path, mustWork = TRUE))
-    frame_bytes <- (rows * cols + 7L) %/% 8L
-    if (frame_bytes %% 2L != 0L) frame_bytes <- frame_bytes + 1L
-
-    mask_arr <- array(0L, dim = c(rows, cols, n_frames))
-    for (k in seq_len(n_frames)) {
-      start_b <- (k - 1L) * frame_bytes + 1L
-      end_b <- min(length(raw_bytes), start_b + frame_bytes - 1L)
-      if (start_b <= length(raw_bytes)) {
-        sub_raw <- raw_bytes[start_b:end_b]
-        mask_arr[, , k] <- cpp_unpack_binary_frame(sub_raw, cols, rows)
-      }
-    }
-    mask <- mask_arr
+    # 1-bit frames are packed back to back in one bitstream (PS3.5 8.1.1).
+    px <- read_dicom_pixels(path, rescale = FALSE)
+    mask <- array(as.integer(px), dim = c(rows, cols, n_frames))
   } else {
     mask <- tryCatch(read_dicom_pixels(path, rescale = FALSE), error = function(e) NULL)
   }
@@ -123,7 +111,7 @@ read_dicom_seg <- function(path, ref_volume = NULL) {
   if (nrow(seg_rows) > 0L) {
     lbl_rows <- seg_rows[seg_rows$keyword == "SegmentLabel" | seg_rows$tag == "(0062,0005)", , drop = FALSE]
     if (nrow(lbl_rows) > 0L) {
-      labels <- lbl_rows$value_str
+      labels <- lbl_rows$value
     }
   }
 
