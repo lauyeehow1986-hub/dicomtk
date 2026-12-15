@@ -1,5 +1,6 @@
 #include "rcpp_dcmtk.h"
 #include <cctype>
+#include <zlib.h>
 
 namespace dicomtk {
 
@@ -186,6 +187,135 @@ static std::string decode_element_value(const std::string& vr,
   return oss.str();
 }
 
+// Byte width of the numeric units of a VR (1 = no byte swapping needed).
+static int vr_swap_unit(const std::string& vr) {
+  if (vr == "US" || vr == "SS" || vr == "OW" || vr == "AT") return 2;
+  if (vr == "UL" || vr == "SL" || vr == "FL" || vr == "OF" || vr == "OL") return 4;
+  if (vr == "FD" || vr == "OD" || vr == "OV" || vr == "SV" || vr == "UV") return 8;
+  return 1;
+}
+
+static void swap_units(std::vector<uint8_t>& b, int unit) {
+  if (unit <= 1) return;
+  const std::size_t u = static_cast<std::size_t>(unit);
+  for (std::size_t i = 0; i + u <= b.size(); i += u) {
+    std::reverse(b.begin() + static_cast<std::ptrdiff_t>(i),
+                 b.begin() + static_cast<std::ptrdiff_t>(i + u));
+  }
+}
+
+static bool plausible_first_group(uint16_t g) {
+  return g == 0x0002 || g == 0x0004 || g == 0x0008 || g == 0x0010 ||
+         g == 0x0018 || g == 0x0020 || g == 0x0028;
+}
+
+// Detect the encoding of a data set that starts without a preamble (and
+// possibly without File Meta Information): Explicit VR Little Endian,
+// Implicit VR Little Endian or Explicit VR Big Endian.
+static bool detect_raw_stream(const uint8_t* h, std::size_t n,
+                              bool& explicit_vr, bool& big_endian) {
+  if (n < 8) return false;
+  for (int be = 0; be < 2; ++be) {
+    uint16_t g = read_u16(h, be == 1);
+    if (!plausible_first_group(g)) continue;
+    if (std::isupper(h[4]) && std::isupper(h[5])) {
+      char vr[3] = {static_cast<char>(h[4]), static_cast<char>(h[5]), '\0'};
+      if (is_valid_vr_code(vr)) {
+        explicit_vr = true;
+        big_endian = (be == 1);
+        return true;
+      }
+    }
+    if (be == 1) continue; // Implicit VR Big Endian does not exist
+    uint32_t len = read_u32(h + 4, false);
+    if (len < 1024U) {
+      // The next tag (if within the bytes we have) must not go backwards.
+      if (8U + len + 2U <= n) {
+        uint16_t g2 = read_u16(h + 8 + len, false);
+        if (g2 < g || (g2 % 2U) != 0U) continue;
+      }
+      explicit_vr = false;
+      big_endian = false;
+      return true;
+    }
+  }
+  return false;
+}
+
+// Walk the (always Explicit VR Little Endian) File Meta group starting at
+// `pos`; returns the offset just past it and its Transfer Syntax UID.
+static std::size_t scan_file_meta(const std::vector<uint8_t>& buf, std::size_t pos,
+                                  std::string& ts) {
+  while (pos + 8 <= buf.size()) {
+    if (read_u16(&buf[pos], false) != 0x0002) break;
+    uint16_t e = read_u16(&buf[pos + 2], false);
+    char vr_c[3] = {static_cast<char>(buf[pos + 4]), static_cast<char>(buf[pos + 5]), '\0'};
+    std::size_t hdr = 8;
+    uint32_t len = 0;
+    if (is_valid_vr_code(vr_c)) {
+      if (is_long_length_vr(std::string(vr_c))) {
+        if (pos + 12 > buf.size()) break;
+        len = read_u32(&buf[pos + 8], false);
+        hdr = 12;
+      } else {
+        len = read_u16(&buf[pos + 6], false);
+      }
+    } else {
+      len = read_u32(&buf[pos + 4], false);
+    }
+    if (len == 0xFFFFFFFFU || pos + hdr + len > buf.size()) break;
+    if (e == 0x0010) {
+      ts.assign(reinterpret_cast<const char*>(&buf[pos + hdr]), len);
+      while (!ts.empty() && (ts.back() == '\0' || ts.back() == ' ')) ts.pop_back();
+    }
+    pos += hdr + len;
+  }
+  return pos;
+}
+
+// Inflate a raw (RFC 1951) deflate stream; also accepts a zlib header.
+static bool inflate_bytes(const uint8_t* data, std::size_t len, std::vector<uint8_t>& out) {
+  for (int window_bits : {-MAX_WBITS, MAX_WBITS}) {
+    z_stream zs;
+    std::memset(&zs, 0, sizeof(zs));
+    if (inflateInit2(&zs, window_bits) != Z_OK) return false;
+    zs.next_in = const_cast<Bytef*>(reinterpret_cast<const Bytef*>(data));
+    zs.avail_in = static_cast<uInt>(len);
+    out.clear();
+    std::vector<uint8_t> chunk(1 << 16);
+    int ret = Z_OK;
+    do {
+      zs.next_out = chunk.data();
+      zs.avail_out = static_cast<uInt>(chunk.size());
+      ret = inflate(&zs, Z_NO_FLUSH);
+      if (ret != Z_OK && ret != Z_STREAM_END) break;
+      out.insert(out.end(), chunk.begin(), chunk.begin() + (chunk.size() - zs.avail_out));
+    } while (ret != Z_STREAM_END && zs.avail_in > 0);
+    inflateEnd(&zs);
+    if (ret == Z_STREAM_END || (ret == Z_OK && zs.avail_in == 0 && !out.empty())) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Resolve the dictionary's placeholder VRs for Implicit VR data sets
+// (PS3.5 A.1, PS3.6 section 6): "US or SS", "OB or OW", LUT data, pointers.
+static std::string resolve_implicit_vr(const std::string& vr, uint16_t group,
+                                       uint16_t element, const DcmParsedFile& out) {
+  if (vr == "xs") {
+    // LUT Descriptors are always read as US (as DCMTK and pydicom do).
+    bool lut_descriptor = group == 0x0028 &&
+        ((element >= 0x1101 && element <= 0x1103) || element == 0x3002);
+    return (!lut_descriptor && out.pixel_representation == 1) ? "SS" : "US";
+  }
+  if (vr == "ox") return out.bits_allocated > 8 ? "OW" : "OB";
+  if (vr == "px" || vr == "lt") return "OW";
+  if (vr == "up") return "UL";
+  if (vr == "na") return "UN";
+  return vr;
+}
+
 bool check_is_dicom_file(const std::string& path) {
   std::ifstream ifs(path, std::ios::binary);
   if (!ifs.good()) return false;
@@ -201,13 +331,8 @@ bool check_is_dicom_file(const std::string& path) {
     return true;
   }
 
-  // Check if starts with valid group 0x0002 or 0x0008
-  uint16_t g_le = read_u16(header, false);
-  uint16_t e_le = read_u16(header + 2, false);
-  if ((g_le == 0x0002 || g_le == 0x0008) && e_le <= 0x0100) {
-    return true;
-  }
-  return false;
+  bool explicit_vr = true, big_endian = false;
+  return detect_raw_stream(header, static_cast<std::size_t>(n), explicit_vr, big_endian);
 }
 
 static constexpr int kMaxStreamNesting = 64;
@@ -325,6 +450,15 @@ static void parse_dataset_range(const std::vector<uint8_t>& buf,
   const std::size_t limit = std::min<std::size_t>(end_pos, buf.size());
   const bool record_elem = (depth <= max_depth);
 
+  // A sequence item may declare its own Specific Character Set; it applies
+  // to that item only.
+  struct CharsetScope {
+    DcmParsedFile& f;
+    CharsetSpec saved;
+    bool restore;
+    ~CharsetScope() { if (restore) f.charset = saved; }
+  } charset_scope{out, out.charset, depth > 0};
+
   while (pos + 8 <= limit) {
     uint16_t group_le = read_u16(&buf[pos], false);
     bool in_meta = (group_le == 0x0002 && depth == 0);
@@ -388,12 +522,12 @@ static void parse_dataset_range(const std::vector<uint8_t>& buf,
         }
       } else {
         // Fallback if implicit VR encountered inside explicit stream
-        vr = dict ? dict->vr : (element == 0x0000 ? "UL" : "UN");
+        vr = dict ? resolve_implicit_vr(dict->vr, group, element, out) : (element == 0x0000 ? "UL" : "UN");
         length = read_u32(&buf[pos], big_endian);
         pos += 4;
       }
     } else {
-      vr = dict ? dict->vr : (element == 0x0000 ? "UL" : "UN");
+      vr = dict ? resolve_implicit_vr(dict->vr, group, element, out) : (element == 0x0000 ? "UL" : "UN");
       length = read_u32(&buf[pos], big_endian);
       pos += 4;
     }
@@ -564,9 +698,35 @@ static void parse_dataset_range(const std::vector<uint8_t>& buf,
     }
     rec.depth = depth;
     rec.seq_path = seq_prefix;
-    rec.value_str = decode_element_value(vr, &buf[pos], length, big_endian);
-    if (!big_endian && (length <= 65536 || depth > 0 || (group == 0x0042 && element == 0x0011))) {
+    const uint8_t* vptr = &buf[pos];
+    uint32_t vlen = length;
+    std::string utf8_text;
+    bool converted = false;
+    if (is_charset_vr(vr) && needs_charset_decode(vptr, vlen)) {
+      utf8_text = decode_to_utf8(std::string(reinterpret_cast<const char*>(vptr), vlen),
+                                 out.charset, vr == "PN");
+      vptr = reinterpret_cast<const uint8_t*>(utf8_text.data());
+      vlen = static_cast<uint32_t>(utf8_text.size());
+      converted = true;
+    }
+    rec.value_str = decode_element_value(vr, vptr, vlen, big_endian);
+    if (converted) {
+      rec.raw_bytes.assign(vptr, vptr + vlen);
+    } else if (length <= 65536 || depth > 0 || (group == 0x0042 && element == 0x0011) ||
+               group == 0x0028) {
+      // Group 0028 holds LUT data (palette, modality, VOI) that can exceed 64 KiB.
       rec.raw_bytes.assign(buf.begin() + pos, buf.begin() + pos + length);
+      // Keep raw bytes little endian so they can be re-emitted by the writer.
+      if (big_endian) swap_units(rec.raw_bytes, vr_swap_unit(vr));
+    }
+
+    if (group == 0x0008 && element == 0x0005) {
+      out.charset = parse_charset(rec.value_str);
+    }
+    if (depth == 0 && group == 0x0028 && (element == 0x0100 || element == 0x0103)) {
+      try {
+        (element == 0x0100 ? out.bits_allocated : out.pixel_representation) = std::stoi(rec.value_str);
+      } catch (...) {}
     }
 
     // Update transfer syntax from (0002,0010)
@@ -579,6 +739,8 @@ static void parse_dataset_range(const std::vector<uint8_t>& buf,
         out.explicit_vr = true;
         out.big_endian = true;
       } else {
+        // Explicit VR Little Endian, Deflated (inflated before parsing) and
+        // all encapsulated syntaxes.
         out.explicit_vr = true;
         out.big_endian = false;
       }
@@ -618,21 +780,53 @@ DcmParsedFile parse_dicom_file(const std::string& path, bool stop_at_pixels, int
     result.valid_dicom = true;
     pos = 132;
   } else {
-    uint16_t g = read_u16(&buf[0], false);
-    uint16_t e = read_u16(&buf[2], false);
-    if ((g == 0x0002 || g == 0x0008) && e <= 0x0100) {
-      result.has_preamble = false;
-      result.valid_dicom = true;
-      // Check if first tag has explicit VR
-      char vr_c[3] = {static_cast<char>(buf[4]), static_cast<char>(buf[5]), '\0'};
-      result.explicit_vr = is_valid_vr_code(vr_c);
-      pos = 0;
-    } else {
+    bool explicit_vr = true, big_endian = false;
+    if (!detect_raw_stream(buf.data(), buf.size(), explicit_vr, big_endian)) {
       Rcpp::stop("File does not appear to be a valid DICOM file (missing DICM magic or valid initial tag): " + path);
     }
+    result.has_preamble = false;
+    result.valid_dicom = true;
+    result.explicit_vr = explicit_vr;
+    result.big_endian = big_endian;
+    result.transfer_syntax = !explicit_vr ? "1.2.840.10008.1.2"
+                           : big_endian ? "1.2.840.10008.1.2.2"
+                                        : "1.2.840.10008.1.2.1";
+    pos = 0;
+  }
+
+  // Deflated Explicit VR Little Endian: everything after the File Meta group
+  // is a raw deflate stream (PS3.5 A.5). Inflate it in place.
+  std::string meta_ts;
+  std::size_t meta_end = scan_file_meta(buf, pos, meta_ts);
+  if (meta_ts == "1.2.840.10008.1.2.1.99" && meta_end < buf.size()) {
+    std::vector<uint8_t> inflated;
+    if (!inflate_bytes(&buf[meta_end], buf.size() - meta_end, inflated)) {
+      Rcpp::stop("Failed to inflate Deflated Explicit VR Little Endian data set: " + path);
+    }
+    buf.resize(meta_end);
+    buf.insert(buf.end(), inflated.begin(), inflated.end());
+    result.deflated = true;
   }
 
   parse_dataset_range(buf, pos, buf.size(), result, nullptr, stop_at_pixels, 0, max_depth, "");
+
+  // Store native Big Endian pixel data little endian so every consumer (and
+  // the writer, which always emits Little Endian) sees one byte order.
+  // Samples of > 8 bits are swapped per sample; <= 8-bit data encoded as OW
+  // is swapped in 16-bit words (PS3.5 section 8.1.1).
+  if (result.big_endian && !result.encapsulated_pixels && !result.pixel_data.empty()) {
+    int bits_alloc = 16;
+    std::string pixel_vr = "OW";
+    for (const auto& el : result.elements) {
+      if (el.depth != 0) continue;
+      if (el.group == 0x0028 && el.element == 0x0100) {
+        try { bits_alloc = std::stoi(el.value_str); } catch (...) {}
+      }
+      if (el.group == 0x7FE0 && el.element == 0x0010) pixel_vr = el.vr;
+    }
+    int unit = (bits_alloc > 8) ? bits_alloc / 8 : (pixel_vr == "OW" ? 2 : 1);
+    swap_units(result.pixel_data, unit);
+  }
   return result;
 }
 
@@ -682,6 +876,13 @@ Rcpp::DataFrame cpp_read_dicom_header(const std::string& path,
     seq_paths.push_back(el.seq_path);
   }
 
+  // Text values are UTF-8 (see rcpp_charset.cpp); mark them so R does not
+  // reinterpret them in a non-UTF-8 native locale.
+  Rcpp::CharacterVector values_utf8(values.size());
+  for (std::size_t i = 0; i < values.size(); ++i) {
+    values_utf8[i] = Rf_mkCharCE(values[i].c_str(), CE_UTF8);
+  }
+
   return Rcpp::DataFrame::create(
     Rcpp::_["file"] = files,
     Rcpp::_["tag"] = tags,
@@ -692,7 +893,7 @@ Rcpp::DataFrame cpp_read_dicom_header(const std::string& path,
     Rcpp::_["vm"] = vms,
     Rcpp::_["keyword"] = keywords,
     Rcpp::_["name"] = names,
-    Rcpp::_["value"] = values,
+    Rcpp::_["value"] = values_utf8,
     Rcpp::_["depth"] = depths,
     Rcpp::_["sequence_path"] = seq_paths,
     Rcpp::_["stringsAsFactors"] = false
@@ -732,7 +933,7 @@ Rcpp::CharacterVector cpp_get_tag_values(const std::string& path,
     // Search top-level (depth == 0) attributes first before falling back to sequence items
     for (const auto& el : dcm.elements) {
       if (el.depth == 0 && matches(el)) {
-        out[i] = el.value_str;
+        out[i] = Rf_mkCharCE(el.value_str.c_str(), CE_UTF8);
         found = true;
         break;
       }
@@ -740,7 +941,7 @@ Rcpp::CharacterVector cpp_get_tag_values(const std::string& path,
     if (!found) {
       for (const auto& el : dcm.elements) {
         if (el.depth > 0 && matches(el)) {
-          out[i] = el.value_str;
+          out[i] = Rf_mkCharCE(el.value_str.c_str(), CE_UTF8);
           break;
         }
       }

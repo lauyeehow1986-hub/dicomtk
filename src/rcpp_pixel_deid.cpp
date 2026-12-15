@@ -324,20 +324,50 @@ Rcpp::List cpp_apply_pixel_mask(Rcpp::RawVector raw_pixel_data,
                                 int samples_per_pixel,
                                 Rcpp::IntegerMatrix boxes,
                                 std::string method = "blackout",
-                                int radius = 5) {
+                                int radius = 5,
+                                int planar_configuration = 0) {
   if (rows <= 0 || cols <= 0 || frames <= 0) {
     Rcpp::stop("Invalid image dimensions in cpp_apply_pixel_mask.");
   }
 
-  if (bits_allocated > 16) {
-    Rcpp::stop("Pixel cleaning currently supports BitsAllocated <= 16 (got %d).", bits_allocated);
+  if (bits_allocated != 8 && bits_allocated != 16 && bits_allocated != 32) {
+    Rcpp::stop("Pixel cleaning supports BitsAllocated 8, 16 or 32 (got %d).", bits_allocated);
   }
 
   if (boxes.nrow() > 0 && boxes.ncol() < 4) {
     Rcpp::stop("boxes matrix must have at least 4 columns (ymin, xmin, ymax, xmax).");
   }
 
-  int bytes_per_sample = (bits_allocated <= 8) ? 1 : 2;
+  const int bytes_per_sample = bits_allocated / 8;
+  const std::size_t pixels_per_frame = static_cast<std::size_t>(rows) * cols;
+  // Byte offset of sample `s` of pixel (r, c) within a frame, for either
+  // planar configuration (0 = R1G1B1R2..., 1 = R1R2...G1G2...B1B2...).
+  auto sample_offset = [&](int r, int c, int s) -> std::size_t {
+    std::size_t px = static_cast<std::size_t>(r) * cols + c;
+    std::size_t idx = (planar_configuration == 1 && samples_per_pixel > 1)
+                        ? static_cast<std::size_t>(s) * pixels_per_frame + px
+                        : px * samples_per_pixel + s;
+    return idx * bytes_per_sample;
+  };
+  const bool is_signed = (pixel_representation == 1);
+  // Little-endian sample access for 1, 2 or 4 byte samples.
+  auto get_sample = [&](const uint8_t* q) -> double {
+    uint32_t u = 0;
+    for (int b = bytes_per_sample - 1; b >= 0; --b) u = (u << 8) | q[b];
+    if (!is_signed) return static_cast<double>(u);
+    if (bytes_per_sample == 1) return static_cast<double>(static_cast<int8_t>(u));
+    if (bytes_per_sample == 2) return static_cast<double>(static_cast<int16_t>(u));
+    return static_cast<double>(static_cast<int32_t>(u));
+  };
+  auto put_sample = [&](uint8_t* q, double v) {
+    double lo = is_signed ? -std::ldexp(1.0, bits_allocated - 1) : 0.0;
+    double hi = is_signed ? std::ldexp(1.0, bits_allocated - 1) - 1.0 : std::ldexp(1.0, bits_allocated) - 1.0;
+    v = std::max(lo, std::min(hi, std::round(v)));
+    uint32_t u = is_signed ? static_cast<uint32_t>(static_cast<int64_t>(v)) : static_cast<uint32_t>(v);
+    for (int b = 0; b < bytes_per_sample; ++b) q[b] = static_cast<uint8_t>((u >> (8 * b)) & 0xFF);
+  };
+  // Blackout value: 0, or -1024 for signed data wider than 8 bits (as before).
+  const double blackout_value = (is_signed && bytes_per_sample > 1) ? -1024.0 : 0.0;
   std::size_t expected_size = static_cast<std::size_t>(rows) * cols * frames * samples_per_pixel * bytes_per_sample;
   if (static_cast<std::size_t>(raw_pixel_data.size()) < expected_size) {
     Rcpp::stop("raw_pixel_data buffer size is smaller than expected dimensions.");
@@ -389,22 +419,9 @@ Rcpp::List cpp_apply_pixel_mask(Rcpp::RawVector raw_pixel_data,
       for (int r = 0; r < rows; ++r) {
         for (int c = 0; c < cols; ++c) {
           if (in_mask[r * cols + c]) {
-            std::size_t px_offset = frame_byte_offset + (static_cast<std::size_t>(r) * cols + c) * samples_per_pixel * bytes_per_sample;
             for (int s = 0; s < samples_per_pixel; ++s) {
-              std::size_t b_idx = px_offset + s * bytes_per_sample;
-              if (bytes_per_sample == 1) {
-                p[b_idx] = 0;
-              } else {
-                if (pixel_representation == 1) {
-                  int16_t bg = -1024;
-                  uint16_t u = static_cast<uint16_t>(bg);
-                  p[b_idx] = static_cast<uint8_t>(u & 0xFF);
-                  p[b_idx + 1] = static_cast<uint8_t>((u >> 8) & 0xFF);
-                } else {
-                  p[b_idx] = 0;
-                  p[b_idx + 1] = 0;
-                }
-              }
+              std::size_t b_idx = frame_byte_offset + sample_offset(r, c, s);
+              put_sample(&p[b_idx], blackout_value);
             }
           }
         }
@@ -417,17 +434,8 @@ Rcpp::List cpp_apply_pixel_mask(Rcpp::RawVector raw_pixel_data,
         std::vector<double> img(rows * cols);
         for (int r = 0; r < rows; ++r) {
           for (int c = 0; c < cols; ++c) {
-            std::size_t b_idx = frame_byte_offset + ((static_cast<std::size_t>(r) * cols + c) * samples_per_pixel + s) * bytes_per_sample;
-            if (bytes_per_sample == 1) {
-              img[r * cols + c] = static_cast<double>(p[b_idx]);
-            } else {
-              uint16_t u = static_cast<uint16_t>(p[b_idx]) | (static_cast<uint16_t>(p[b_idx + 1]) << 8);
-              if (pixel_representation == 1) {
-                img[r * cols + c] = static_cast<double>(static_cast<int16_t>(u));
-              } else {
-                img[r * cols + c] = static_cast<double>(u);
-              }
-            }
+            std::size_t b_idx = frame_byte_offset + sample_offset(r, c, s);
+            img[r * cols + c] = get_sample(&p[b_idx]);
           }
         }
 
@@ -436,23 +444,8 @@ Rcpp::List cpp_apply_pixel_mask(Rcpp::RawVector raw_pixel_data,
         for (int r = 0; r < rows; ++r) {
           for (int c = 0; c < cols; ++c) {
             if (in_mask[r * cols + c]) {
-              std::size_t b_idx = frame_byte_offset + ((static_cast<std::size_t>(r) * cols + c) * samples_per_pixel + s) * bytes_per_sample;
-              double v = std::round(img[r * cols + c]);
-              if (bytes_per_sample == 1) {
-                uint8_t u8 = static_cast<uint8_t>(std::max(0.0, std::min(255.0, v)));
-                p[b_idx] = u8;
-              } else {
-                if (pixel_representation == 1) {
-                  int16_t s16 = static_cast<int16_t>(std::max(-32768.0, std::min(32767.0, v)));
-                  uint16_t u = static_cast<uint16_t>(s16);
-                  p[b_idx] = static_cast<uint8_t>(u & 0xFF);
-                  p[b_idx + 1] = static_cast<uint8_t>((u >> 8) & 0xFF);
-                } else {
-                  uint16_t u16 = static_cast<uint16_t>(std::max(0.0, std::min(65535.0, v)));
-                  p[b_idx] = static_cast<uint8_t>(u16 & 0xFF);
-                  p[b_idx + 1] = static_cast<uint8_t>((u16 >> 8) & 0xFF);
-                }
-              }
+              std::size_t b_idx = frame_byte_offset + sample_offset(r, c, s);
+              put_sample(&p[b_idx], img[r * cols + c]);
             }
           }
         }
@@ -485,6 +478,8 @@ Rcpp::List cpp_clean_pixels_file(const std::string& in_path,
   int bits_allocated = 16;
   int pixel_representation = 0;
   int samples_per_pixel = 1;
+  int planar_configuration = 0;
+  std::string photometric;
   std::string orig_sop_uid;
   std::string orig_image_type;
   std::string orig_deid_method;
@@ -497,6 +492,8 @@ Rcpp::List cpp_clean_pixels_file(const std::string& in_path,
       else if (el.group == 0x0028 && el.element == 0x0100) bits_allocated = std::atoi(el.value_str.c_str());
       else if (el.group == 0x0028 && el.element == 0x0103) pixel_representation = std::atoi(el.value_str.c_str());
       else if (el.group == 0x0028 && el.element == 0x0002) samples_per_pixel = std::max(1, std::atoi(el.value_str.c_str()));
+      else if (el.group == 0x0028 && el.element == 0x0006) planar_configuration = std::atoi(el.value_str.c_str());
+      else if (el.group == 0x0028 && el.element == 0x0004) photometric = el.value_str;
       else if (el.group == 0x0008 && el.element == 0x0018) orig_sop_uid = el.value_str;
       else if (el.group == 0x0008 && el.element == 0x0008) orig_image_type = el.value_str;
       else if (el.group == 0x0012 && el.element == 0x0063) orig_deid_method = el.value_str;
@@ -506,13 +503,17 @@ Rcpp::List cpp_clean_pixels_file(const std::string& in_path,
   if (dcm.pixel_data.empty()) {
     Rcpp::stop("No uncompressed pixel data found in DICOM file: " + in_path);
   }
+  if (photometric == "YBR_FULL_422" || photometric.rfind("YBR_PARTIAL", 0) == 0) {
+    Rcpp::stop("Pixel cleaning does not support chroma-subsampled " + photometric +
+               " data; convert it to RGB first: " + in_path);
+  }
 
   Rcpp::RawVector raw_vec(dcm.pixel_data.size());
   std::memcpy(raw_vec.begin(), dcm.pixel_data.data(), dcm.pixel_data.size());
 
   Rcpp::List applied = cpp_apply_pixel_mask(
     raw_vec, rows, cols, nframes, bits_allocated, pixel_representation, samples_per_pixel,
-    boxes, method, radius
+    boxes, method, radius, planar_configuration
   );
 
   Rcpp::RawVector mod_raw = applied["pixels"];
