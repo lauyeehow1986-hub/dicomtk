@@ -34,6 +34,13 @@ SRC = ROOT / "inst" / "extdata" / "example.dcm"
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "inst" / "extdata" / "fixtures"
 
 EXPECTED = {}
+_UID_COUNTER = [0]
+
+
+def fixture_uid():
+    """Deterministic UIDs so regenerating fixtures does not change them."""
+    _UID_COUNTER[0] += 1
+    return generate_uid(entropy_srcs=["dicomtk-fixture", str(_UID_COUNTER[0])])
 
 
 def dcmconv(args, src, dst):
@@ -116,7 +123,7 @@ def minimal_image(shape, samples, bits, photometric, signed=False):
     ds = Dataset()
     ds.file_meta = FileMetaDataset()
     ds.file_meta.MediaStorageSOPClassUID = "1.2.840.10008.5.1.4.1.1.7"
-    ds.file_meta.MediaStorageSOPInstanceUID = generate_uid()
+    ds.file_meta.MediaStorageSOPInstanceUID = fixture_uid()
     ds.SOPClassUID = ds.file_meta.MediaStorageSOPClassUID
     ds.SOPInstanceUID = ds.file_meta.MediaStorageSOPInstanceUID
     ds.Modality = "OT"
@@ -202,11 +209,176 @@ def charset_fixtures():
     }
 
 
+def save(ds, name, description, ts=ExplicitVRLittleEndian, **extra):
+    ds.file_meta.TransferSyntaxUID = ts
+    ds.save_as(OUT / name, enforce_file_format=True)
+    record(name, OUT / name, description=description, **extra)
+
+
+def rgb_image(rows=6, cols=8):
+    r, c = np.mgrid[0:rows, 0:cols]
+    return np.stack([r * 40 + 5, c * 30 + 3, (r * 7 + c * 11) % 256], axis=-1).astype(np.uint8)
+
+
+def colour_fixtures():
+    from pydicom.pixels import convert_color_space
+
+    rgb = rgb_image()
+    for planar in (0, 1):
+        ds = minimal_image(rgb.shape, 3, 8, "RGB")
+        ds.PlanarConfiguration = planar
+        data = rgb if planar == 0 else np.moveaxis(rgb, -1, 0)
+        ds.PixelData = np.ascontiguousarray(data).tobytes()
+        save(ds, f"rgb8_planar{planar}.dcm", f"8-bit RGB, PlanarConfiguration {planar}")
+    dcmconv(["+tb"], OUT / "rgb8_planar0.dcm", OUT / "rgb8_big_endian.dcm")
+    record("rgb8_big_endian.dcm", OUT / "rgb8_big_endian.dcm",
+           description="8-bit RGB, Explicit VR Big Endian")
+
+    ybr = convert_color_space(rgb, "RGB", "YBR_FULL")
+    ds = minimal_image(rgb.shape, 3, 8, "YBR_FULL")
+    ds.PixelData = ybr.tobytes()
+    save(ds, "ybr_full.dcm", "8-bit YBR_FULL (pydicom converts to RGB)")
+
+    # YBR_FULL_422: Y1 Y2 Cb Cr per horizontal pixel pair (chroma averaged).
+    y = ybr[..., 0]
+    cb = ybr[..., 1].reshape(ybr.shape[0], -1, 2).mean(axis=2).round().astype(np.uint8)
+    cr = ybr[..., 2].reshape(ybr.shape[0], -1, 2).mean(axis=2).round().astype(np.uint8)
+    packed = np.stack([y[:, 0::2], y[:, 1::2], cb, cr], axis=-1)
+    ds = minimal_image(rgb.shape, 3, 8, "YBR_FULL_422")
+    ds.PixelData = packed.tobytes()
+    save(ds, "ybr_full_422.dcm", "8-bit uncompressed YBR_FULL_422 (pydicom converts to RGB)")
+
+
+def palette_fixtures():
+    idx = (np.arange(48, dtype=np.uint16).reshape(6, 8) * 5) % 256
+    ramp = np.arange(256)
+    luts16 = [(ramp * 257).astype("<u2"), ((255 - ramp) * 257).astype("<u2"),
+              ((ramp * 3) % 256 * 257).astype("<u2")]
+    cases = {
+        "palette_lut16.dcm": ([256, 0, 16], [l.tobytes() for l in luts16], "16-bit LUT entries"),
+        "palette_lut8.dcm": ([256, 0, 8], [(l // 257).astype(np.uint8).tobytes() for l in luts16],
+                             "8-bit LUT entries (one byte each)"),
+        # 200 entries starting at index 10: values outside are clamped.
+        "palette_offset.dcm": ([200, 10, 16], [l[:200].tobytes() for l in luts16],
+                               "LUT with first mapped value 10 and 200 entries"),
+    }
+    for name, (desc, data, text) in cases.items():
+        ds = minimal_image(idx.shape, 1, 8, "PALETTE COLOR")
+        ds.PixelData = idx.astype(np.uint8).tobytes()
+        for ch, colour in enumerate(("Red", "Green", "Blue")):
+            setattr(ds, f"{colour}PaletteColorLookupTableDescriptor", desc)
+            ds[f"{colour}PaletteColorLookupTableDescriptor"].VR = "US"
+            setattr(ds, f"{colour}PaletteColorLookupTableData", data[ch])
+        ds.file_meta.TransferSyntaxUID = ExplicitVRLittleEndian
+        ds.save_as(OUT / name, enforce_file_format=True)
+        from pydicom.pixels import apply_color_lut
+        back = pydicom.dcmread(OUT / name)
+        rgb = apply_color_lut(back.pixel_array, back)
+        EXPECTED[name] = {"description": f"PALETTE COLOR, {text}",
+                          "dim": list(rgb.shape),
+                          "pixels": rgb.flatten(order="F").tolist(),
+                          "indices": back.pixel_array.flatten(order="F").tolist()}
+
+
+def bit_depth_fixtures():
+    from pydicom.pixels import pack_bits
+
+    rng = np.random.default_rng(7)
+    # Unused high bits set to junk must be masked off.
+    raw8 = rng.integers(0, 256, size=(5, 6), dtype=np.uint8) | 0xC0
+    ds = minimal_image(raw8.shape, 1, 8, "MONOCHROME2")
+    ds.BitsStored, ds.HighBit = 6, 5
+    ds.PixelData = raw8.tobytes()
+    save(ds, "mono8_bits6.dcm", "8-bit allocated, 6 stored, junk in unused bits")
+
+    raw16 = (rng.integers(0, 4096, size=(5, 6)) | 0xF000).astype("<u2")
+    ds = minimal_image(raw16.shape, 1, 16, "MONOCHROME2")
+    ds.BitsStored, ds.HighBit = 12, 11
+    ds.PixelData = raw16.tobytes()
+    save(ds, "mono16_bits12.dcm", "16-bit allocated, 12 stored unsigned, junk in unused bits")
+
+    vals = rng.integers(-2048, 2048, size=(5, 6))
+    raw = ((vals & 0x0FFF) | 0x5000).astype("<u2")
+    ds = minimal_image(vals.shape, 1, 16, "MONOCHROME2", signed=True)
+    ds.BitsStored, ds.HighBit = 12, 11
+    ds.PixelData = raw.tobytes()
+    save(ds, "mono16_signed12.dcm", "16-bit allocated, 12 stored signed, junk in unused bits")
+
+    s32 = rng.integers(-2**31, 2**31 - 1, size=(4, 5)).astype("<i4")
+    ds = minimal_image(s32.shape, 1, 32, "MONOCHROME2", signed=True)
+    ds.PixelData = s32.tobytes()
+    ds["PixelData"].VR = "OW"
+    save(ds, "mono32_signed.dcm", "32-bit signed")
+
+    frames = rng.integers(0, 4096, size=(3, 4, 5)).astype("<u2")
+    ds = minimal_image(frames.shape[1:], 1, 16, "MONOCHROME2")
+    ds.NumberOfFrames = 3
+    ds.PixelData = frames.tobytes()
+    save(ds, "mono16_3frames.dcm", "16-bit, 3 frames")
+
+    # 1-bit, 3 frames of 5x7 = 35 bits: frames are NOT byte aligned.
+    bits = rng.integers(0, 2, size=(3, 5, 7)).astype(np.uint8)
+    bits[:, 0, 0] = 1
+    ds = minimal_image(bits.shape[1:], 1, 1, "MONOCHROME2")
+    ds.NumberOfFrames = 3
+    ds.PixelData = pack_bits(bits)
+    save(ds, "bits1_3frames.dcm", "1-bit, 3 frames of 5x7 packed back to back")
+
+
+def seg_fixture():
+    try:
+        import highdicom as hd
+    except ImportError:
+        print("highdicom not installed: skipping SEG fixture")
+        return
+    base = pydicom.dcmread(SRC)
+    arr = base.pixel_array[240:271, 240:270]
+    sources = []
+    for k in range(3):
+        ds = pydicom.dcmread(SRC)
+        ds.Rows, ds.Columns = arr.shape
+        ds.PixelData = arr.astype("<i2").tobytes()
+        ds.file_meta.TransferSyntaxUID = ExplicitVRLittleEndian
+        ds.SOPInstanceUID = fixture_uid()
+        ds.InstanceNumber = k + 1
+        pos = [float(v) for v in ds.ImagePositionPatient]
+        ds.ImagePositionPatient = [pos[0], pos[1], pos[2] + 5.0 * k]
+        sources.append(ds)
+    mask = np.zeros((3, *arr.shape), dtype=bool)
+    mask[0, 2:9, 3:7] = True
+    mask[1, 10:20, 5:25] = True
+    mask[2, 0:31:3, 0:30:2] = True
+    desc = hd.seg.SegmentDescription(
+        segment_number=1,
+        segment_label="Lesion",
+        segmented_property_category=hd.sr.CodedConcept("49755003", "SCT", "Morphologically Altered Structure"),
+        segmented_property_type=hd.sr.CodedConcept("108369006", "SCT", "Neoplasm"),
+        algorithm_type=hd.seg.SegmentAlgorithmTypeValues.MANUAL,
+    )
+    seg = hd.seg.Segmentation(
+        source_images=sources, pixel_array=mask,
+        segmentation_type=hd.seg.SegmentationTypeValues.BINARY,
+        segment_descriptions=[desc], series_instance_uid=fixture_uid(),
+        series_number=99, sop_instance_uid=fixture_uid(), instance_number=1,
+        manufacturer="dicomtk-fixtures", manufacturer_model_name="make_fixtures.py",
+        software_versions="1", device_serial_number="0",
+        transfer_syntax_uid=ExplicitVRLittleEndian,
+    )
+    seg.save_as(OUT / "seg_binary_31x30.dcm")
+    record("seg_binary_31x30.dcm", OUT / "seg_binary_31x30.dcm",
+           description="highdicom binary SEG, 3 frames of 31x30 (frames not byte aligned)",
+           segment_labels=["Lesion"])
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     transfer_syntax_variants()
     mono32_pair()
     charset_fixtures()
+    colour_fixtures()
+    palette_fixtures()
+    bit_depth_fixtures()
+    seg_fixture()
     (OUT / "expected.json").write_text(
         json.dumps(EXPECTED, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
     )

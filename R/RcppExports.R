@@ -53,8 +53,8 @@ cpp_deid_file <- function(in_path, out_path, profile_spec, uid_key, pid_key, dat
     .Call(`_dicomtk_cpp_deid_file`, in_path, out_path, profile_spec, uid_key, pid_key, date_key, drop_wsi_labels)
 }
 
-cpp_read_dicom_pixels <- function(path, frame = 0L, rescale = TRUE) {
-    .Call(`_dicomtk_cpp_read_dicom_pixels`, path, frame, rescale)
+cpp_read_dicom_pixels <- function(path, frame = 0L, rescale = TRUE, as_rgb = TRUE) {
+    .Call(`_dicomtk_cpp_read_dicom_pixels`, path, frame, rescale, as_rgb)
 }
 
 cpp_dcmtk_init <- function() {
@@ -85,8 +85,8 @@ cpp_detect_burned_boxes <- function(pixels, dims, margin_frac = 0.18) {
     .Call(`_dicomtk_cpp_detect_burned_boxes`, pixels, dims, margin_frac)
 }
 
-cpp_apply_pixel_mask <- function(raw_pixel_data, rows, cols, frames, bits_allocated, pixel_representation, samples_per_pixel, boxes, method = "blackout", radius = 5L) {
-    .Call(`_dicomtk_cpp_apply_pixel_mask`, raw_pixel_data, rows, cols, frames, bits_allocated, pixel_representation, samples_per_pixel, boxes, method, radius)
+cpp_apply_pixel_mask <- function(raw_pixel_data, rows, cols, frames, bits_allocated, pixel_representation, samples_per_pixel, boxes, method = "blackout", radius = 5L, planar_configuration = 0L) {
+    .Call(`_dicomtk_cpp_apply_pixel_mask`, raw_pixel_data, rows, cols, frames, bits_allocated, pixel_representation, samples_per_pixel, boxes, method, radius, planar_configuration)
 }
 
 cpp_clean_pixels_file <- function(in_path, out_path, boxes, method = "blackout", radius = 5L) {
@@ -119,6 +119,10 @@ cpp_get_tag_values <- function(path, queries) {
 
 cpp_resample_volume_3d <- function(vox, old_dims, old_spacing, new_dims, new_spacing, method = "trilinear") {
     .Call(`_dicomtk_cpp_resample_volume_3d`, vox, old_dims, old_spacing, new_dims, new_spacing, method)
+}
+
+cpp_pack_bits <- function(values) {
+    .Call(`_dicomtk_cpp_pack_bits`, values)
 }
 
 cpp_pack_binary_frame <- function(frame) {

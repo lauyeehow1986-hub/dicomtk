@@ -182,6 +182,13 @@ static double find_tag_double(const DcmParsedFile& dcm, uint16_t g, uint16_t e, 
   }
 }
 
+static const std::vector<uint8_t>* find_tag_raw(const DcmParsedFile& dcm, uint16_t g, uint16_t e) {
+  for (const auto& el : dcm.elements) {
+    if (el.depth == 0 && el.group == g && el.element == e) return &el.raw_bytes;
+  }
+  return nullptr;
+}
+
 static std::vector<double> find_tag_double_vec(const DcmParsedFile& dcm, uint16_t g, uint16_t e) {
   std::vector<double> res;
   std::string s = find_tag_str(dcm, g, e, "");
@@ -201,7 +208,8 @@ static std::vector<double> find_tag_double_vec(const DcmParsedFile& dcm, uint16_
 // [[Rcpp::export]]
 Rcpp::NumericVector cpp_read_dicom_pixels(const std::string& path,
                                           int frame = 0,
-                                          bool rescale = true) {
+                                          bool rescale = true,
+                                          bool as_rgb = true) {
   dicomtk::DcmParsedFile dcm = dicomtk::parse_dicom_file(path, false, 1);
 
   int rows = dicomtk::find_tag_int(dcm, 0x0028, 0x0010, 0);
@@ -228,20 +236,40 @@ Rcpp::NumericVector cpp_read_dicom_pixels(const std::string& path,
     Rcpp::stop("DICOM file does not contain valid image dimensions (Rows/Columns): " + path);
   }
 
-  int bytes_per_sample = std::max(1, (bits_alloc + 7) / 8);
+  if (bits_alloc != 1 && bits_alloc != 8 && bits_alloc != 16 && bits_alloc != 32) {
+    Rcpp::stop("Unsupported BitsAllocated (" + std::to_string(bits_alloc) + ") in: " + path);
+  }
+  if (bits_stored < 1 || bits_stored > bits_alloc) bits_stored = bits_alloc;
+
+  const bool is_ybr_full = (photometric == "YBR_FULL");
+  const bool is_ybr_422 = (photometric == "YBR_FULL_422");
+  const bool is_palette = (photometric == "PALETTE COLOR");
+  // Uncompressed YBR_FULL_422 stores Y1 Y2 Cb Cr for each horizontal pixel pair.
+  const bool packed_422 = is_ybr_422 && samples == 3 && !dcm.encapsulated_pixels;
+  if (packed_422 && (cols % 2) != 0) {
+    Rcpp::stop("YBR_FULL_422 requires an even number of Columns: " + path);
+  }
+
+  int bytes_per_sample = std::max(1, bits_alloc / 8);
   std::size_t pixels_per_frame = static_cast<std::size_t>(rows) * static_cast<std::size_t>(cols);
-  std::size_t frame_byte_size = pixels_per_frame * samples * bytes_per_sample;
+  std::size_t samples_per_frame = packed_422 ? pixels_per_frame * 2 : pixels_per_frame * samples;
+  // Bits per frame; 1-bit frames are packed back to back with no padding.
+  std::size_t frame_bits = samples_per_frame * static_cast<std::size_t>(bits_alloc);
+  std::size_t frame_byte_size = (frame_bits + 7) / 8;
+  std::size_t rle_frame_bytes = pixels_per_frame * samples * bytes_per_sample;
 
   std::vector<uint8_t> raw_buffer;
   if (dcm.encapsulated_pixels) {
     if (dcm.transfer_syntax == "1.2.840.10008.1.2.5") {
       // RLE Lossless
-      raw_buffer.reserve(frame_byte_size * nframes);
+      raw_buffer.reserve(rle_frame_bytes * nframes);
       for (std::size_t f = 0; f < dcm.pixel_fragments.size(); ++f) {
         std::vector<uint8_t> dec = dicomtk::decode_rle_frame(
             dcm.pixel_fragments[f], pixels_per_frame, bytes_per_sample, samples);
         raw_buffer.insert(raw_buffer.end(), dec.begin(), dec.end());
       }
+      // RLE frames are decoded colour-by-plane into a pixel-interleaved buffer.
+      planar_cfg = 0;
     } else {
       Rcpp::stop("Encapsulated transfer syntax (" + dcm.transfer_syntax +
                  ") requires decompressing first with dicom_decompress().");
@@ -267,93 +295,144 @@ Rcpp::NumericVector cpp_read_dicom_pixels(const std::string& path,
   }
   int out_frames = end_f - start_f;
 
-  std::size_t total_vals = pixels_per_frame * samples * out_frames;
+  // Palette Color Lookup Tables (PS3.3 C.7.6.3.1.5).
+  std::vector<double> lut[3];
+  int lut_first = 0;
+  if (is_palette && as_rgb && samples == 1) {
+    static const uint16_t kDesc[3] = {0x1101, 0x1102, 0x1103};
+    static const uint16_t kData[3] = {0x1201, 0x1202, 0x1203};
+    for (int ch = 0; ch < 3; ++ch) {
+      std::vector<double> desc = dicomtk::find_tag_double_vec(dcm, 0x0028, kDesc[ch]);
+      const std::vector<uint8_t>* data = dicomtk::find_tag_raw(dcm, 0x0028, kData[ch]);
+      if (desc.size() < 3 || data == nullptr || data->empty()) {
+        if (dicomtk::find_tag_raw(dcm, 0x0028, static_cast<uint16_t>(0x1221 + ch)) != nullptr) {
+          Rcpp::stop("Segmented Palette Color Lookup Tables are not supported: " + path);
+        }
+        Rcpp::stop("PALETTE COLOR image is missing its lookup tables: " + path);
+      }
+      std::size_t n = desc[0] <= 0 ? 65536U : static_cast<std::size_t>(desc[0]);
+      lut_first = static_cast<int>(desc[1]);
+      // As pydicom: the entry width follows from the data length.
+      std::size_t width = data->size() >= 2 * n ? 2 : 1;
+      lut[ch].resize(n);
+      for (std::size_t i = 0; i < n; ++i) {
+        std::size_t b = i * width;
+        if (b + width > data->size()) break;
+        lut[ch][i] = width == 2
+          ? static_cast<double>(static_cast<uint16_t>((*data)[b] | ((*data)[b + 1] << 8)))
+          : static_cast<double>((*data)[b]);
+      }
+    }
+  }
+  const bool apply_palette = is_palette && as_rgb && samples == 1 && !lut[0].empty();
+  const bool convert_ybr = as_rgb && samples == 3 && (is_ybr_full || is_ybr_422);
+  const int out_samples = apply_palette ? 3 : samples;
+
+  const uint64_t value_mask = (bits_stored >= 64) ? ~0ULL : ((1ULL << bits_stored) - 1ULL);
+  const int shift_right = std::max(0, (high_bit + 1) - bits_stored);
+
+  // Stored value of sample `sample_idx` (index within its frame).
+  auto stored_value = [&](std::size_t frame_idx, std::size_t sample_idx) -> double {
+    uint64_t u = 0;
+    if (bits_alloc == 1) {
+      std::size_t bit = frame_idx * samples_per_frame + sample_idx;
+      std::size_t byte = bit / 8;
+      if (byte >= raw_buffer.size()) return 0.0;
+      return static_cast<double>((raw_buffer[byte] >> (bit % 8)) & 1U);
+    }
+    std::size_t byte_pos = frame_idx * frame_byte_size + sample_idx * bytes_per_sample;
+    if (byte_pos + bytes_per_sample > raw_buffer.size()) return 0.0;
+    const uint8_t* p = &raw_buffer[byte_pos];
+    // parse_dicom_file() stores native pixel data little endian.
+    for (int b = bytes_per_sample - 1; b >= 0; --b) u = (u << 8) | p[b];
+    u = (u >> shift_right) & value_mask;
+    if (pixel_rep == 1 && (u & (1ULL << (bits_stored - 1)))) {
+      return static_cast<double>(static_cast<int64_t>(u | ~value_mask));
+    }
+    return static_cast<double>(u);
+  };
+
+  const double ybr_max = static_cast<double>(value_mask);
+  const double ybr_offset = static_cast<double>(1ULL << (bits_stored - 1));
+  auto round_clip = [&](double v) {
+    v = std::floor(v + 0.5);
+    return std::min(ybr_max, std::max(0.0, v));
+  };
+
+  std::size_t total_vals = pixels_per_frame * out_samples * out_frames;
   Rcpp::NumericVector out(total_vals);
 
-  uint16_t bit_mask = (bits_stored >= 16) ? 0xFFFFU : static_cast<uint16_t>((1U << bits_stored) - 1U);
-  uint16_t sign_bit = (bits_stored >= 1) ? static_cast<uint16_t>(1U << (bits_stored - 1)) : 0;
-  int shift_right = std::max(0, (high_bit + 1) - bits_stored);
-
   for (int f = 0; f < out_frames; ++f) {
-    std::size_t src_frame_offset = static_cast<std::size_t>(start_f + f) * frame_byte_size;
+    std::size_t src_f = static_cast<std::size_t>(start_f + f);
     for (int r = 0; r < rows; ++r) {
       for (int c = 0; c < cols; ++c) {
         std::size_t px_idx = static_cast<std::size_t>(r) * cols + c;
+        double vals[3] = {0.0, 0.0, 0.0};
         for (int s = 0; s < samples; ++s) {
-          std::size_t sample_idx = (planar_cfg == 1)
-                                     ? (static_cast<std::size_t>(s) * pixels_per_frame + px_idx)
-                                     : (px_idx * samples + s);
-          std::size_t byte_pos = src_frame_offset + sample_idx * bytes_per_sample;
-          double val = 0.0;
-          if (byte_pos + bytes_per_sample <= raw_buffer.size()) {
-            const uint8_t* p = &raw_buffer[byte_pos];
-            if (bytes_per_sample == 1) {
-              if (pixel_rep == 1) {
-                val = static_cast<double>(static_cast<int8_t>(p[0]));
-              } else {
-                val = static_cast<double>(p[0]);
-              }
-            } else if (bytes_per_sample == 2) {
-              // parse_dicom_file() stores native pixel data little endian.
-              uint16_t u = static_cast<uint16_t>(p[0]) | (static_cast<uint16_t>(p[1]) << 8);
-              if (pixel_rep == 1) {
-                if (bits_stored == 16) {
-                  val = static_cast<double>(static_cast<int16_t>(u));
-                } else {
-                  uint16_t m = (u >> shift_right) & bit_mask;
-                  if (m & sign_bit) {
-                    int16_t sv = static_cast<int16_t>(m | (~bit_mask));
-                    val = static_cast<double>(sv);
-                  } else {
-                    val = static_cast<double>(m);
-                  }
-                }
-              } else {
-                uint16_t m = (u >> shift_right) & bit_mask;
-                val = static_cast<double>(m);
-              }
-            } else if (bytes_per_sample == 4) {
-              uint32_t u = static_cast<uint32_t>(p[0]) |
-                           (static_cast<uint32_t>(p[1]) << 8) |
-                           (static_cast<uint32_t>(p[2]) << 16) |
-                           (static_cast<uint32_t>(p[3]) << 24);
-              if (pixel_rep == 1) {
-                val = static_cast<double>(static_cast<int32_t>(u));
-              } else {
-                val = static_cast<double>(u);
-              }
+          std::size_t sample_idx;
+          if (packed_422) {
+            std::size_t base = (px_idx / 2) * 4;
+            sample_idx = (s == 0) ? base + (px_idx % 2) : base + 1 + static_cast<std::size_t>(s);
+          } else if (planar_cfg == 1) {
+            sample_idx = static_cast<std::size_t>(s) * pixels_per_frame + px_idx;
+          } else {
+            sample_idx = px_idx * samples + s;
+          }
+          double v = stored_value(src_f, sample_idx);
+          if (s < 3) vals[s] = v;
+          if (!convert_ybr && !apply_palette) {
+            if (rescale && samples == 1) v = v * slope + intercept;
+            std::size_t r_idx = static_cast<std::size_t>(r) +
+                                static_cast<std::size_t>(c) * rows +
+                                static_cast<std::size_t>(s + f * out_samples) * pixels_per_frame;
+            out[r_idx] = v;
+          }
+        }
+
+        if (convert_ybr || apply_palette) {
+          double rgb[3];
+          if (convert_ybr) {
+            // ITU-R BT.601 full range, as pydicom's convert_color_space().
+            double y = vals[0], cb = vals[1] - ybr_offset, cr = vals[2] - ybr_offset;
+            rgb[0] = round_clip(y + 1.402 * cr);
+            rgb[1] = round_clip(y - (0.114 * 1.772 / 0.587) * cb - (0.299 * 1.402 / 0.587) * cr);
+            rgb[2] = round_clip(y + 1.772 * cb);
+          } else {
+            long idx = static_cast<long>(vals[0]) - lut_first;
+            for (int ch = 0; ch < 3; ++ch) {
+              long n = static_cast<long>(lut[ch].size());
+              long k = std::max(0L, std::min(n - 1, idx));
+              rgb[ch] = lut[ch][static_cast<std::size_t>(k)];
             }
           }
-
-          if (rescale && samples == 1) {
-            val = val * slope + intercept;
+          for (int s = 0; s < 3; ++s) {
+            std::size_t r_idx = static_cast<std::size_t>(r) +
+                                static_cast<std::size_t>(c) * rows +
+                                static_cast<std::size_t>(s + f * out_samples) * pixels_per_frame;
+            out[r_idx] = rgb[s];
           }
-
-          // R stores matrices column-major: [r, c, (s/f)]
-          std::size_t r_idx = static_cast<std::size_t>(r) +
-                              static_cast<std::size_t>(c) * rows +
-                              static_cast<std::size_t>(s + f * samples) * pixels_per_frame;
-          out[r_idx] = val;
         }
       }
     }
   }
 
-  if (out_frames == 1 && samples == 1) {
+  if (out_frames == 1 && out_samples == 1) {
     out.attr("dim") = Rcpp::IntegerVector::create(rows, cols);
-  } else if (out_frames == 1 && samples > 1) {
-    out.attr("dim") = Rcpp::IntegerVector::create(rows, cols, samples);
-  } else if (out_frames > 1 && samples == 1) {
+  } else if (out_frames == 1 && out_samples > 1) {
+    out.attr("dim") = Rcpp::IntegerVector::create(rows, cols, out_samples);
+  } else if (out_frames > 1 && out_samples == 1) {
     out.attr("dim") = Rcpp::IntegerVector::create(rows, cols, out_frames);
   } else {
-    out.attr("dim") = Rcpp::IntegerVector::create(rows, cols, samples, out_frames);
+    out.attr("dim") = Rcpp::IntegerVector::create(rows, cols, out_samples, out_frames);
   }
 
   out.attr("rows") = rows;
   out.attr("columns") = cols;
   out.attr("frames") = out_frames;
-  out.attr("samples_per_pixel") = samples;
-  out.attr("photometric") = photometric;
+  out.attr("samples_per_pixel") = out_samples;
+  // Colour space of the returned values (RGB after YBR / palette conversion).
+  out.attr("photometric") = (convert_ybr || apply_palette) ? std::string("RGB") : photometric;
+  out.attr("stored_photometric") = photometric;
   out.attr("modality") = modality;
   out.attr("bits_allocated") = bits_alloc;
   out.attr("bits_stored") = bits_stored;

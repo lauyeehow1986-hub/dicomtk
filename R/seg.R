@@ -148,15 +148,12 @@ write_dicom_seg <- function(seg, file) {
   w <- dims[2L]
   n_slices <- dims[3L]
 
-  # Write multi-frame segmentation pixel data
-  # For binary SEG: each slice is packed to 1-bit binary frame
-  raw_frames <- vector("list", n_slices)
-  for (k in seq_len(n_slices)) {
-    slice_mat <- as.matrix(seg$array[, , k])
-    raw_frames[[k]] <- cpp_pack_binary_frame(slice_mat)
-  }
-
-  all_pixel_bytes <- unlist(raw_frames)
+  # Binary SEG pixel data is one 1-bit stream: frames (row-major within each
+  # frame) follow each other with no per-frame padding (PS3.5 8.1.1).
+  bits <- unlist(lapply(seq_len(n_slices), function(k) {
+    as.integer(t(as.matrix(seg$array[, , k])) != 0)
+  }), use.names = FALSE)
+  all_pixel_bytes <- cpp_pack_bits(bits)
 
   # Synthesize a base DICOM file to receive the pixel and SEG tags
   temp_base <- tempfile(fileext = ".dcm")
