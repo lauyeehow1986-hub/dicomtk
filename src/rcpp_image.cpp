@@ -294,9 +294,8 @@ Rcpp::NumericVector cpp_read_dicom_pixels(const std::string& path,
                 val = static_cast<double>(p[0]);
               }
             } else if (bytes_per_sample == 2) {
-              uint16_t u = dcm.big_endian
-                             ? ((static_cast<uint16_t>(p[0]) << 8) | p[1])
-                             : (static_cast<uint16_t>(p[0]) | (static_cast<uint16_t>(p[1]) << 8));
+              // parse_dicom_file() stores native pixel data little endian.
+              uint16_t u = static_cast<uint16_t>(p[0]) | (static_cast<uint16_t>(p[1]) << 8);
               if (pixel_rep == 1) {
                 if (bits_stored == 16) {
                   val = static_cast<double>(static_cast<int16_t>(u));
