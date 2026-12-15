@@ -215,6 +215,42 @@ static std::vector<uint8_t> encode_sequence_bytes(const DcmElementRecord& sq_el)
   return seq_buf;
 }
 
+// Text of charset-affected VRs is held as UTF-8 (see rcpp_charset.cpp). If any
+// of it is non-ASCII, the output must declare ISO_IR 192 everywhere a
+// Specific Character Set appears, including inside sequence items.
+static bool has_non_ascii_text(const std::vector<DcmElementRecord>& elems) {
+  for (const auto& el : elems) {
+    if (el.vr == "SQ") {
+      for (const auto& item : el.items) {
+        if (has_non_ascii_text(item)) return true;
+      }
+      continue;
+    }
+    if (!is_charset_vr(el.vr)) continue;
+    const std::string& s = el.value_str;
+    for (unsigned char c : s) {
+      if (c >= 0x80) return true;
+    }
+    for (uint8_t c : el.raw_bytes) {
+      if (c >= 0x80) return true;
+    }
+  }
+  return false;
+}
+
+static void set_charset_utf8(std::vector<DcmElementRecord>& elems) {
+  for (auto& el : elems) {
+    if (el.group == 0x0008 && el.element == 0x0005) {
+      el.value_str = "ISO_IR 192";
+      el.raw_bytes.clear();
+      el.vr = "CS";
+    }
+    if (el.vr == "SQ") {
+      for (auto& item : el.items) set_charset_utf8(item);
+    }
+  }
+}
+
 bool write_dicom_file(const DcmParsedFile& dcm, const std::string& out_path) {
   std::vector<DcmElementRecord> meta_elems;
   std::vector<DcmElementRecord> body_elems;
@@ -235,6 +271,21 @@ bool write_dicom_file(const DcmParsedFile& dcm, const std::string& out_path) {
     return a.element < b.element;
   };
   std::sort(meta_elems.begin(), meta_elems.end(), cmp);
+
+  if (has_non_ascii_text(body_elems)) {
+    set_charset_utf8(body_elems);
+    bool has_cs = std::any_of(body_elems.begin(), body_elems.end(), [](const DcmElementRecord& el) {
+      return el.group == 0x0008 && el.element == 0x0005;
+    });
+    if (!has_cs) {
+      DcmElementRecord cs;
+      cs.group = 0x0008;
+      cs.element = 0x0005;
+      cs.vr = "CS";
+      cs.value_str = "ISO_IR 192";
+      body_elems.push_back(cs);
+    }
+  }
   std::sort(body_elems.begin(), body_elems.end(), cmp);
 
   // Ensure (0002,0010) TransferSyntaxUID is present in meta_elems
