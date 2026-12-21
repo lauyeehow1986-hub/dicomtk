@@ -147,7 +147,7 @@ dicom_deid <- function(path,
       if (is_d) {
         pkgload::load_all(d_dir, quiet = TRUE)
       } else {
-        library(dicomtk)
+        loadNamespace("dicomtk")
       }
       fn <- get("cpp_deid_file", envir = asNamespace("dicomtk"))
       fn(

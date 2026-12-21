@@ -1,30 +1,23 @@
-## Resubmission
+## Resubmission / Package Update
 
-This is a resubmission of the new package `dicomtk` 0.1.0 addressing feedback from CRAN reviewer Konstanze Lauseker and CRAN incoming checks:
+This updates `dicomtk` from CRAN version `0.1.0` to `0.6.0`.
 
-* Prebuilt vignette outputs and index (`inst/doc/` and `build/vignette.rds`) included in the package source archive as required by CRAN policies.
-* Replaced hyphenated word `de-identification` with standard single word `deidentification` in DESCRIPTION to satisfy spell checking.
-* Fixed executable file permissions on `configure` and `cleanup` (set to `0755` for POSIX systems).
-* Removed non-standard file `cran-comments.md` and auxiliary folders from package tarball.
-* Fixed spelling notes in DESCRIPTION by quoting proper noun `'tidyverse'` and technical terms `'DICOM'`.
-* Added a detailed `\value` documentation tag in `man/legacy-dcmtk.Rd` describing the return values, structure, and classes of all exported legacy wrapper functions.
-* Ensured graphical parameters in `R/convert.R` (`dicom_to_png`) properly save `oldpar <- graphics::par(no.readonly = TRUE)` and restore them via an immediate `on.exit(graphics::par(oldpar), add = TRUE)`.
-* Ensured options changed in `R/viewer.R` (`dicom_viewer`) properly save `old_opt <- options(...)` and restore them via an immediate `on.exit(options(old_opt), add = TRUE)`.
-* Ensured working directory changes in `R/utils.R` preserve and immediately reset state via `on.exit(setwd(old_wd), add = TRUE)`.
+Summary of notable updates since `0.1.0`:
+* Added DICOM volume geometry, modality transforms, NIfTI/PNG conversion, DICOM SEG / RTSTRUCT / TID 1500 SR support, PS3.15 deidentification with Argon2id/AES-GCM custody and pixel/defacing helpers, WSI pyramid reading/synthesis, DuckDB indexing, DICOMweb/FHIR/OMOP MI-CDM interoperability, and synthetic phantom generation.
+* Restored `graphics::par()` inside `dicom_to_png()` strictly before `grDevices::dev.off()` (`after = FALSE`) so no stray graphics device (`Rplots.pdf`) is ever created.
+* Replaced `library(dicomtk)` inside the `mirai` worker with `loadNamespace("dicomtk")`.
+* Quoted `'R'`, `'C++'`, and expanded `'PACS'`, `'API'`, and `'AI'` in `DESCRIPTION`.
 
-## R CMD check results
+## Notes for CRAN reviewers
 
-0 errors | 0 warnings | 0 notes
+* `configure` and `cleanup` carry mode `100755` in git; on Windows builds `R CMD build` automatically restores execute permissions.
+* No external system installation is required: the bundled `'C++17'` / `Rcpp` engine compiles from source (tarball size < 5 MB).
+* The `R CMD check --as-cran` check passes with zero errors and zero warnings across all examples (`--run-donttest`), tests, and all 8 vignettes.
 
 ## Test environments
 
 * Local Windows 11 x64, R 4.5.2 (ucrt), Rtools45 (GCC 14.3.0, C++17)
-* GitHub Actions:
-  * `windows-latest` (R release)
-  * `macos-latest` (R release, arm64)
-  * `ubuntu-latest` (R release)
-  * `ubuntu-latest` (R devel)
 
-## Downstream dependencies
+## Reverse dependencies
 
-This is a new package (`dicomtk` 0.1.0), modernizing and expanding the legacy `dcmtk` R wrapper with a bundled C++17 / Rcpp DICOM engine synchronized with OFFIS DCMTK 3.7.1 (`PS 3.6-2026d`), requiring zero external system installation.
+There are no reverse dependencies on CRAN (`dicomtk` `0.1.0` is the current CRAN release; companion satellite packages `dicomtk.ai`, `dicomtk.server`, and `dicomtk.fl` will be submitted in subsequent waves once `0.6.0` is published).
