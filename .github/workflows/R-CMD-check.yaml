@@ -26,7 +26,6 @@ jobs:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
       NOT_CRAN: true
-      DICOMTK_FIXTURE_DIR: ${{ runner.temp }}/dicomtk-fixtures
 
     steps:
       - uses: actions/checkout@v4
@@ -47,6 +46,10 @@ jobs:
         with:
           extra-packages: any::rcmdcheck
           needs: check
+
+      - name: Set DICOM fixture directory
+        shell: bash
+        run: echo "DICOMTK_FIXTURE_DIR=${RUNNER_TEMP}/dicomtk-fixtures" >> "$GITHUB_ENV"
 
       - name: Cache external DICOM reference fixtures
         uses: actions/cache@v4
