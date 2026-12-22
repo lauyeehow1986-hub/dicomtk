@@ -102,6 +102,10 @@ void cpp_dcmtk_init() {
     DcmRLEEncoderRegistration::registerCodecs();
     DJDecoderRegistration::registerCodecs();
     DJEncoderRegistration::registerCodecs();
+#ifdef DICOMTK_HAVE_DCMJPLS
+    DJLSDecoderRegistration::registerCodecs();
+    DJLSEncoderRegistration::registerCodecs();
+#endif
 #endif
     dicomtk::g_codecs_registered = true;
   }
@@ -115,6 +119,10 @@ void cpp_dcmtk_cleanup() {
     DcmRLEEncoderRegistration::cleanup();
     DJDecoderRegistration::cleanup();
     DJEncoderRegistration::cleanup();
+#ifdef DICOMTK_HAVE_DCMJPLS
+    DJLSDecoderRegistration::cleanup();
+    DJLSEncoderRegistration::cleanup();
+#endif
 #endif
     dicomtk::g_codecs_registered = false;
   }
@@ -134,6 +142,15 @@ Rcpp::List cpp_dcmtk_version() {
     Rcpp::_["backend"] = backend,
     Rcpp::_["codecs_registered"] = dicomtk::g_codecs_registered
   );
+}
+
+// [[Rcpp::export]]
+bool cpp_dcmtk_linked() {
+#ifdef DICOMTK_HAVE_DCMTK
+  return true;
+#else
+  return false;
+#endif
 }
 
 // [[Rcpp::export]]
@@ -187,4 +204,13 @@ Rcpp::DataFrame cpp_dict_lookup(const std::string& query) {
     Rcpp::_["vm"] = vms,
     Rcpp::_["stringsAsFactors"] = false
   );
+}
+
+// [[Rcpp::export]]
+bool cpp_dcmtk_has_jpls() {
+#if defined(DICOMTK_HAVE_DCMTK) && defined(DICOMTK_HAVE_DCMJPLS)
+  return true;
+#else
+  return false;
+#endif
 }

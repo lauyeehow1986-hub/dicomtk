@@ -57,6 +57,18 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cpp_dcmtk_lib_decompress
+bool cpp_dcmtk_lib_decompress(const std::string& in_path, const std::string& out_path);
+RcppExport SEXP _dicomtk_cpp_dcmtk_lib_decompress(SEXP in_pathSEXP, SEXP out_pathSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const std::string& >::type in_path(in_pathSEXP);
+    Rcpp::traits::input_parameter< const std::string& >::type out_path(out_pathSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_dcmtk_lib_decompress(in_path, out_path));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cpp_hmac_sha256_hex
 std::string cpp_hmac_sha256_hex(Rcpp::RawVector key, Rcpp::RawVector data);
 RcppExport SEXP _dicomtk_cpp_hmac_sha256_hex(SEXP keySEXP, SEXP dataSEXP) {
@@ -219,6 +231,16 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cpp_dcmtk_linked
+bool cpp_dcmtk_linked();
+RcppExport SEXP _dicomtk_cpp_dcmtk_linked() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    rcpp_result_gen = Rcpp::wrap(cpp_dcmtk_linked());
+    return rcpp_result_gen;
+END_RCPP
+}
 // cpp_dict_lookup
 Rcpp::DataFrame cpp_dict_lookup(const std::string& query);
 RcppExport SEXP _dicomtk_cpp_dict_lookup(SEXP querySEXP) {
@@ -227,6 +249,16 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const std::string& >::type query(querySEXP);
     rcpp_result_gen = Rcpp::wrap(cpp_dict_lookup(query));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_dcmtk_has_jpls
+bool cpp_dcmtk_has_jpls();
+RcppExport SEXP _dicomtk_cpp_dcmtk_has_jpls() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    rcpp_result_gen = Rcpp::wrap(cpp_dcmtk_has_jpls());
     return rcpp_result_gen;
 END_RCPP
 }
@@ -557,6 +589,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_dicomtk_cpp_dcm_to_json", (DL_FUNC) &_dicomtk_cpp_dcm_to_json, 1},
     {"_dicomtk_cpp_dcm_extract_pdf", (DL_FUNC) &_dicomtk_cpp_dcm_extract_pdf, 2},
     {"_dicomtk_cpp_dcm_transcode_rle", (DL_FUNC) &_dicomtk_cpp_dcm_transcode_rle, 3},
+    {"_dicomtk_cpp_dcmtk_lib_decompress", (DL_FUNC) &_dicomtk_cpp_dcmtk_lib_decompress, 2},
     {"_dicomtk_cpp_hmac_sha256_hex", (DL_FUNC) &_dicomtk_cpp_hmac_sha256_hex, 2},
     {"_dicomtk_cpp_pbkdf2_sha256", (DL_FUNC) &_dicomtk_cpp_pbkdf2_sha256, 4},
     {"_dicomtk_cpp_hkdf_sha256", (DL_FUNC) &_dicomtk_cpp_hkdf_sha256, 4},
@@ -570,7 +603,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_dicomtk_cpp_dcmtk_init", (DL_FUNC) &_dicomtk_cpp_dcmtk_init, 0},
     {"_dicomtk_cpp_dcmtk_cleanup", (DL_FUNC) &_dicomtk_cpp_dcmtk_cleanup, 0},
     {"_dicomtk_cpp_dcmtk_version", (DL_FUNC) &_dicomtk_cpp_dcmtk_version, 0},
+    {"_dicomtk_cpp_dcmtk_linked", (DL_FUNC) &_dicomtk_cpp_dcmtk_linked, 0},
     {"_dicomtk_cpp_dict_lookup", (DL_FUNC) &_dicomtk_cpp_dict_lookup, 1},
+    {"_dicomtk_cpp_dcmtk_has_jpls", (DL_FUNC) &_dicomtk_cpp_dcmtk_has_jpls, 0},
     {"_dicomtk_cpp_dicom_echo", (DL_FUNC) &_dicomtk_cpp_dicom_echo, 5},
     {"_dicomtk_cpp_dicom_echo_loopback_test", (DL_FUNC) &_dicomtk_cpp_dicom_echo_loopback_test, 2},
     {"_dicomtk_cpp_detect_burned_boxes", (DL_FUNC) &_dicomtk_cpp_detect_burned_boxes, 3},

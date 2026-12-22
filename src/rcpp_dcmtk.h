@@ -29,6 +29,10 @@
 #include "dcmtk/dcmimage/diregist.h"
 #include "dcmtk/dcmjpeg/djdecode.h"
 #include "dcmtk/dcmjpeg/djencode.h"
+#ifdef DICOMTK_HAVE_DCMJPLS
+#include "dcmtk/dcmjpls/djdecode.h"
+#include "dcmtk/dcmjpls/djencode.h"
+#endif
 #endif
 
 namespace dicomtk {
