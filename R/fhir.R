@@ -21,9 +21,9 @@
 #' @return A named list representing a FHIR `ImagingStudy` resource.
 #' @examples
 #' synth <- dicom_synthesize(modality = "CT", dims = c(8L, 8L, 2L))
-#' on.exit(unlink(synth$out_dir, recursive = TRUE), add = TRUE)
 #' vol <- read_dicom_volume(synth$out_dir)
 #' as_fhir_imaging_study(vol, patient_ref = "Patient/p-001")$resourceType
+#' unlink(synth$out_dir, recursive = TRUE)
 #' @export
 as_fhir_imaging_study <- function(x,
                                   patient_ref = "Patient/unknown",

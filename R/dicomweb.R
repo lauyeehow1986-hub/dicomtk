@@ -169,8 +169,9 @@ pack_multipart_dicom <- function(files, boundary = paste0("dicomtk_", as.integer
 #' if (nzchar(dcm)) {
 #'   mp <- pack_multipart_dicom(dcm, boundary = "B1")
 #'   out <- tempfile("unpack_")
-#'   on.exit(unlink(out, recursive = TRUE), add = TRUE)
-#'   unpack_multipart_dicom(mp$body, boundary = "B1", out_dir = out)
+#'   files <- unpack_multipart_dicom(mp$body, boundary = "B1", out_dir = out)
+#'   print(basename(files))
+#'   unlink(out, recursive = TRUE)
 #' }
 #' @export
 unpack_multipart_dicom <- function(raw_bytes, boundary, out_dir = tempfile("dw_wado_")) {

@@ -24,7 +24,8 @@ dcm <- system.file("extdata", "example.dcm", package = "dicomtk")
 if (nzchar(dcm)) {
   mp <- pack_multipart_dicom(dcm, boundary = "B1")
   out <- tempfile("unpack_")
-  on.exit(unlink(out, recursive = TRUE), add = TRUE)
-  unpack_multipart_dicom(mp$body, boundary = "B1", out_dir = out)
+  files <- unpack_multipart_dicom(mp$body, boundary = "B1", out_dir = out)
+  print(basename(files))
+  unlink(out, recursive = TRUE)
 }
 }
