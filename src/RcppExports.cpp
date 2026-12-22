@@ -178,15 +178,16 @@ BEGIN_RCPP
 END_RCPP
 }
 // cpp_read_dicom_pixels
-Rcpp::NumericVector cpp_read_dicom_pixels(const std::string& path, int frame, bool rescale);
-RcppExport SEXP _dicomtk_cpp_read_dicom_pixels(SEXP pathSEXP, SEXP frameSEXP, SEXP rescaleSEXP) {
+Rcpp::NumericVector cpp_read_dicom_pixels(const std::string& path, int frame, bool rescale, bool as_rgb);
+RcppExport SEXP _dicomtk_cpp_read_dicom_pixels(SEXP pathSEXP, SEXP frameSEXP, SEXP rescaleSEXP, SEXP as_rgbSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const std::string& >::type path(pathSEXP);
     Rcpp::traits::input_parameter< int >::type frame(frameSEXP);
     Rcpp::traits::input_parameter< bool >::type rescale(rescaleSEXP);
-    rcpp_result_gen = Rcpp::wrap(cpp_read_dicom_pixels(path, frame, rescale));
+    Rcpp::traits::input_parameter< bool >::type as_rgb(as_rgbSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_read_dicom_pixels(path, frame, rescale, as_rgb));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -270,8 +271,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // cpp_apply_pixel_mask
-Rcpp::List cpp_apply_pixel_mask(Rcpp::RawVector raw_pixel_data, int rows, int cols, int frames, int bits_allocated, int pixel_representation, int samples_per_pixel, Rcpp::IntegerMatrix boxes, std::string method, int radius);
-RcppExport SEXP _dicomtk_cpp_apply_pixel_mask(SEXP raw_pixel_dataSEXP, SEXP rowsSEXP, SEXP colsSEXP, SEXP framesSEXP, SEXP bits_allocatedSEXP, SEXP pixel_representationSEXP, SEXP samples_per_pixelSEXP, SEXP boxesSEXP, SEXP methodSEXP, SEXP radiusSEXP) {
+Rcpp::List cpp_apply_pixel_mask(Rcpp::RawVector raw_pixel_data, int rows, int cols, int frames, int bits_allocated, int pixel_representation, int samples_per_pixel, Rcpp::IntegerMatrix boxes, std::string method, int radius, int planar_configuration);
+RcppExport SEXP _dicomtk_cpp_apply_pixel_mask(SEXP raw_pixel_dataSEXP, SEXP rowsSEXP, SEXP colsSEXP, SEXP framesSEXP, SEXP bits_allocatedSEXP, SEXP pixel_representationSEXP, SEXP samples_per_pixelSEXP, SEXP boxesSEXP, SEXP methodSEXP, SEXP radiusSEXP, SEXP planar_configurationSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -285,7 +286,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Rcpp::IntegerMatrix >::type boxes(boxesSEXP);
     Rcpp::traits::input_parameter< std::string >::type method(methodSEXP);
     Rcpp::traits::input_parameter< int >::type radius(radiusSEXP);
-    rcpp_result_gen = Rcpp::wrap(cpp_apply_pixel_mask(raw_pixel_data, rows, cols, frames, bits_allocated, pixel_representation, samples_per_pixel, boxes, method, radius));
+    Rcpp::traits::input_parameter< int >::type planar_configuration(planar_configurationSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_apply_pixel_mask(raw_pixel_data, rows, cols, frames, bits_allocated, pixel_representation, samples_per_pixel, boxes, method, radius, planar_configuration));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -391,6 +393,17 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< const Rcpp::DoubleVector& >::type new_spacing(new_spacingSEXP);
     Rcpp::traits::input_parameter< const std::string& >::type method(methodSEXP);
     rcpp_result_gen = Rcpp::wrap(cpp_resample_volume_3d(vox, old_dims, old_spacing, new_dims, new_spacing, method));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_pack_bits
+Rcpp::RawVector cpp_pack_bits(Rcpp::IntegerVector values);
+RcppExport SEXP _dicomtk_cpp_pack_bits(SEXP valuesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type values(valuesSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_pack_bits(values));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -553,7 +566,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_dicomtk_cpp_hmac_shift_days", (DL_FUNC) &_dicomtk_cpp_hmac_shift_days, 4},
     {"_dicomtk_cpp_sha256_file", (DL_FUNC) &_dicomtk_cpp_sha256_file, 1},
     {"_dicomtk_cpp_deid_file", (DL_FUNC) &_dicomtk_cpp_deid_file, 7},
-    {"_dicomtk_cpp_read_dicom_pixels", (DL_FUNC) &_dicomtk_cpp_read_dicom_pixels, 3},
+    {"_dicomtk_cpp_read_dicom_pixels", (DL_FUNC) &_dicomtk_cpp_read_dicom_pixels, 4},
     {"_dicomtk_cpp_dcmtk_init", (DL_FUNC) &_dicomtk_cpp_dcmtk_init, 0},
     {"_dicomtk_cpp_dcmtk_cleanup", (DL_FUNC) &_dicomtk_cpp_dcmtk_cleanup, 0},
     {"_dicomtk_cpp_dcmtk_version", (DL_FUNC) &_dicomtk_cpp_dcmtk_version, 0},
@@ -561,7 +574,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_dicomtk_cpp_dicom_echo", (DL_FUNC) &_dicomtk_cpp_dicom_echo, 5},
     {"_dicomtk_cpp_dicom_echo_loopback_test", (DL_FUNC) &_dicomtk_cpp_dicom_echo_loopback_test, 2},
     {"_dicomtk_cpp_detect_burned_boxes", (DL_FUNC) &_dicomtk_cpp_detect_burned_boxes, 3},
-    {"_dicomtk_cpp_apply_pixel_mask", (DL_FUNC) &_dicomtk_cpp_apply_pixel_mask, 10},
+    {"_dicomtk_cpp_apply_pixel_mask", (DL_FUNC) &_dicomtk_cpp_apply_pixel_mask, 11},
     {"_dicomtk_cpp_clean_pixels_file", (DL_FUNC) &_dicomtk_cpp_clean_pixels_file, 5},
     {"_dicomtk_cpp_rasterize_polygon_2d", (DL_FUNC) &_dicomtk_cpp_rasterize_polygon_2d, 3},
     {"_dicomtk_cpp_rasterize_polygons_2d", (DL_FUNC) &_dicomtk_cpp_rasterize_polygons_2d, 4},
@@ -570,6 +583,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_dicomtk_cpp_read_dicom_header", (DL_FUNC) &_dicomtk_cpp_read_dicom_header, 3},
     {"_dicomtk_cpp_get_tag_values", (DL_FUNC) &_dicomtk_cpp_get_tag_values, 2},
     {"_dicomtk_cpp_resample_volume_3d", (DL_FUNC) &_dicomtk_cpp_resample_volume_3d, 6},
+    {"_dicomtk_cpp_pack_bits", (DL_FUNC) &_dicomtk_cpp_pack_bits, 1},
     {"_dicomtk_cpp_pack_binary_frame", (DL_FUNC) &_dicomtk_cpp_pack_binary_frame, 1},
     {"_dicomtk_cpp_unpack_binary_frame", (DL_FUNC) &_dicomtk_cpp_unpack_binary_frame, 3},
     {"_dicomtk_cpp_write_dicom_raw_pixels", (DL_FUNC) &_dicomtk_cpp_write_dicom_raw_pixels, 9},

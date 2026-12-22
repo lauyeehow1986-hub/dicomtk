@@ -105,21 +105,34 @@ read_dicom_header <- function(file,
 #' @param rescale Logical. Apply `RescaleSlope` and `RescaleIntercept` to convert
 #'   stored pixel values to modality units (e.g., Hounsfield Units for CT).
 #'   Default is `TRUE`.
+#' @param as_rgb Logical. Convert colour images to RGB: `YBR_FULL` and
+#'   `YBR_FULL_422` are converted with the ITU-R BT.601 full-range equations
+#'   and `PALETTE COLOR` indices are mapped through the palette lookup tables
+#'   (returning `[rows, cols, 3]`). Default is `TRUE`. With `FALSE` the stored
+#'   values are returned (`YBR_FULL_422` is still upsampled to one Y/Cb/Cr
+#'   triple per pixel).
+#'
+#' @details
+#' Supported native encodings: `BitsAllocated` 1 (bit-packed, frames packed
+#' back to back), 8, 16 and 32, signed or unsigned, any `BitsStored`/`HighBit`,
+#' either planar configuration, and Little or Big Endian byte order.
 #'
 #' @return A numeric matrix `[rows, cols]` (for single-frame monochrome) or
 #'   3D/4D array `[rows, cols, frames/channels]` with class `"dicom_pixels"` and
-#'   DICOM imaging metadata attached as attributes.
+#'   DICOM imaging metadata attached as attributes. Attribute `photometric` is
+#'   the colour space of the returned values (`"RGB"` after conversion) and
+#'   `stored_photometric` the file's Photometric Interpretation.
 #' @export
 #' @examples
 #' dcm_file <- system.file("extdata", "example.dcm", package = "dicomtk")
 #' px <- read_dicom_pixels(dcm_file)
 #' dim(px)
-read_dicom_pixels <- function(path, frame = 0L, rescale = TRUE) {
+read_dicom_pixels <- function(path, frame = 0L, rescale = TRUE, as_rgb = TRUE) {
   if (length(path) != 1L || !file.exists(path)) {
     rlang::abort("`path` must be a single existing DICOM file path.")
   }
   norm_path <- normalizePath(path, mustWork = TRUE)
-  arr <- cpp_read_dicom_pixels(norm_path, as.integer(frame), isTRUE(rescale))
+  arr <- cpp_read_dicom_pixels(norm_path, as.integer(frame), isTRUE(rescale), isTRUE(as_rgb))
   class(arr) <- unique(c("dicom_pixels", class(arr)))
   arr
 }

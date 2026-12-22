@@ -46,6 +46,25 @@ std::vector<int> unpack_binary_frame(const uint8_t* bytes, size_t n_bytes, int w
 
 } // namespace dicomtk
 
+// Pack a 0/1 vector into a DICOM 1-bit bitstream (PS3.5 section 8.1.1): bit 0
+// of byte 0 is the first value, and frames continue directly after one
+// another with no per-frame padding. Only the whole stream is padded to an
+// even length.
+// [[Rcpp::export]]
+Rcpp::RawVector cpp_pack_bits(Rcpp::IntegerVector values) {
+  const std::size_t n = static_cast<std::size_t>(values.size());
+  std::size_t n_bytes = (n + 7) / 8;
+  if (n_bytes % 2 != 0) n_bytes += 1;
+  Rcpp::RawVector out(n_bytes);
+  for (std::size_t i = 0; i < n; ++i) {
+    int v = values[i];
+    if (v != NA_INTEGER && v != 0) {
+      out[i / 8] = static_cast<Rbyte>(out[i / 8] | (1U << (i % 8)));
+    }
+  }
+  return out;
+}
+
 // [[Rcpp::export]]
 Rcpp::RawVector cpp_pack_binary_frame(Rcpp::IntegerMatrix frame) {
   int height = frame.nrow();

@@ -4,7 +4,7 @@
 \alias{read_dicom_pixels}
 \title{Extract Pixel Data from a DICOM File}
 \usage{
-read_dicom_pixels(path, frame = 0L, rescale = TRUE)
+read_dicom_pixels(path, frame = 0L, rescale = TRUE, as_rgb = TRUE)
 }
 \arguments{
 \item{path}{Path to a single DICOM file.}
@@ -15,16 +15,30 @@ frames.}
 \item{rescale}{Logical. Apply \code{RescaleSlope} and \code{RescaleIntercept} to convert
 stored pixel values to modality units (e.g., Hounsfield Units for CT).
 Default is \code{TRUE}.}
+
+\item{as_rgb}{Logical. Convert colour images to RGB: \code{YBR_FULL} and
+\code{YBR_FULL_422} are converted with the ITU-R BT.601 full-range equations
+and \verb{PALETTE COLOR} indices are mapped through the palette lookup tables
+(returning \verb{[rows, cols, 3]}). Default is \code{TRUE}. With \code{FALSE} the stored
+values are returned (\code{YBR_FULL_422} is still upsampled to one Y/Cb/Cr
+triple per pixel).}
 }
 \value{
 A numeric matrix \verb{[rows, cols]} (for single-frame monochrome) or
 3D/4D array \verb{[rows, cols, frames/channels]} with class \code{"dicom_pixels"} and
-DICOM imaging metadata attached as attributes.
+DICOM imaging metadata attached as attributes. Attribute \code{photometric} is
+the colour space of the returned values (\code{"RGB"} after conversion) and
+\code{stored_photometric} the file's Photometric Interpretation.
 }
 \description{
 Reads and decodes 8-bit, 16-bit, or 32-bit monochrome or RGB pixel data
 (including RLE-compressed frames) directly into an R matrix or array, applying
 Modality LUT (\code{RescaleSlope} and \code{RescaleIntercept}) when \code{rescale = TRUE}.
+}
+\details{
+Supported native encodings: \code{BitsAllocated} 1 (bit-packed, frames packed
+back to back), 8, 16 and 32, signed or unsigned, any \code{BitsStored}/\code{HighBit},
+either planar configuration, and Little or Big Endian byte order.
 }
 \examples{
 dcm_file <- system.file("extdata", "example.dcm", package = "dicomtk")
