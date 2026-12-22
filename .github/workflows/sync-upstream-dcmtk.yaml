@@ -25,11 +25,11 @@ jobs:
           fetch-depth: 0
 
       - name: Checkout upstream OFFIS DCMTK
-        uses: actions/checkout@v4
-        with:
-          repository: DCMTK/dcmtk
-          ref: ${{ inputs.upstream_ref || 'master' }}
-          path: ../dcmtk_upstream
+        env:
+          UPSTREAM_REF: ${{ inputs.upstream_ref || 'master' }}
+        run: |
+          rm -rf ../dcmtk_upstream
+          git clone --depth 1 --branch "$UPSTREAM_REF" https://github.com/DCMTK/dcmtk.git ../dcmtk_upstream
 
       - name: Set up R
         uses: r-lib/actions/setup-r@v2

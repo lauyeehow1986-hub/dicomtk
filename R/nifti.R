@@ -182,15 +182,12 @@ nifti_write_rnifti <- function(arr, sform, qp, out_path, dt_sec = 1.0) {
     array(as.double(arr), dim = dim(arr)),
     internal = FALSE
   )
-  ndim <- length(dim(arr))
-  # `pixdim<-` silently ignores vectors whose length differs from the image
-  # dimensionality, so supply exact temporal step for 4D volumes.
-  RNifti::pixdim(nii) <- if (ndim >= 4L) {
-    c(qp$dx, qp$dy, qp$dz, dt_sec, rep(1, ndim - 4L))
-  } else {
-    c(qp$dx, qp$dy, qp$dz)
-  }
-  RNifti::pixunits(nii) <- if (ndim >= 4L) c("mm", "s") else "mm"
+  nii_ndim <- RNifti::ndim(nii)
+  # RNifti drops trailing unit dimensions (e.g. single-slice [C, R, 1] -> 2D)
+  # and strictly requires length(pixdim) == ndim(nii) in RNifti >= 1.9.0.
+  full_pixdim <- c(qp$dx, qp$dy, qp$dz, dt_sec, rep(1, max(0L, nii_ndim - 4L)))
+  RNifti::pixdim(nii) <- full_pixdim[seq_len(nii_ndim)]
+  RNifti::pixunits(nii) <- if (nii_ndim >= 4L) c("mm", "s") else "mm"
   RNifti::sform(nii) <- structure(sform, code = 1L)
   RNifti::qform(nii) <- structure(nifti_qform_matrix(qp), code = 1L)
   RNifti::writeNifti(nii, out_path, datatype = "float")

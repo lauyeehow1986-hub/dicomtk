@@ -414,3 +414,31 @@ test_that("BIDS sidecar extracts RepetitionTime/EchoTime in seconds and 4D NIfTI
     expect_equal(bitwAnd(hdr$xyzt_units, 56L), 8L, info = bk)
   }
 })
+
+test_that("write_nifti and dicom_to_nifti handle single-slice 2D volumes with exact RNifti pixdim", {
+  skip_if_not_installed("RNifti")
+
+  out_dir <- tempfile("nii_single_slice_")
+  nii_path <- tempfile(fileext = ".nii")
+  on.exit(unlink(c(out_dir, nii_path), recursive = TRUE), add = TRUE)
+
+  dicom_synthesize(
+    out_dir = out_dir, modality = "CT", dims = c(8L, 8L, 1L),
+    spacing = c(0.75, 1.25, 2.5), origin = c(0, 0, 0), orientation = "axial"
+  )
+  vol <- read_dicom_volume(out_dir)
+  write_nifti(vol, nii_path, json_sidecar = FALSE, backend = "rnifti")
+
+  expect_true(file.exists(nii_path))
+  nii <- RNifti::readNifti(nii_path)
+  expect_equal(RNifti::ndim(nii), 2L)
+  expect_equal(unname(RNifti::pixdim(nii)), c(1.25, 0.75), tolerance = 1e-5)
+
+  dcm_file <- system.file("extdata", "example.dcm", package = "dicomtk")
+  ex_nii_path <- tempfile(fileext = ".nii")
+  on.exit(unlink(ex_nii_path), add = TRUE)
+  dicom_to_nifti(dcm_file, out_path = ex_nii_path)
+  expect_true(file.exists(ex_nii_path))
+  ex_nii <- RNifti::readNifti(ex_nii_path)
+  expect_equal(length(RNifti::pixdim(ex_nii)), RNifti::ndim(ex_nii))
+})

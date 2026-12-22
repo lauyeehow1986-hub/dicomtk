@@ -52,7 +52,7 @@ static std::string shift_da(const std::string& da, int shift_days) {
     int cur_days = days_from_civil(y, static_cast<unsigned>(m), static_cast<unsigned>(d));
     cur_days += shift_days;
     CivilDate res = civil_from_days(cur_days);
-    char buf[16];
+    char buf[64];
     std::snprintf(buf, sizeof(buf), "%04d%02d%02d", res.year, res.month, res.day);
     return std::string(buf);
   } catch (...) {
