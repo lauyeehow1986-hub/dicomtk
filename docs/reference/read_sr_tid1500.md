@@ -47,11 +47,11 @@ sr_in$measurements
 #> # A tibble: 5 × 9
 #>   tracking_id tracking_uid    concept_code concept_scheme concept_meaning   
 #>   <chr>       <chr>           <chr>        <chr>          <chr>             
-#> 1 Node_1      2.25.1.32226548 118565006    SCT            Volume            
-#> 2 Node_1      2.25.1.32226548 118565006    SCT            Volume cm3        
-#> 3 Node_1      2.25.1.32226548 103339001    SCT            Long Axis         
-#> 4 Node_1      2.25.1.32226548 373098007    SCT            Mean Value        
-#> 5 Node_1      2.25.1.32226548 386136009    SCT            Standard Deviation
+#> 1 Node_1      2.25.1.53154742 118565006    SCT            Volume            
+#> 2 Node_1      2.25.1.53154742 118565006    SCT            Volume cm3        
+#> 3 Node_1      2.25.1.53154742 103339001    SCT            Long Axis         
+#> 4 Node_1      2.25.1.53154742 373098007    SCT            Mean Value        
+#> 5 Node_1      2.25.1.53154742 386136009    SCT            Standard Deviation
 #> # ℹ 4 more variables: numeric_value <dbl>, unit_code <chr>, unit_scheme <chr>,
 #> #   unit_meaning <chr>
 unlink(tmp_sr)

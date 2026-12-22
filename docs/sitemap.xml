@@ -10,9 +10,7 @@
 <url><loc>https://lauyeehow1986-hub.github.io/dicomtk/articles/segmentation_and_rt.html</loc></url>
 <url><loc>https://lauyeehow1986-hub.github.io/dicomtk/articles/volume-geometry.html</loc></url>
 <url><loc>https://lauyeehow1986-hub.github.io/dicomtk/authors.html</loc></url>
-<url><loc>https://lauyeehow1986-hub.github.io/dicomtk/CLAUDE.html</loc></url>
 <url><loc>https://lauyeehow1986-hub.github.io/dicomtk/index.html</loc></url>
-<url><loc>https://lauyeehow1986-hub.github.io/dicomtk/MEMORY.html</loc></url>
 <url><loc>https://lauyeehow1986-hub.github.io/dicomtk/news/index.html</loc></url>
 <url><loc>https://lauyeehow1986-hub.github.io/dicomtk/reference/as_dicom_json.html</loc></url>
 <url><loc>https://lauyeehow1986-hub.github.io/dicomtk/reference/as_fhir_diagnostic_report.html</loc></url>
@@ -39,7 +37,9 @@
 <url><loc>https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_apply_voi_lut.html</loc></url>
 <url><loc>https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_ask.html</loc></url>
 <url><loc>https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_burn_annotations.html</loc></url>
+<url><loc>https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_capabilities.html</loc></url>
 <url><loc>https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_clean_pixels.html</loc></url>
+<url><loc>https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_codecs.html</loc></url>
 <url><loc>https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_cohort_nl.html</loc></url>
 <url><loc>https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_compress.html</loc></url>
 <url><loc>https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_connect.html</loc></url>

@@ -42,7 +42,7 @@ dicom_sync_upstream(apply = FALSE)
 #> # A tibble: 1 × 6
 #>   bundled_version bundled_commit upstream_commit upstream_date  upstream_message
 #>   <chr>           <chr>          <chr>           <chr>          <chr>           
-#> 1 3.7.1           108acdae424d   a435c17e0fb4    2026-11-12T20… Try fixing rema…
+#> 1 3.7.1           108acdae424d   b36d245e3728    2026-12-21T17… Deprecated old …
 #> # ℹ 1 more variable: up_to_date <lgl>
 # }
 ```

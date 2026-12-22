@@ -70,6 +70,8 @@ Read and write DICOM headers, pixel matrices, and 3D multi-slice series.
   : Check DCMTK Backend Availability and Version
 - [`dicom_info()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_info.md)
   : Inspect Bundled DCMTK Configuration and Version Info
+- [`dicom_capabilities()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_capabilities.md)
+  : Report Capabilities of This dicomtk Build
 - [`dicom_sync_upstream()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_sync_upstream.md)
   : Check or Synchronize with Upstream OFFIS DCMTK Repository
 
@@ -215,6 +217,8 @@ Convert between DICOM, PNG, NIfTI, XML, JSON, PDF, and RLE compression.
   : Compress a DICOM File (Lossless RLE)
 - [`dicom_decompress()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_decompress.md)
   : Decompress an Encapsulated DICOM File
+- [`dicom_codecs()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_codecs.md)
+  : List Decodable DICOM Transfer Syntaxes
 
 ## PACS Networking & Worklists
 

@@ -11,9 +11,11 @@ arguments.
 read_dicom_header(
   file,
   replace_names = FALSE,
-  add_opts = NULL,
+  add_opts = lifecycle::deprecated(),
   verbose = FALSE,
   wide = FALSE,
+  path = lifecycle::deprecated(),
+  fail_on_nonzero_exit = lifecycle::deprecated(),
   ...
 )
 ```
@@ -31,8 +33,8 @@ read_dicom_header(
 
 - add_opts:
 
-  Character vector of options (ignored in native C++ mode, kept for
-  backward compatibility).
+  **\[deprecated\]** DCMTK `dcmdump` flags. A non-empty value is an
+  error; `dicomtk` does not pass flags to DCMTK programs.
 
 - verbose:
 
@@ -42,15 +44,32 @@ read_dicom_header(
 
   Logical. Return wide format (1 row per file). Default is `FALSE`.
 
+- path:
+
+  **\[deprecated\]** Directory to search with the glob pattern in `file`
+  (default `"*.dcm"`), recursing if `recursive = TRUE`. Pass file or
+  directory paths as `file` instead.
+
+- fail_on_nonzero_exit:
+
+  **\[deprecated\]** Ignored.
+
 - ...:
 
   Additional arguments passed to
-  [`read_dicom()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/read_dicom.md).
+  [`read_dicom()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/read_dicom.md),
+  such as `recursive`.
 
 ## Value
 
 A [tibble::tibble](https://tibble.tidyverse.org/reference/tibble.html)
 containing the parsed DICOM header elements.
+
+## Migrating from `dcmtk`
+
+A glob pattern in `file` (e.g. `"*.dcm"`) is expanded with
+[`Sys.glob()`](https://rdrr.io/r/base/Sys.glob.html) with a deprecation
+warning; pass explicit paths or a directory instead.
 
 ## Examples
 

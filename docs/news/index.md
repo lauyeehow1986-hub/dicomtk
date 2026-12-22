@@ -1,5 +1,67 @@
 # Changelog
 
+## dicomtk 0.7.0
+
+#### New features
+
+- [`dicom_decompress()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_decompress.md)
+  and
+  [`dcmdjpeg()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/legacy-dcmtk.md)
+  decode JPEG and JPEG-LS files through DCMTK (linked library or
+  command-line tools), chosen with the new `backend` argument. Deflated
+  and RLE files are decoded natively.
+  [`dicom_codecs()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_codecs.md)
+  lists what can be decoded in the current session.
+- [`dicom_capabilities()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_capabilities.md)
+  reports the optional features available in the current session, like
+  [`base::capabilities()`](https://rdrr.io/r/base/capabilities.html).
+- [`read_dicom_pixels()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/read_dicom_pixels.md)
+  gains `as_rgb`, and converts YBR_FULL, YBR_FULL_422 and PALETTE COLOR
+  images to RGB by default.
+
+#### Deprecations
+
+- Arguments of the original `dcmtk` package are accepted again by the
+  legacy wrappers and signal lifecycle deprecations. DCMTK command-line
+  flag strings are an error. See
+  [`?"legacy-dcmtk"`](https://lauyeehow1986-hub.github.io/dicomtk/reference/legacy-dcmtk.md)
+  for how to migrate.
+
+#### Privacy and de-identification fixes
+
+- Anonymized LLM requests no longer include dates, times, person names
+  or free text, and all LLM functions warn before sending identifiable
+  data to a remote endpoint.
+- Sequences marked for removal (e.g. OtherPatientIDsSequence) are now
+  removed.
+- Random de-identification keys always come from a cryptographically
+  secure generator; `openssl` is now an imported package.
+- Pixel de-identification handles 8-, 16- and 32-bit and planar data,
+  and refuses subsampled YBR data instead of leaving burned-in text
+  unmasked.
+- [`dicom_deid()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_deid.md)
+  no longer overwrites same-named files from different folders.
+
+#### Reading and writing fixes
+
+- Deflated and Big Endian files, files without preamble or File Meta,
+  ambiguous implicit VRs, and Specific Character Set (including
+  ISO 2022) are read correctly.
+- [`read_dicom_pixels()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/read_dicom_pixels.md)
+  respects BitsStored, sign, planar configuration and 1-bit packing.
+- DICOM SEG frames are packed contiguously, as PS3.5 requires, and
+  segment labels are read.
+- Written files are labelled with the transfer syntax actually used.
+- GSPS, SR, SEG, RTSTRUCT and burned-in exports keep the source study
+  and series UIDs.
+- [`validate_readonly_sql()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/validate_readonly_sql.md)
+  rejects host-file reads.
+- [`dicom_send()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_send.md)
+  over DIMSE no longer reports files as stored when only C-ECHO was
+  performed.
+
+------------------------------------------------------------------------
+
 ## dicomtk 0.6.0
 
 #### Whole Slide Imaging (WSI) Pyramids & Sup 222 Annotations (Phase 7)

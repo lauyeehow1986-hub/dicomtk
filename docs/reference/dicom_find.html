@@ -11,7 +11,7 @@ into dplyr::filter() and dicom_get()."><meta property="og:image" content="https:
 
     <a class="navbar-brand me-2" href="../index.html">dicomtk</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,18 +96,26 @@ directory path.</p></dd>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">ext_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, package <span class="op">=</span> <span class="st">"dicomtk"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">conn</span> <span class="op">&lt;-</span> <span class="fu"><a href="dicom_connect.html">dicom_connect</a></span><span class="op">(</span>local_dir <span class="op">=</span> <span class="va">ext_dir</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">dicom_find</span><span class="op">(</span><span class="va">conn</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 88</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   file      FileMetaInformationG…¹ FileMetaInformationV…² MediaStorageSOPClass…³</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> C:/Users… 192                    <span style="color: #949494;">"</span>00\\01<span style="color: #949494;">"</span>               1.2.840.10008.5.1.4.1…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> C:/Users… 192                    <span style="color: #949494;">"</span>00\\01<span style="color: #949494;">"</span>               1.2.840.10008.5.1.4.1…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 38 × 113</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    file     FileMetaInformationG…¹ FileMetaInformationV…² MediaStorageSOPClass…³</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> C:/User… 192                    <span style="color: #949494;">"</span>00\\01<span style="color: #949494;">"</span>               1.2.840.10008.5.1.4.1…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> C:/User… 206                    <span style="color: #949494;">"</span>00\\01<span style="color: #949494;">"</span>               1.2.840.10008.5.1.4.1…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> C:/User… 206                    <span style="color: #949494;">"</span>00\\01<span style="color: #949494;">"</span>               1.2.840.10008.5.1.4.1…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> C:/User… 206                    <span style="color: #949494;">"</span>00\\01<span style="color: #949494;">"</span>               1.2.840.10008.5.1.4.1…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> C:/User… 206                    <span style="color: #949494;">"</span>00\\01<span style="color: #949494;">"</span>               1.2.840.10008.5.1.4.1…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> C:/User… 206                    <span style="color: #949494;">"</span>00\\01<span style="color: #949494;">"</span>               1.2.840.10008.5.1.4.1…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> C:/User… 206                    <span style="color: #949494;">"</span>00\\01<span style="color: #949494;">"</span>               1.2.840.10008.5.1.4.1…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> C:/User… 206                    <span style="color: #949494;">"</span>00\\01<span style="color: #949494;">"</span>               1.2.840.10008.5.1.4.1…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> C:/User… 206                    <span style="color: #949494;">"</span>00\\01<span style="color: #949494;">"</span>               1.2.840.10008.5.1.4.1…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> C:/User… 206                    <span style="color: #949494;">"</span>00\\01<span style="color: #949494;">"</span>               1.2.840.10008.5.1.4.1…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 28 more rows</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ abbreviated names: ¹​FileMetaInformationGroupLength,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   ²​FileMetaInformationVersion, ³​MediaStorageSOPClassUID</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 84 more variables: MediaStorageSOPInstanceUID &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 109 more variables: MediaStorageSOPInstanceUID &lt;chr&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   TransferSyntaxUID &lt;chr&gt;, ImplementationClassUID &lt;chr&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   ImplementationVersionName &lt;chr&gt;, SourceApplicationEntityTitle &lt;chr&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   SpecificCharacterSet &lt;chr&gt;, ImageType &lt;chr&gt;, InstanceCreationDate &lt;chr&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   InstanceCreationTime &lt;chr&gt;, InstanceCreatorUID &lt;chr&gt;, SOPClassUID &lt;chr&gt;, …</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   SpecificCharacterSet &lt;chr&gt;, ImageType &lt;chr&gt;, InstanceCreationDate &lt;chr&gt;, …</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -64,7 +64,7 @@ dicom_deid_verify(
 - private_key:
 
   Optional private key object (e.g. from
-  [`openssl::rsa_keygen`](https://jeroen.r-universe.dev/openssl/reference/keygen.html))
+  [`openssl::rsa_keygen`](https://rdrr.io/pkg/openssl/man/keygen.html))
   for PKI signing.
 
 - allowed_private_tags:

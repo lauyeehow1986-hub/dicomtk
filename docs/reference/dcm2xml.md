@@ -5,7 +5,13 @@ Exports the DICOM header and dataset elements to XML format.
 ## Usage
 
 ``` r
-dcm2xml(file, out_path = NULL, opts = "", ...)
+dcm2xml(
+  file,
+  out_path = NULL,
+  opts = lifecycle::deprecated(),
+  outfile = lifecycle::deprecated(),
+  ...
+)
 ```
 
 ## Arguments
@@ -22,8 +28,12 @@ dcm2xml(file, out_path = NULL, opts = "", ...)
 
 - opts:
 
-  Optional arguments (ignored in native C++ mode, kept for legacy
-  compatibility).
+  **\[deprecated\]** DCMTK `dcm2xml` command-line flags. A non-empty
+  value is an error; `dicomtk` does not pass flags to DCMTK programs.
+
+- outfile:
+
+  **\[deprecated\]** Use `out_path`.
 
 - ...:
 

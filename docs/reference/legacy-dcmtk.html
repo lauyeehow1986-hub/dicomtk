@@ -15,7 +15,7 @@ engine without requiring external CLI binaries."><meta property="og:image" conte
 
     <a class="navbar-brand me-2" href="../index.html">dicomtk</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,29 +70,80 @@ engine without requiring external CLI binaries.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">dcmdump</span><span class="op">(</span><span class="va">file</span>, <span class="va">...</span><span class="op">)</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">dcmdump</span><span class="op">(</span></span>
+<span>  <span class="va">file</span>,</span>
+<span>  opts <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  frontopts <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">dcmdump_full</span><span class="op">(</span><span class="va">file</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">dcmdump_full</span><span class="op">(</span></span>
+<span>  <span class="va">file</span>,</span>
+<span>  opts <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  frontopts <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">dcmhd</span><span class="op">(</span><span class="va">file</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">wide_hdr</span><span class="op">(</span><span class="va">hdr</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">wide_hdr</span><span class="op">(</span><span class="va">hdr</span>, keep_tags <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">burned_annot</span><span class="op">(</span><span class="va">file</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">dcmodify</span><span class="op">(</span><span class="va">file</span>, tags <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>, outfile <span class="op">=</span> <span class="va">file</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">dcmodify</span><span class="op">(</span></span>
+<span>  <span class="va">file</span>,</span>
+<span>  tags <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  outfile <span class="op">=</span> <span class="va">file</span>,</span>
+<span>  opts <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  frontopts <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">dcm_anon</span><span class="op">(</span><span class="va">file</span>, outfile <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">dcm_anon</span><span class="op">(</span></span>
+<span>  <span class="va">file</span>,</span>
+<span>  outfile <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  rem_tags <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  mod_tags <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  insert_tags <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  new_uids <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  new_date <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  new_time <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  verbose_flag <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">dcm_subtract_date</span><span class="op">(</span><span class="va">file</span>, outfile <span class="op">=</span> <span class="cn">NULL</span>, shift_days <span class="op">=</span> <span class="op">-</span><span class="fl">365L</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">dcm_subtract_date</span><span class="op">(</span></span>
+<span>  <span class="va">file</span>,</span>
+<span>  outfile <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  shift_days <span class="op">=</span> <span class="op">-</span><span class="fl">365L</span>,</span>
+<span>  base_date <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  origin <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  date_tags <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">dcmj2pnm</span><span class="op">(</span><span class="va">file</span>, outfile <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".png"</span><span class="op">)</span>, opts <span class="op">=</span> <span class="st">"--write-png"</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">dcmj2pnm</span><span class="op">(</span></span>
+<span>  <span class="va">file</span>,</span>
+<span>  outfile <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".png"</span><span class="op">)</span>,</span>
+<span>  opts <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">dcmdjpeg</span><span class="op">(</span><span class="va">file</span>, outfile <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".dcm"</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">dcmdjpeg</span><span class="op">(</span></span>
+<span>  <span class="va">file</span>,</span>
+<span>  outfile <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  opts <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  frontopts <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">dcmdrle</span><span class="op">(</span><span class="va">file</span>, outfile <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".dcm"</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">dcmdrle</span><span class="op">(</span><span class="va">file</span>, outfile <span class="op">=</span> <span class="cn">NULL</span>, opts <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">dcmcrle</span><span class="op">(</span><span class="va">file</span>, outfile <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".dcm"</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">dcmcrle</span><span class="op">(</span><span class="va">file</span>, outfile <span class="op">=</span> <span class="cn">NULL</span>, opts <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">check_dcmtk_cmd</span><span class="op">(</span>cmd <span class="op">=</span> <span class="st">"dcmdump"</span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -105,12 +156,27 @@ engine without requiring external CLI binaries.</p>
 <dd><p>Path to DICOM file(s).</p></dd>
 
 
+<dt id="arg-opts-frontopts">opts, frontopts<a class="anchor" aria-label="anchor" href="#arg-opts-frontopts"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> DCMTK command-line
+flag strings. Non-empty values are an error.</p></dd>
+
+
+<dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Ignored.</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional arguments passed to modern <code>dicomtk</code> equivalents.</p></dd>
 
 
 <dt id="arg-hdr">hdr<a class="anchor" aria-label="anchor" href="#arg-hdr"></a></dt>
-<dd><p>A header data frame or tibble returned by <code><a href="read_dicom_header.html">read_dicom_header()</a></code>.</p></dd>
+<dd><p>A header data frame or tibble returned by <code><a href="read_dicom_header.html">read_dicom_header()</a></code>,
+or DICOM file path(s).</p></dd>
+
+
+<dt id="arg-keep-tags">keep_tags<a class="anchor" aria-label="anchor" href="#arg-keep-tags"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Tags to keep. Filter
+the long header (e.g. with <code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">dplyr::filter()</a></code>) before calling <code>wide_hdr()</code>.</p></dd>
 
 
 <dt id="arg-tags">tags<a class="anchor" aria-label="anchor" href="#arg-tags"></a></dt>
@@ -118,15 +184,45 @@ engine without requiring external CLI binaries.</p>
 
 
 <dt id="arg-outfile">outfile<a class="anchor" aria-label="anchor" href="#arg-outfile"></a></dt>
-<dd><p>Optional output file path.</p></dd>
+<dd><p>Output file path. <code>NULL</code> writes to a temporary file.</p></dd>
+
+
+<dt id="arg-rem-tags">rem_tags<a class="anchor" aria-label="anchor" href="#arg-rem-tags"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Tags to remove; use
+<code>extra_remove_tags</code> (see <code><a href="dicom_anonymize.html">dicom_anonymize()</a></code>).</p></dd>
+
+
+<dt id="arg-mod-tags-insert-tags">mod_tags, insert_tags<a class="anchor" aria-label="anchor" href="#arg-mod-tags-insert-tags"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Named
+<code>c(tag = value)</code> to modify / insert; use <code>replace_tags</code>.</p></dd>
+
+
+<dt id="arg-new-uids">new_uids<a class="anchor" aria-label="anchor" href="#arg-new-uids"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>regenerate_uids</code>.</p></dd>
+
+
+<dt id="arg-new-date-new-time">new_date, new_time<a class="anchor" aria-label="anchor" href="#arg-new-date-new-time"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Value written to
+every <code>DA</code> / <code>TM</code> element; use <code>replace_tags</code>.</p></dd>
+
+
+<dt id="arg-verbose-flag">verbose_flag<a class="anchor" aria-label="anchor" href="#arg-verbose-flag"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Ignored.</p></dd>
 
 
 <dt id="arg-shift-days">shift_days<a class="anchor" aria-label="anchor" href="#arg-shift-days"></a></dt>
 <dd><p>Integer number of days to shift dates (default <code>-365L</code>).</p></dd>
 
 
-<dt id="arg-opts">opts<a class="anchor" aria-label="anchor" href="#arg-opts"></a></dt>
-<dd><p>Optional command-line style options (ignored in native C++ mode).</p></dd>
+<dt id="arg-base-date-origin">base_date, origin<a class="anchor" aria-label="anchor" href="#arg-base-date-origin"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Dates were mapped
+as <code>date - base_date + origin</code>; now <code>shift_days = origin - base_date</code>.
+<code>origin</code> defaults to <code>1900-01-01</code>, as in <code>dcmtk</code>.</p></dd>
+
+
+<dt id="arg-date-tags">date_tags<a class="anchor" aria-label="anchor" href="#arg-date-tags"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Not supported: every <code>DA</code>
+element is shifted. Supplying it is an error.</p></dd>
 
 
 <dt id="arg-cmd">cmd<a class="anchor" aria-label="anchor" href="#arg-cmd"></a></dt>
@@ -179,6 +275,25 @@ is available.</p></dd>
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="migrating-from-dcmtk">Migrating from <code>dcmtk</code><a class="anchor" aria-label="anchor" href="#migrating-from-dcmtk"></a></h2>
+
+
+<p>Arguments of the original <code>dcmtk</code> functions are still accepted but are
+<a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> and emit a <code><a href="https://lifecycle.r-lib.org/reference/deprecate_soft.html" class="external-link">lifecycle::deprecate_warn()</a></code>
+warning:</p><ul><li><p><strong>Translatable arguments</strong> are converted to the format <code>dicomtk</code> requires
+and passed to the modern equivalent. Tags become upper-case <code>"(GGGG,EEEE)"</code>
+(exact keywords such as <code>"PatientName"</code> are resolved), dates become
+<code>"YYYYMMDD"</code> and times <code>"HHMMSS"</code>. For example, <code>dcm_anon(rem_tags = )</code>
+becomes <code>dicom_anonymize(extra_remove_tags = )</code>, and
+<code>dcm_subtract_date(base_date, origin)</code> becomes <code>shift_days = origin - base_date</code>.</p></li>
+<li><p><strong>DCMTK command-line flag strings</strong> (<code>opts</code>, <code>frontopts</code>, <code>add_opts</code>) have
+no equivalent because <code>dicomtk</code> does not pass flags to DCMTK programs. A
+non-empty value is an error (<code><a href="https://lifecycle.r-lib.org/reference/deprecate_soft.html" class="external-link">lifecycle::deprecate_stop()</a></code>); an empty string, or the
+old no-op default, only warns.</p></li>
+<li><p>The old positional order <code>fn(file, opts, outfile)</code> of <code>dcmcrle()</code>,
+<code>dcmdrle()</code>, <code><a href="dcm2xml.html">dcm2xml()</a></code> and <code><a href="dcm2pdf.html">dcm2pdf()</a></code> is detected and handled.</p></li>
+</ul></div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

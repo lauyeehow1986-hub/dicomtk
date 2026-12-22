@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dicomtk</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -285,7 +285,7 @@ attributes:</p>
 <span><span class="co">#&gt; &lt;dicom_deid_result&gt;</span></span>
 <span><span class="co">#&gt;   Files processed: 4 (4 written, 0 skipped WSI labels)</span></span>
 <span><span class="co">#&gt;   Actions applied: X: 56, Z: 12, D: 4, U: 24, C: 28, K: 132</span></span>
-<span><span class="co">#&gt;   Encrypted crosswalk: C:\Users\lauye\AppData\Local\Temp\RtmpgNJXUT\dicom_deid_6bcc8259ab/crosswalk.enc</span></span>
+<span><span class="co">#&gt;   Encrypted crosswalk: C:\Users\user\AppData\Local\Temp\RtmpYtnMUh\dicom_deid_1a907b757a7/crosswalk.enc</span></span>
 <span></span>
 <span><span class="co"># Inspect de-identified tags</span></span>
 <span><span class="va">out_files</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">temp_out</span>, pattern <span class="op">=</span> <span class="st">"\\.dcm$"</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -351,7 +351,7 @@ inpainting:</p>
 <span>  pixel_method <span class="op">=</span> <span class="st">"inpaint"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Pixel Cleaning Completed: written to"</span>, <span class="va">clean_res</span>, <span class="st">"\n"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Pixel Cleaning Completed: written to C:/Users/lauye/AppData/Local/Temp/RtmpgNJXUT/dicom_deid_6bcc8259ab/us_cleaned.dcm</span></span></code></pre></div>
+<span><span class="co">#&gt; Pixel Cleaning Completed: written to C:/Users/user/AppData/Local/Temp/RtmpYtnMUh/dicom_deid_1a907b757a7/us_cleaned.dcm</span></span></code></pre></div>
 <hr>
 </div>
 <div class="section level2">
@@ -380,7 +380,7 @@ coordinates:</p>
 <span>  fill <span class="op">=</span> <span class="st">"air"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Defacing Completed: Slices processed and written to"</span>, <span class="va">defaced_dir</span>, <span class="st">"\n"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Defacing Completed: Slices processed and written to C:\Users\lauye\AppData\Local\Temp\RtmpgNJXUT\dicom_deid_6bcc8259ab/head_ct_defaced</span></span></code></pre></div>
+<span><span class="co">#&gt; Defacing Completed: Slices processed and written to C:\Users\user\AppData\Local\Temp\RtmpYtnMUh\dicom_deid_1a907b757a7/head_ct_defaced</span></span></code></pre></div>
 <hr>
 </div>
 <div class="section level2">
@@ -411,9 +411,9 @@ certificate:</p>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Options: none</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Jurisdictions: none</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Attestation: none</span></span>
-<span><span class="co">#&gt; <span style="color: #BB0000;">✖</span> Residual PHI findings detected (91 total):</span></span>
+<span><span class="co">#&gt; <span style="color: #BB0000;">✖</span> Residual PHI findings detected (76 total):</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> free_text_pii: 28 finding(s)</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> private_tags: 17 finding(s)</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> private_tags: 2 finding(s)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> tag_policy: 46 finding(s)</span></span>
 <span></span>
 <span><span class="co"># Verify tamper-evidence of the generated attestation certificate</span></span>
@@ -471,7 +471,7 @@ PHI leakage across all statutory jurisdictions:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scorecard_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"midib_scorecard.json"</span>, package <span class="op">=</span> <span class="st">"dicomtk"</span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">scorecard_path</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">sc</span> <span class="op">&lt;-</span> <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://jeroen.r-universe.dev/jsonlite/reference/fromJSON.html" class="external-link">fromJSON</a></span><span class="op">(</span><span class="va">scorecard_path</span><span class="op">)</span></span>
+<span>  <span class="va">sc</span> <span class="op">&lt;-</span> <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">fromJSON</a></span><span class="op">(</span><span class="va">scorecard_path</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"MIDI-B Benchmark Scorecard Summary:\n"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"  Corpus:               "</span>, <span class="va">sc</span><span class="op">$</span><span class="va">corpus</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"  Status:               "</span>, <span class="va">sc</span><span class="op">$</span><span class="va">status</span>, <span class="st">"\n"</span><span class="op">)</span></span>

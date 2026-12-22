@@ -54,7 +54,7 @@ dicom_sr_tid1500(
 - study_uid:
 
   Optional `StudyInstanceUID (0020,000D)`. Defaults to
-  `vol$uids$study_instance_uid` or a newly generated UID.
+  `vol$uids$study_uid` or a newly generated UID.
 
 - title:
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dicomtk</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,44 @@
       <small>Source: <a href="https://github.com/lauyeehow1986-hub/dicomtk/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.7.0" id="dicomtk-070">dicomtk 0.7.0<a class="anchor" aria-label="anchor" href="#dicomtk-070"></a></h2>
+<div class="section level4">
+<h4 id="new-features-0-7-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-7-0"></a></h4>
+<ul><li>
+<code><a href="../reference/dicom_decompress.html">dicom_decompress()</a></code> and <code><a href="../reference/legacy-dcmtk.html">dcmdjpeg()</a></code> decode JPEG and JPEG-LS files through DCMTK (linked library or command-line tools), chosen with the new <code>backend</code> argument. Deflated and RLE files are decoded natively. <code><a href="../reference/dicom_codecs.html">dicom_codecs()</a></code> lists what can be decoded in the current session.</li>
+<li>
+<code><a href="../reference/dicom_capabilities.html">dicom_capabilities()</a></code> reports the optional features available in the current session, like <code><a href="https://rdrr.io/r/base/capabilities.html" class="external-link">base::capabilities()</a></code>.</li>
+<li>
+<code><a href="../reference/read_dicom_pixels.html">read_dicom_pixels()</a></code> gains <code>as_rgb</code>, and converts YBR_FULL, YBR_FULL_422 and PALETTE COLOR images to RGB by default.</li>
+</ul></div>
+<div class="section level4">
+<h4 id="deprecations-0-7-0">Deprecations<a class="anchor" aria-label="anchor" href="#deprecations-0-7-0"></a></h4>
+<ul><li>Arguments of the original <code>dcmtk</code> package are accepted again by the legacy wrappers and signal lifecycle deprecations. DCMTK command-line flag strings are an error. See <code><a href="../reference/legacy-dcmtk.html">?"legacy-dcmtk"</a></code> for how to migrate.</li>
+</ul></div>
+<div class="section level4">
+<h4 id="privacy-and-de-identification-fixes-0-7-0">Privacy and de-identification fixes<a class="anchor" aria-label="anchor" href="#privacy-and-de-identification-fixes-0-7-0"></a></h4>
+<ul><li>Anonymized LLM requests no longer include dates, times, person names or free text, and all LLM functions warn before sending identifiable data to a remote endpoint.</li>
+<li>Sequences marked for removal (e.g. OtherPatientIDsSequence) are now removed.</li>
+<li>Random de-identification keys always come from a cryptographically secure generator; <code>openssl</code> is now an imported package.</li>
+<li>Pixel de-identification handles 8-, 16- and 32-bit and planar data, and refuses subsampled YBR data instead of leaving burned-in text unmasked.</li>
+<li>
+<code><a href="../reference/dicom_deid.html">dicom_deid()</a></code> no longer overwrites same-named files from different folders.</li>
+</ul></div>
+<div class="section level4">
+<h4 id="reading-and-writing-fixes-0-7-0">Reading and writing fixes<a class="anchor" aria-label="anchor" href="#reading-and-writing-fixes-0-7-0"></a></h4>
+<ul><li>Deflated and Big Endian files, files without preamble or File Meta, ambiguous implicit VRs, and Specific Character Set (including ISO 2022) are read correctly.</li>
+<li>
+<code><a href="../reference/read_dicom_pixels.html">read_dicom_pixels()</a></code> respects BitsStored, sign, planar configuration and 1-bit packing.</li>
+<li>DICOM SEG frames are packed contiguously, as PS3.5 requires, and segment labels are read.</li>
+<li>Written files are labelled with the transfer syntax actually used.</li>
+<li>GSPS, SR, SEG, RTSTRUCT and burned-in exports keep the source study and series UIDs.</li>
+<li>
+<code><a href="../reference/validate_readonly_sql.html">validate_readonly_sql()</a></code> rejects host-file reads.</li>
+<li>
+<code><a href="../reference/dicom_send.html">dicom_send()</a></code> over DIMSE no longer reports files as stored when only C-ECHO was performed.</li>
+</ul><hr></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="dicomtk-060">dicomtk 0.6.0<a class="anchor" aria-label="anchor" href="#dicomtk-060"></a></h2>
 <div class="section level4">

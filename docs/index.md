@@ -1,6 +1,6 @@
 # dicomtk: Comprehensive ‘DICOM’ Toolkit for Medical Imaging in R
 
-`dicomtk` (`0.6.0`) is the core R package of the four-package
+`dicomtk` (`0.7.0`) is the core R package of the four-package
 **dicomtk** imaging ecosystem (`dicomtk`,
 [`dicomtk.ai`](https://lauyeehow1986-hub.github.io/dicomtk.ai/),
 [`dicomtk.server`](https://lauyeehow1986-hub.github.io/dicomtk.server/),

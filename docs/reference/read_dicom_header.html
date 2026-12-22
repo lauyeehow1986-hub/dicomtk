@@ -11,7 +11,7 @@ arguments."><meta property="og:image" content="https://lauyeehow1986-hub.github.
 
     <a class="navbar-brand me-2" href="../index.html">dicomtk</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,9 +67,11 @@ arguments.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">read_dicom_header</span><span class="op">(</span></span>
 <span>  <span class="va">file</span>,</span>
 <span>  replace_names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  add_opts <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  add_opts <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  wide <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  path <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  fail_on_nonzero_exit <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -89,8 +91,9 @@ dictionary.</p></dd>
 
 
 <dt id="arg-add-opts">add_opts<a class="anchor" aria-label="anchor" href="#arg-add-opts"></a></dt>
-<dd><p>Character vector of options (ignored in native C++ mode,
-kept for backward compatibility).</p></dd>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> DCMTK <code>dcmdump</code> flags.
+A non-empty value is an error; <code>dicomtk</code> does not pass flags to
+DCMTK programs.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
@@ -101,13 +104,31 @@ kept for backward compatibility).</p></dd>
 <dd><p>Logical. Return wide format (1 row per file). Default is <code>FALSE</code>.</p></dd>
 
 
+<dt id="arg-path">path<a class="anchor" aria-label="anchor" href="#arg-path"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Directory to search with the
+glob pattern in <code>file</code> (default <code>"*.dcm"</code>), recursing if <code>recursive = TRUE</code>.
+Pass file or directory paths as <code>file</code> instead.</p></dd>
+
+
+<dt id="arg-fail-on-nonzero-exit">fail_on_nonzero_exit<a class="anchor" aria-label="anchor" href="#arg-fail-on-nonzero-exit"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Ignored.</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional arguments passed to <code><a href="read_dicom.html">read_dicom()</a></code>.</p></dd>
+<dd><p>Additional arguments passed to <code><a href="read_dicom.html">read_dicom()</a></code>, such as
+<code>recursive</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble::tibble</a> containing the parsed DICOM header elements.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="migrating-from-dcmtk">Migrating from <code>dcmtk</code><a class="anchor" aria-label="anchor" href="#migrating-from-dcmtk"></a></h2>
+
+
+<p>A glob pattern in <code>file</code> (e.g. <code>"*.dcm"</code>) is expanded with <code><a href="https://rdrr.io/r/base/Sys.glob.html" class="external-link">Sys.glob()</a></code>
+with a deprecation warning; pass explicit paths or a directory instead.</p>
     </div>
 
     <div class="section level2">

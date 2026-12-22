@@ -11,7 +11,7 @@ Modality LUT (RescaleSlope and RescaleIntercept) when rescale = TRUE."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">dicomtk</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,7 +64,7 @@ Modality LUT (<code>RescaleSlope</code> and <code>RescaleIntercept</code>) when 
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">read_dicom_pixels</span><span class="op">(</span><span class="va">path</span>, frame <span class="op">=</span> <span class="fl">0L</span>, rescale <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">read_dicom_pixels</span><span class="op">(</span><span class="va">path</span>, frame <span class="op">=</span> <span class="fl">0L</span>, rescale <span class="op">=</span> <span class="cn">TRUE</span>, as_rgb <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -85,12 +85,29 @@ frames.</p></dd>
 stored pixel values to modality units (e.g., Hounsfield Units for CT).
 Default is <code>TRUE</code>.</p></dd>
 
+
+<dt id="arg-as-rgb">as_rgb<a class="anchor" aria-label="anchor" href="#arg-as-rgb"></a></dt>
+<dd><p>Logical. Convert colour images to RGB: <code>YBR_FULL</code> and
+<code>YBR_FULL_422</code> are converted with the ITU-R BT.601 full-range equations
+and <code>PALETTE COLOR</code> indices are mapped through the palette lookup tables
+(returning <code>[rows, cols, 3]</code>). Default is <code>TRUE</code>. With <code>FALSE</code> the stored
+values are returned (<code>YBR_FULL_422</code> is still upsampled to one Y/Cb/Cr
+triple per pixel).</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A numeric matrix <code>[rows, cols]</code> (for single-frame monochrome) or
 3D/4D array <code>[rows, cols, frames/channels]</code> with class <code>"dicom_pixels"</code> and
-DICOM imaging metadata attached as attributes.</p>
+DICOM imaging metadata attached as attributes. Attribute <code>photometric</code> is
+the colour space of the returned values (<code>"RGB"</code> after conversion) and
+<code>stored_photometric</code> the file's Photometric Interpretation.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Supported native encodings: <code>BitsAllocated</code> 1 (bit-packed, frames packed
+back to back), 8, 16 and 32, signed or unsigned, any <code>BitsStored</code>/<code>HighBit</code>,
+either planar configuration, and Little or Big Endian byte order.</p>
     </div>
 
     <div class="section level2">

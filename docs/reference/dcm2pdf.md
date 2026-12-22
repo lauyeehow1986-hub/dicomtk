@@ -6,7 +6,13 @@ Extracts the binary PDF document stored in tag
 ## Usage
 
 ``` r
-dcm2pdf(file, out_path = tempfile(fileext = ".pdf"), opts = "", ...)
+dcm2pdf(
+  file,
+  out_path = tempfile(fileext = ".pdf"),
+  opts = lifecycle::deprecated(),
+  outfile = lifecycle::deprecated(),
+  ...
+)
 ```
 
 ## Arguments
@@ -21,7 +27,12 @@ dcm2pdf(file, out_path = tempfile(fileext = ".pdf"), opts = "", ...)
 
 - opts:
 
-  Optional arguments (kept for legacy compatibility).
+  **\[deprecated\]** DCMTK `dcm2pdf` command-line flags. A non-empty
+  value is an error; `dicomtk` does not pass flags to DCMTK programs.
+
+- outfile:
+
+  **\[deprecated\]** Use `out_path`.
 
 - ...:
 

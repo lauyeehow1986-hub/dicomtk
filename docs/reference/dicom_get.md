@@ -38,5 +38,5 @@ ext_dir <- system.file("extdata", package = "dicomtk")
 conn <- dicom_connect(local_dir = ext_dir)
 files <- conn |> dicom_find() |> dicom_get()
 length(files)
-#> [1] 2
+#> [1] 38
 ```
