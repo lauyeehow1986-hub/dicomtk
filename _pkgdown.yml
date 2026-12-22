@@ -59,6 +59,7 @@ reference:
       - is_dicom
       - have_dcmtk
       - dicom_info
+      - dicom_capabilities
       - dicom_sync_upstream
 
   - title: "Synthetic Modality Phantoms"
