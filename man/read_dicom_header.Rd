@@ -23,7 +23,8 @@ tag names are automatically resolved against the built-in DCMTK 3.7.1
 dictionary.}
 
 \item{add_opts}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} DCMTK \code{dcmdump} flags.
-A non-empty value is an error; \code{dicomtk} does not call DCMTK programs.}
+A non-empty value is an error; \code{dicomtk} does not pass flags to
+DCMTK programs.}
 
 \item{verbose}{Logical. Print progress information. Default is \code{FALSE}.}
 

@@ -33,8 +33,9 @@ dicom_compress <- function(path,
 #'
 #' The decoder is chosen from the file's transfer syntax:
 #'
-#' * **Native** (always available): RLE Lossless (`1.2.840.10008.1.2.5`) and
-#'   files that are already uncompressed.
+#' * **Native** (always available): RLE Lossless (`1.2.840.10008.1.2.5`),
+#'   Deflated Explicit VR (`1.2.840.10008.1.2.1.99`) and files that are
+#'   already uncompressed.
 #' * **DCMTK library**: when `dicomtk` was compiled against DCMTK (see
 #'   [dicom_codecs()]), any transfer syntax with a registered DCMTK decoder,
 #'   e.g. JPEG Baseline/Extended/Lossless and JPEG-LS, is decoded in-process.
@@ -83,7 +84,7 @@ dicom_decompress <- function(path,
     } else {
       rlang::abort(c(
         sprintf("No decoder available for transfer syntax %s (%s).", ts, dicom_ts_name(ts)),
-        i = "Native decoding supports uncompressed and RLE Lossless only.",
+        i = "Native decoding supports uncompressed, Deflated and RLE Lossless only.",
         i = paste(
           "Install DCMTK (e.g. `brew install dcmtk`, `apt install dcmtk`) so",
           "`dcmdjpeg`/`dcmdjpls` are on the PATH, or point",
@@ -150,7 +151,7 @@ dicom_codecs <- function() {
 
 dicom_native_ts <- function() {
   c("1.2.840.10008.1.2", "1.2.840.10008.1.2.1", "1.2.840.10008.1.2.2",
-    "1.2.840.10008.1.2.5")
+    "1.2.840.10008.1.2.1.99", "1.2.840.10008.1.2.5")
 }
 
 dicom_ts_table <- function() {

@@ -1,6 +1,6 @@
 ## Resubmission / Package Update
 
-This updates `dicomtk` from CRAN version `0.1.0` to `0.6.0`.
+This updates `dicomtk` from CRAN version `0.1.0` to `0.7.0`.
 
 Summary of notable updates since `0.1.0`:
 * Added DICOM volume geometry, modality transforms, NIfTI/PNG conversion, DICOM SEG / RTSTRUCT / TID 1500 SR support, PS3.15 deidentification with Argon2id/AES-GCM custody and pixel/defacing helpers, WSI pyramid reading/synthesis, DuckDB indexing, DICOMweb/FHIR/OMOP MI-CDM interoperability, and synthetic phantom generation.
@@ -26,4 +26,4 @@ Summary of notable updates since `0.1.0`:
 
 ## Reverse dependencies
 
-There are no reverse dependencies on CRAN (`dicomtk` `0.1.0` is the current CRAN release; companion satellite packages `dicomtk.ai`, `dicomtk.server`, and `dicomtk.fl` will be submitted in subsequent waves once `0.6.0` is published).
+There are no reverse dependencies on CRAN (`dicomtk` `0.1.0` is the current CRAN release; companion satellite packages `dicomtk.ai`, `dicomtk.server`, and `dicomtk.fl` will be submitted in subsequent waves once `0.7.0` is published).

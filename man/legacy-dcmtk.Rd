@@ -173,7 +173,7 @@ engine without requiring external CLI binaries.
 \section{Migrating from \code{dcmtk}}{
 
 Arguments of the original \code{dcmtk} functions are still accepted but are
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} and emit a \code{\link[lifecycle:deprecate_warn]{lifecycle::deprecate_warn()}}
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} and emit a \code{\link[lifecycle:deprecate_soft]{lifecycle::deprecate_warn()}}
 warning:
 \itemize{
 \item \strong{Translatable arguments} are converted to the format \code{dicomtk} requires
@@ -183,8 +183,8 @@ and passed to the modern equivalent. Tags become upper-case \code{"(GGGG,EEEE)"}
 becomes \code{dicom_anonymize(extra_remove_tags = )}, and
 \code{dcm_subtract_date(base_date, origin)} becomes \code{shift_days = origin - base_date}.
 \item \strong{DCMTK command-line flag strings} (\code{opts}, \code{frontopts}, \code{add_opts}) have
-no equivalent because \code{dicomtk} does not call DCMTK programs. A non-empty
-value is an error (\code{\link[lifecycle:deprecate_stop]{lifecycle::deprecate_stop()}}); an empty string, or the
+no equivalent because \code{dicomtk} does not pass flags to DCMTK programs. A
+non-empty value is an error (\code{\link[lifecycle:deprecate_soft]{lifecycle::deprecate_stop()}}); an empty string, or the
 old no-op default, only warns.
 \item The old positional order \code{fn(file, opts, outfile)} of \code{dcmcrle()},
 \code{dcmdrle()}, \code{dcm2xml()} and \code{dcm2pdf()} is detected and handled.

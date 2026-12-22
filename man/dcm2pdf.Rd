@@ -18,8 +18,8 @@ dcm2pdf(
 \item{out_path}{Output \code{.pdf} path. Defaults to a temporary \code{.pdf} file.}
 
 \item{opts}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} DCMTK \code{dcm2pdf} command-line
-flags. A non-empty value is an error; \code{dicomtk} does not call DCMTK
-programs.}
+flags. A non-empty value is an error; \code{dicomtk} does not pass flags to
+DCMTK programs.}
 
 \item{outfile}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{out_path}.}
 

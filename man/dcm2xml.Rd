@@ -20,8 +20,8 @@ to a temporary \code{.xml} file and returns its path (with the XML string
 attached as attribute \code{"xml"}).}
 
 \item{opts}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} DCMTK \code{dcm2xml} command-line
-flags. A non-empty value is an error; \code{dicomtk} does not call DCMTK
-programs.}
+flags. A non-empty value is an error; \code{dicomtk} does not pass flags to
+DCMTK programs.}
 
 \item{outfile}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{out_path}.}
 

@@ -19,6 +19,20 @@ test_that("dicom_codecs() reports decoders as a tibble", {
   expect_true(cod$decodable[cod$transfer_syntax == "1.2.840.10008.1.2.1"])
 })
 
+test_that("Deflated files decompress natively without DCMTK tools", {
+  f <- system.file("extdata", "fixtures", "ct32_deflate.dcm", package = "dicomtk")
+  skip_if(!nzchar(f))
+  cod <- dicom_codecs()
+  expect_true(cod$native[cod$transfer_syntax == "1.2.840.10008.1.2.1.99"])
+  dec <- dicom_decompress(f, backend = "native")
+  on.exit(unlink(dec), add = TRUE)
+  expect_equal(unname(dicom_tag_value(dec, "TransferSyntaxUID")), "1.2.840.10008.1.2.1")
+  expect_equal(
+    as.numeric(read_dicom_pixels(dec, rescale = FALSE)),
+    as.numeric(read_dicom_pixels(f, rescale = FALSE))
+  )
+})
+
 test_that("dcmdjpeg() losslessly decodes JPEG Lossless (SV1)", {
   f <- make_compressed("dcmcjpeg", "+e1")
   on.exit(unlink(f$out), add = TRUE)

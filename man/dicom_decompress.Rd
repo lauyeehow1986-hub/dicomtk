@@ -30,8 +30,9 @@ Endian (\verb{1.2.840.10008.1.2.1}) uncompressed DICOM.
 \details{
 The decoder is chosen from the file's transfer syntax:
 \itemize{
-\item \strong{Native} (always available): RLE Lossless (\verb{1.2.840.10008.1.2.5}) and
-files that are already uncompressed.
+\item \strong{Native} (always available): RLE Lossless (\verb{1.2.840.10008.1.2.5}),
+Deflated Explicit VR (\verb{1.2.840.10008.1.2.1.99}) and files that are
+already uncompressed.
 \item \strong{DCMTK library}: when \code{dicomtk} was compiled against DCMTK (see
 \code{\link[=dicom_codecs]{dicom_codecs()}}), any transfer syntax with a registered DCMTK decoder,
 e.g. JPEG Baseline/Extended/Lossless and JPEG-LS, is decoded in-process.

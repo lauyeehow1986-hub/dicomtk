@@ -71,7 +71,8 @@ read_dicom <- function(path,
 #'   tag names are automatically resolved against the built-in DCMTK 3.7.1
 #'   dictionary.
 #' @param add_opts `r lifecycle::badge("deprecated")` DCMTK `dcmdump` flags.
-#'   A non-empty value is an error; `dicomtk` does not call DCMTK programs.
+#'   A non-empty value is an error; `dicomtk` does not pass flags to
+#'   DCMTK programs.
 #' @param verbose Logical. Print progress information. Default is `FALSE`.
 #' @param wide Logical. Return wide format (1 row per file). Default is `FALSE`.
 #' @param path `r lifecycle::badge("deprecated")` Directory to search with the

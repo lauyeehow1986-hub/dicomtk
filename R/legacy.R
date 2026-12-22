@@ -18,8 +18,8 @@
 #'   becomes `dicom_anonymize(extra_remove_tags = )`, and
 #'   `dcm_subtract_date(base_date, origin)` becomes `shift_days = origin - base_date`.
 #' * **DCMTK command-line flag strings** (`opts`, `frontopts`, `add_opts`) have
-#'   no equivalent because `dicomtk` does not call DCMTK programs. A non-empty
-#'   value is an error ([lifecycle::deprecate_stop()]); an empty string, or the
+#'   no equivalent because `dicomtk` does not pass flags to DCMTK programs. A
+#'   non-empty value is an error ([lifecycle::deprecate_stop()]); an empty string, or the
 #'   old no-op default, only warns.
 #' * The old positional order `fn(file, opts, outfile)` of `dcmcrle()`,
 #'   `dcmdrle()`, `dcm2xml()` and `dcm2pdf()` is detected and handled.

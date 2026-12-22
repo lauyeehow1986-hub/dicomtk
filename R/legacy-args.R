@@ -11,7 +11,7 @@
 
 legacy_when <- "0.7.0"
 
-legacy_no_cli <- "dicomtk does not call DCMTK command-line programs."
+legacy_no_cli <- "dicomtk does not pass flags to DCMTK command-line programs."
 
 # Warn about (or reject) a deprecated DCMTK flag-string argument.
 # `allow` lists values that were no-ops (e.g. the old default) and only warn.

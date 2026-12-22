@@ -85,8 +85,8 @@ dicom_to_nifti <- function(path, out_path = NULL) {
 #'   to a temporary `.xml` file and returns its path (with the XML string
 #'   attached as attribute `"xml"`).
 #' @param opts `r lifecycle::badge("deprecated")` DCMTK `dcm2xml` command-line
-#'   flags. A non-empty value is an error; `dicomtk` does not call DCMTK
-#'   programs.
+#'   flags. A non-empty value is an error; `dicomtk` does not pass flags to
+#'   DCMTK programs.
 #' @param outfile `r lifecycle::badge("deprecated")` Use `out_path`.
 #' @param ... Additional unused arguments.
 #'
@@ -122,8 +122,8 @@ dcm2xml <- function(file,
 #' @param file Path to an Encapsulated PDF DICOM file.
 #' @param out_path Output `.pdf` path. Defaults to a temporary `.pdf` file.
 #' @param opts `r lifecycle::badge("deprecated")` DCMTK `dcm2pdf` command-line
-#'   flags. A non-empty value is an error; `dicomtk` does not call DCMTK
-#'   programs.
+#'   flags. A non-empty value is an error; `dicomtk` does not pass flags to
+#'   DCMTK programs.
 #' @param outfile `r lifecycle::badge("deprecated")` Use `out_path`.
 #' @param ... Additional unused arguments.
 #'

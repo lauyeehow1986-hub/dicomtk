@@ -139,7 +139,7 @@ test_that("dicom_key_provider() S3 security, print redaction, and broker/ttp mod
   kp_broker_bad_type <- dicom_key_provider(mode = "broker", resolver_fn = function(id) "not-raw")
   expect_error(dicomtk:::deid_get_subkey(kp_broker_bad_type, "uid"), "32-byte raw vector")
 
-  # Default key generation (openssl or fallback)
+  # Default key generation (openssl CSPRNG)
   kp_random <- dicom_key_provider()
   expect_true(is_dicom_key_provider(kp_random))
   expect_equal(length(dicomtk:::deid_get_subkey(kp_random, "uid")), 32L)

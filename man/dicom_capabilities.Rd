@@ -26,8 +26,8 @@ always native.}
 \item{\code{viewer}}{Interactive viewer (\code{\link[=dicom_viewer]{dicom_viewer()}}); needs \pkg{shiny}.}
 \item{\code{volume_render}}{3D rendering (\code{\link[=render_volume]{render_volume()}}); needs \pkg{rgl}.}
 \item{\code{ocr}}{Burned-in text detection; needs \pkg{tesseract}.}
-\item{\code{crypto}}{Key-based pseudonymisation and signing; needs
-\pkg{openssl}.}
+\item{\code{crypto}}{Key-based pseudonymisation and signing (\pkg{openssl},
+always installed with \code{dicomtk}).}
 \item{\code{parallel}}{Parallel de-identification; needs \pkg{mirai}.}
 \item{\code{archive_db}}{Archive indexing; needs \pkg{DBI} and \pkg{duckdb}.}
 }

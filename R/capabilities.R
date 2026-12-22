@@ -26,8 +26,8 @@
 #'   \item{`viewer`}{Interactive viewer ([dicom_viewer()]); needs \pkg{shiny}.}
 #'   \item{`volume_render`}{3D rendering ([render_volume()]); needs \pkg{rgl}.}
 #'   \item{`ocr`}{Burned-in text detection; needs \pkg{tesseract}.}
-#'   \item{`crypto`}{Key-based pseudonymisation and signing; needs
-#'     \pkg{openssl}.}
+#'   \item{`crypto`}{Key-based pseudonymisation and signing (\pkg{openssl},
+#'     always installed with `dicomtk`).}
 #'   \item{`parallel`}{Parallel de-identification; needs \pkg{mirai}.}
 #'   \item{`archive_db`}{Archive indexing; needs \pkg{DBI} and \pkg{duckdb}.}
 #' }
