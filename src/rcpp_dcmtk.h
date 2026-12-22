@@ -48,6 +48,16 @@ struct DcmElementRecord {
   std::vector<std::vector<DcmElementRecord>> items;
 };
 
+// Specific Character Set (0008,0005), see rcpp_charset.cpp.
+struct CharsetSpec {
+  std::vector<std::string> terms;
+  bool iso2022 = false;
+};
+CharsetSpec parse_charset(const std::string& value);
+bool is_charset_vr(const std::string& vr);
+bool needs_charset_decode(const uint8_t* data, std::size_t len);
+std::string decode_to_utf8(const std::string& bytes, const CharsetSpec& cs, bool is_pn);
+
 struct DcmParsedFile {
   std::string filepath;
   bool valid_dicom = false;
@@ -57,6 +67,15 @@ struct DcmParsedFile {
   bool big_endian = false;
   bool deflated = false;
   bool encapsulated_pixels = false;
+  // Character set in effect while parsing (restored after each sequence item).
+  CharsetSpec charset;
+  // Image attributes seen so far, used to resolve ambiguous VRs (US or SS,
+  // OB or OW) of Implicit VR data sets.
+  int pixel_representation = 0;
+  int bits_allocated = 16;
+  // Native pixel_data is always stored little endian, even for Big Endian
+  // sources, and text values of charset-affected VRs are always UTF-8.
+
   std::vector<DcmElementRecord> elements;
   std::vector<uint8_t> pixel_data;
   std::vector<std::vector<uint8_t>> pixel_fragments;
