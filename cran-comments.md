@@ -6,6 +6,7 @@ Summary of notable updates since `0.1.0`:
 * Added DICOM volume geometry, modality transforms, NIfTI/PNG conversion, DICOM SEG / RTSTRUCT / TID 1500 SR support, PS3.15 deidentification with Argon2id/AES-GCM custody and pixel/defacing helpers, WSI pyramid reading/synthesis, DuckDB indexing, DICOMweb/FHIR/OMOP MI-CDM interoperability, and synthetic phantom generation.
 * Restored `graphics::par()` inside `dicom_to_png()` strictly before `grDevices::dev.off()` (`after = FALSE`) so no stray graphics device (`Rplots.pdf`) is ever created.
 * Replaced `library(dicomtk)` inside the `mirai` worker with `loadNamespace("dicomtk")`.
+* Fixed `RNifti` (>= 1.9.0) single-slice 2D `pixdim` handling in `R/nifti.R` (`nifti_write_rnifti()`) and widened the `snprintf` buffer in `src/rcpp_deid.cpp` (`shift_da()`) to clear GCC 15 `-Wformat-truncation` warnings.
 * Quoted `'R'`, `'C++'`, and expanded `'PACS'`, `'API'`, and `'AI'` in `DESCRIPTION`.
 
 ## Notes for CRAN reviewers
@@ -17,6 +18,11 @@ Summary of notable updates since `0.1.0`:
 ## Test environments
 
 * Local Windows 11 x64, R 4.5.2 (ucrt), Rtools45 (GCC 14.3.0, C++17)
+* GitHub Actions (`R-CMD-check`, `0 errors | 0 warnings | 0 notes` on all four):
+  * `macos-latest` (R release, arm64)
+  * `windows-latest` (R release)
+  * `ubuntu-latest` (R release)
+  * `ubuntu-latest` (R devel)
 
 ## Reverse dependencies
 
