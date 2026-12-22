@@ -30,7 +30,10 @@ local({
   sys.source(helper_path, envir = env)
 
   dest_root <- env$dicomtk_fixture_dir()
-  manifest <- env$dicomtk_fixture_manifest()
+  manifest <- rbind(
+    env$dicomtk_fixture_manifest(),
+    env$dicomtk_conformance_manifest()
+  )
   dir.create(dest_root, recursive = TRUE, showWarnings = FALSE)
 
   if (!quiet_dl) {
