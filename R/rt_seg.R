@@ -123,7 +123,7 @@ read_dicom_seg <- function(path, ref_volume = NULL) {
   if (nrow(seg_rows) > 0L) {
     lbl_rows <- seg_rows[seg_rows$keyword == "SegmentLabel" | seg_rows$tag == "(0062,0005)", , drop = FALSE]
     if (nrow(lbl_rows) > 0L) {
-      labels <- lbl_rows$value_str
+      labels <- lbl_rows$value
     }
   }
 

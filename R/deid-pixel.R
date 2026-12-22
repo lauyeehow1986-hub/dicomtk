@@ -38,6 +38,9 @@ dicom_detect_burned_phi <- function(x, ocr = FALSE, detector_fn = NULL) {
   cols_val <- hdr$value[hdr$keyword == "Columns" & hdr$depth == 0L]
   rows <- if (length(rows_val) > 0L) as.integer(rows_val[1L]) else 0L
   cols <- if (length(cols_val) > 0L) as.integer(cols_val[1L]) else 0L
+  spp_val <- hdr$value[hdr$keyword == "SamplesPerPixel" & hdr$depth == 0L]
+  spp <- if (length(spp_val) > 0L) suppressWarnings(as.integer(spp_val[1L])) else 1L
+  if (is.na(spp)) spp <- 1L
 
   burned_val <- hdr$value[hdr$keyword == "BurnedInAnnotation" & hdr$depth == 0L]
   is_burned_yes <- length(burned_val) > 0L && toupper(burned_val[1L]) == "YES"
@@ -56,36 +59,35 @@ dicom_detect_burned_phi <- function(x, ocr = FALSE, detector_fn = NULL) {
 
     n_reg <- min(length(x0_v), length(y0_v), length(x1_v), length(y1_v))
     if (n_reg > 0L) {
-      for (k in seq_len(n_reg)) {
-        x0 <- x0_v[k]
-        y0 <- y0_v[k]
-        x1 <- x1_v[k]
-        y1 <- y1_v[k]
+      # Banners are taken outside the union of all regions: building them per
+      # region would black out the other (e.g. stacked B-mode + Doppler)
+      # diagnostic regions.
+      # In DICOM PS3.3, X0/Y0/X1/Y1 are 0-based pixel coordinates.
+      y0 <- min(y0_v[seq_len(n_reg)], na.rm = TRUE)
+      y1 <- max(y1_v[seq_len(n_reg)], na.rm = TRUE)
 
-        # In DICOM PS3.3, X0/Y0/X1/Y1 are 0-based pixel coordinates.
-        # Top banner outside acoustic window: rows 1 .. Y0 (1-based R)
-        if (y0 > 0L) {
-          detected_list[[length(detected_list) + 1L]] <- tibble::tibble(
-            ymin = 1L,
-            xmin = 1L,
-            ymax = as.integer(y0),
-            xmax = as.integer(cols),
-            region_type = "ultrasound_complement",
-            score = 1.0
-          )
-        }
+      # Top banner outside acoustic window: rows 1 .. Y0 (1-based R)
+      if (is.finite(y0) && y0 > 0L) {
+        detected_list[[length(detected_list) + 1L]] <- tibble::tibble(
+          ymin = 1L,
+          xmin = 1L,
+          ymax = as.integer(y0),
+          xmax = as.integer(cols),
+          region_type = "ultrasound_complement",
+          score = 1.0
+        )
+      }
 
-        # Bottom margin outside acoustic window: rows (y1 + 2) .. rows (1-based R)
-        if (y1 < rows - 2L) {
-          detected_list[[length(detected_list) + 1L]] <- tibble::tibble(
-            ymin = as.integer(y1 + 2L),
-            xmin = 1L,
-            ymax = as.integer(rows),
-            xmax = as.integer(cols),
-            region_type = "ultrasound_complement",
-            score = 1.0
-          )
-        }
+      # Bottom margin outside acoustic window: rows (y1 + 2) .. rows (1-based R)
+      if (is.finite(y1) && y1 < rows - 2L) {
+        detected_list[[length(detected_list) + 1L]] <- tibble::tibble(
+          ymin = as.integer(y1 + 2L),
+          xmin = 1L,
+          ymax = as.integer(rows),
+          xmax = as.integer(cols),
+          region_type = "ultrasound_complement",
+          score = 1.0
+        )
       }
     }
   }
@@ -98,6 +100,11 @@ dicom_detect_burned_phi <- function(x, ocr = FALSE, detector_fn = NULL) {
       # 4D RGB multi-frame: c(rows, cols, samples, frames) -> slice first channel to c(rows, cols, frames)
       px <- px[, , 1L, , drop = FALSE]
       px_dims <- c(px_dims[1L], px_dims[2L], px_dims[4L])
+      dim(px) <- px_dims
+    } else if (length(px_dims) == 3L && spp > 1L) {
+      # Single-frame colour: c(rows, cols, samples) -- not a 3-frame cine
+      px <- px[, , 1L]
+      px_dims <- c(px_dims[1L], px_dims[2L], 1L)
       dim(px) <- px_dims
     } else if (length(px_dims) < 2L) {
       px_dims <- c(rows, cols, 1L)

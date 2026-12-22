@@ -71,8 +71,11 @@ dicom_deid_verify <- function(path,
     )
   }
 
-  retain_uids <- any(c("retain_uids", "retain_uid") %in% options)
-  retain_safe_priv <- any(c("retain_safe_private") %in% options) || !is.null(allowed_private_tags)
+  # A pre-compiled profile carries its own options; honour them as well as
+  # any passed directly via `options`.
+  eff_options <- unique(c(as.character(options), as.character(prof$options)))
+  retain_uids <- any(c("retain_uids", "retain_uid") %in% eff_options)
+  retain_safe_priv <- any(c("retain_safe_private") %in% eff_options) || !is.null(allowed_private_tags)
 
   # Safe private creators and explicit tags allowlist
   safe_creators <- list()

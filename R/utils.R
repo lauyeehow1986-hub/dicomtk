@@ -160,3 +160,19 @@ dicom_sync_upstream <- function(pkg_dir = ".", apply = FALSE, repo = "DCMTK/dcmt
   )
 }
 
+
+# Return a volume's Study/Series Instance UID, or NULL when it is absent/NA.
+# read_dicom_volume() stores these as `uids$study_uid` / `uids$series_uid`;
+# the `*_instance_uid` spellings are accepted for hand-built objects.
+vol_uid <- function(vol, which = c("study", "series")) {
+  which <- match.arg(which)
+  u <- vol$uids
+  v <- switch(which,
+    study  = u$study_uid %||% u$study_instance_uid,
+    series = u$series_uid %||% u$series_instance_uid
+  )
+  if (is.null(v) || length(v) == 0L || is.na(v[1L]) || !nzchar(v[1L])) {
+    return(NULL)
+  }
+  as.character(v[1L])
+}

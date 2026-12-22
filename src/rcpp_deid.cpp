@@ -324,8 +324,24 @@ static void mutate_element_list(std::vector<DcmElementRecord>& elements,
       }
     }
 
-    // 3. Sequences (SQ)
+    // 3. Sequences (SQ): honour an X/Z action on the sequence itself (e.g.
+    // OtherPatientIDsSequence, RequestAttributesSequence) before recursing.
     if (el.vr == "SQ" || !el.items.empty()) {
+      auto sq_it = ctx.tag_actions.find(format_tag(el.group, el.element));
+      char sq_action = (sq_it != ctx.tag_actions.end()) ? sq_it->second : 'K';
+      if (!ctx.patient_deid && el.group == 0x0010) sq_action = 'K';
+      if (sq_action == 'X') {
+        ctx.action_counts['X']++;
+        continue;
+      }
+      if (sq_action == 'Z') {
+        el.items.clear();
+        el.value_str = "";
+        el.raw_bytes.clear();
+        ctx.action_counts['Z']++;
+        new_elements.push_back(std::move(el));
+        continue;
+      }
       for (auto& item : el.items) {
         mutate_element_list(item, ctx, depth + 1);
       }

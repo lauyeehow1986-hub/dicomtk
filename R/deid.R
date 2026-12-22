@@ -96,6 +96,13 @@ dicom_deid <- function(path,
     }
   }, character(1), USE.NAMES = FALSE)
 
+  # Several inputs (files or directories) can share a basename
+  # (e.g. pt1/IM0001 and pt2/IM0001); flattening to basename() would make one
+  # overwrite the other. Fall back to paths relative to their common parent.
+  if (!is_single_dir && anyDuplicated(rel_paths)) {
+    rel_paths <- deid_common_relpaths(in_files)
+  }
+
   # Output directory setup
   if (is.null(out_dir)) {
     out_dir <- tempfile(pattern = "dicomtk_deid_")
@@ -484,4 +491,20 @@ print.dicom_deid_result <- function(x, ...) {
     cat(sprintf("  Audit log: %s\n", x$audit_path))
   }
   invisible(x)
+}
+
+# Internal: paths relative to the deepest directory shared by all `files`.
+deid_common_relpaths <- function(files) {
+  fn <- normalizePath(files, winslash = "/", mustWork = FALSE)
+  parts <- strsplit(dirname(fn), "/", fixed = TRUE)
+  common <- parts[[1L]]
+  for (p in parts[-1L]) {
+    n <- min(length(common), length(p))
+    eq <- common[seq_len(n)] == p[seq_len(n)]
+    k <- if (all(eq)) n else which(!eq)[1L] - 1L
+    common <- common[seq_len(k)]
+  }
+  root <- paste(common, collapse = "/")
+  if (!nzchar(root)) return(sub("^/+", "", fn))
+  sub("^/+", "", substring(fn, nchar(root) + 1L))
 }

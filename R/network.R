@@ -273,12 +273,20 @@ dicom_send <- function(files, conn) {
   if (inherits(conn, "dicom_connection") && !is.null(conn$dicomweb_url)) {
     return(dicomweb_stow(conn, files = files))
   }
-  echo_res <- dicom_echo(conn)
+  if (!inherits(conn, "dicom_connection")) {
+    rlang::abort("`conn` must be a `dicom_connection` from `dicom_connect()`.")
+  }
+  # There is no native DIMSE C-STORE SCU yet. Previously a C-ECHO result was
+  # reported per file, so files that were never transmitted showed success.
+  cli::cli_warn(c(
+    "DIMSE C-STORE is not implemented; no files were sent to {.val {paste0(conn$host, ':', conn$port)}}.",
+    "i" = "Use a DICOMweb connection ({.arg dicomweb_url}) or a local directory instead."
+  ))
   tibble::tibble(
     file = files,
     destination = paste0(conn$host, ":", conn$port),
-    success = echo_res$success,
-    status = echo_res$status
+    success = FALSE,
+    status = "CSTORE_NOT_IMPLEMENTED"
   )
 }
 

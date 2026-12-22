@@ -178,7 +178,7 @@ dicom_burn_annotations <- function(volume,
   }
 
   series_uid <- paste0("2.25.", format(Sys.time(), "%Y%m%d%H%M%S"), ".", sample.int(1e7, 1L))
-  study_uid <- volume$uids$study_instance_uid %||% paste0("2.25.", sample.int(1e9, 1L))
+  study_uid <- vol_uid(volume, "study") %||% paste0("2.25.", sample.int(1e9, 1L))
 
   written_files <- character(length(target_slices))
   for (idx in seq_along(target_slices)) {

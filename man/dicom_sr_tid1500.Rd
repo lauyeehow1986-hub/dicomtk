@@ -27,7 +27,7 @@ DICOM Comprehensive 3D SR (\verb{1.2.840.10008.5.1.4.1.1.88.34}) Part 10 file.}
 \item{patient_id}{Optional \code{PatientID (0010,0020)}. Defaults to \code{"ANON001"}.}
 
 \item{study_uid}{Optional \verb{StudyInstanceUID (0020,000D)}. Defaults to
-\code{vol$uids$study_instance_uid} or a newly generated UID.}
+\code{vol$uids$study_uid} or a newly generated UID.}
 
 \item{title}{Report title (\code{SeriesDescription}). Default is \code{"Imaging Measurement Report"}.}
 }

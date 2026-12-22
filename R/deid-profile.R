@@ -213,6 +213,14 @@ compile_deid_profile <- function(profile = "ps3.15",
   if (is.character(profile) && profile %in% c("operational", "identity_preserve", "none")) {
     patient_deid <- FALSE
     deidentify <- FALSE
+    # No operational-*.yml ships in inst/profiles: these names only toggle the
+    # flags above and reuse the PS3.15 base action table.
+    if (is.null(file) || !nzchar(file)) {
+      op_name <- profile
+      profile <- "ps3.15"
+    }
+  } else {
+    op_name <- NULL
   }
 
   # Handle explicit date_shift argument if supplied
@@ -267,7 +275,7 @@ compile_deid_profile <- function(profile = "ps3.15",
       cli::cli_abort("Base profile YAML not found for profile: {.val {profile}} at {.path {base_file}}")
     }
     raw_prof <- yaml::read_yaml(base_file)
-    prof_name <- if (!is.null(raw_prof$name)) raw_prof$name else profile
+    prof_name <- op_name %||% (if (!is.null(raw_prof$name)) raw_prof$name else profile)
     prof_desc <- if (!is.null(raw_prof$description)) raw_prof$description else "DICOM PS3.15 Confidentiality Profile"
   }
 

@@ -128,7 +128,7 @@ write_dicom_gsps <- function(annotations,
   )
 
   if (!is.null(ref_volume) && inherits(ref_volume, "dicom_volume")) {
-    st_uid <- ref_volume$uids$study_instance_uid %||% ""
+    st_uid <- vol_uid(ref_volume, "study") %||% ""
     if (nzchar(st_uid)) {
       meta_tags <- c(meta_tags, "StudyInstanceUID")
       meta_vals <- c(meta_vals, as.character(st_uid)[1L])

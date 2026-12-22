@@ -224,9 +224,26 @@ dicom_deface <- function(x,
           "(0008,0008)", "(0012,0062)", "(0012,0063)", "(0012,0064)",
           "(7FE0,0010)"
         )
-        sub_hdr <- hdr_raw[!hdr_raw$tag %in% skip_tags & hdr_raw$depth == 0L, , drop = FALSE]
+        # The writer stores `slice_pixels` (already modality-rescaled by
+        # read_dicom_volume()) as uncompressed 16-bit Explicit VR LE and sets
+        # the pixel-encoding tags itself; copying the source's file meta,
+        # pixel module or rescale tags over them would mis-describe the data.
+        skip_tags <- c(
+          skip_tags,
+          "(0028,0002)", "(0028,0004)", "(0028,0006)", "(0028,0008)",
+          "(0028,0010)", "(0028,0011)", "(0028,0100)", "(0028,0101)",
+          "(0028,0102)", "(0028,0103)", "(0028,1052)", "(0028,1053)",
+          "(0028,1054)", "(0028,2110)", "(0028,2112)", "(0028,2114)"
+        )
+        sub_hdr <- hdr_raw[!hdr_raw$tag %in% skip_tags & hdr_raw$depth == 0L &
+                             hdr_raw$group != "0002", , drop = FALSE]
         sub_vals <- sub_hdr$value
         sub_vals[is.na(sub_vals)] <- ""
+
+        # Defacing alone does not remove header identifiers copied from the
+        # source, so only keep PatientIdentityRemoved = YES if it already was.
+        src_pir <- hdr_raw$value[hdr_raw$tag == "(0012,0062)" & hdr_raw$depth == 0L]
+        src_identity_removed <- if (length(src_pir) > 0L && identical(toupper(trimws(src_pir[1L])), "YES")) "YES" else "NO"
 
         orig_img_type <- hdr_raw$value[hdr_raw$tag == "(0008,0008)"]
         new_img_type <- "DERIVED\\SECONDARY"
@@ -245,7 +262,7 @@ dicom_deface <- function(x,
         meta_vals <- c(
           sub_vals,
           new_sop_uid, new_sop_uid, new_series_uid,
-          "NO", new_img_type, "YES", "DEFACE"
+          "NO", new_img_type, src_identity_removed, "DEFACE"
         )
       } else {
         vol_lps <- to_lps(vol)

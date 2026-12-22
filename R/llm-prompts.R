@@ -5,8 +5,18 @@ prepare_llm_metadata_context <- function(path, anonymize = TRUE) {
   if (isTRUE(anonymize)) {
     rem_env <- new.env(parent = emptyenv())
     utils::data("removal_tags", package = "dicomtk", envir = rem_env)
-    phi_tags <- toupper(rem_env$removal_tags$tag)
-    hdr <- hdr[!toupper(hdr$tag) %in% phi_tags & (as.hexmode(hdr$group) %% 2L == 0L), , drop = FALSE]
+    utils::data("date_tags", package = "dicomtk", envir = rem_env)
+    utils::data("datetime_tags", package = "dicomtk", envir = rem_env)
+    phi_tags <- toupper(c(
+      rem_env$removal_tags$tag,
+      rem_env$date_tags$tag,
+      rem_env$datetime_tags$tag
+    ))
+    # HIPAA Safe Harbor: also drop every date/time value, person name and
+    # free-text field (comments etc.), whatever tag carries it.
+    phi_vr <- hdr$vr %in% c("DA", "DT", "TM", "PN", "LT", "ST", "UT")
+    hdr <- hdr[!toupper(hdr$tag) %in% phi_tags & !phi_vr &
+                 (as.hexmode(hdr$group) %% 2L == 0L), , drop = FALSE]
   }
   hdr <- hdr[hdr$depth == 0L & nzchar(hdr$value) & hdr$keyword != "PixelData", , drop = FALSE]
   lines <- sprintf("%s %s (%s): %s", hdr$tag, hdr$keyword, hdr$vr, hdr$value)
