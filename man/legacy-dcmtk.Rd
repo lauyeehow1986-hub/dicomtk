@@ -17,46 +17,124 @@
 \alias{check_dcmtk_cmd}
 \title{Legacy Compatibility Functions from \code{dcmtk}}
 \usage{
-dcmdump(file, ...)
+dcmdump(
+  file,
+  opts = lifecycle::deprecated(),
+  frontopts = lifecycle::deprecated(),
+  verbose = lifecycle::deprecated(),
+  ...
+)
 
-dcmdump_full(file, ...)
+dcmdump_full(
+  file,
+  opts = lifecycle::deprecated(),
+  frontopts = lifecycle::deprecated(),
+  verbose = lifecycle::deprecated(),
+  ...
+)
 
 dcmhd(file, ...)
 
-wide_hdr(hdr, ...)
+wide_hdr(hdr, keep_tags = lifecycle::deprecated(), ...)
 
 burned_annot(file, ...)
 
-dcmodify(file, tags = list(), outfile = file, ...)
+dcmodify(
+  file,
+  tags = list(),
+  outfile = file,
+  opts = lifecycle::deprecated(),
+  frontopts = lifecycle::deprecated(),
+  verbose = lifecycle::deprecated(),
+  ...
+)
 
-dcm_anon(file, outfile = NULL, ...)
+dcm_anon(
+  file,
+  outfile = NULL,
+  rem_tags = lifecycle::deprecated(),
+  mod_tags = lifecycle::deprecated(),
+  insert_tags = lifecycle::deprecated(),
+  new_uids = lifecycle::deprecated(),
+  new_date = lifecycle::deprecated(),
+  new_time = lifecycle::deprecated(),
+  verbose_flag = lifecycle::deprecated(),
+  ...
+)
 
-dcm_subtract_date(file, outfile = NULL, shift_days = -365L, ...)
+dcm_subtract_date(
+  file,
+  outfile = NULL,
+  shift_days = -365L,
+  base_date = lifecycle::deprecated(),
+  origin = lifecycle::deprecated(),
+  date_tags = lifecycle::deprecated(),
+  ...
+)
 
-dcmj2pnm(file, outfile = tempfile(fileext = ".png"), opts = "--write-png", ...)
+dcmj2pnm(
+  file,
+  outfile = tempfile(fileext = ".png"),
+  opts = lifecycle::deprecated(),
+  ...
+)
 
-dcmdjpeg(file, outfile = tempfile(fileext = ".dcm"), ...)
+dcmdjpeg(
+  file,
+  outfile = NULL,
+  opts = lifecycle::deprecated(),
+  frontopts = lifecycle::deprecated(),
+  verbose = lifecycle::deprecated(),
+  ...
+)
 
-dcmdrle(file, outfile = tempfile(fileext = ".dcm"), ...)
+dcmdrle(file, outfile = NULL, opts = lifecycle::deprecated(), ...)
 
-dcmcrle(file, outfile = tempfile(fileext = ".dcm"), ...)
+dcmcrle(file, outfile = NULL, opts = lifecycle::deprecated(), ...)
 
 check_dcmtk_cmd(cmd = "dcmdump")
 }
 \arguments{
 \item{file}{Path to DICOM file(s).}
 
+\item{opts, frontopts}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} DCMTK command-line
+flag strings. Non-empty values are an error.}
+
+\item{verbose}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Ignored.}
+
 \item{...}{Additional arguments passed to modern \code{dicomtk} equivalents.}
 
-\item{hdr}{A header data frame or tibble returned by \code{\link[=read_dicom_header]{read_dicom_header()}}.}
+\item{hdr}{A header data frame or tibble returned by \code{\link[=read_dicom_header]{read_dicom_header()}},
+or DICOM file path(s).}
+
+\item{keep_tags}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Tags to keep. Filter
+the long header (e.g. with \code{\link[dplyr:filter]{dplyr::filter()}}) before calling \code{wide_hdr()}.}
 
 \item{tags}{Named list of tags and values to modify.}
 
-\item{outfile}{Optional output file path.}
+\item{outfile}{Output file path. \code{NULL} writes to a temporary file.}
+
+\item{rem_tags}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Tags to remove; use
+\code{extra_remove_tags} (see \code{\link[=dicom_anonymize]{dicom_anonymize()}}).}
+
+\item{mod_tags, insert_tags}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Named
+\code{c(tag = value)} to modify / insert; use \code{replace_tags}.}
+
+\item{new_uids}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{regenerate_uids}.}
+
+\item{new_date, new_time}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Value written to
+every \code{DA} / \code{TM} element; use \code{replace_tags}.}
+
+\item{verbose_flag}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Ignored.}
 
 \item{shift_days}{Integer number of days to shift dates (default \code{-365L}).}
 
-\item{opts}{Optional command-line style options (ignored in native C++ mode).}
+\item{base_date, origin}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Dates were mapped
+as \code{date - base_date + origin}; now \code{shift_days = origin - base_date}.
+\code{origin} defaults to \code{1900-01-01}, as in \code{dcmtk}.}
+
+\item{date_tags}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Not supported: every \code{DA}
+element is shifted. Supplying it is an error.}
 
 \item{cmd}{Command name.}
 }
@@ -92,3 +170,24 @@ Backward-compatible wrappers for functions in the original \code{dcmtk} R packag
 \code{dcmcrle}, \code{check_dcmtk_cmd}), now powered by the native \code{dicomtk} C++17
 engine without requiring external CLI binaries.
 }
+\section{Migrating from \code{dcmtk}}{
+
+Arguments of the original \code{dcmtk} functions are still accepted but are
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} and emit a \code{\link[lifecycle:deprecate_warn]{lifecycle::deprecate_warn()}}
+warning:
+\itemize{
+\item \strong{Translatable arguments} are converted to the format \code{dicomtk} requires
+and passed to the modern equivalent. Tags become upper-case \code{"(GGGG,EEEE)"}
+(exact keywords such as \code{"PatientName"} are resolved), dates become
+\code{"YYYYMMDD"} and times \code{"HHMMSS"}. For example, \code{dcm_anon(rem_tags = )}
+becomes \code{dicom_anonymize(extra_remove_tags = )}, and
+\code{dcm_subtract_date(base_date, origin)} becomes \code{shift_days = origin - base_date}.
+\item \strong{DCMTK command-line flag strings} (\code{opts}, \code{frontopts}, \code{add_opts}) have
+no equivalent because \code{dicomtk} does not call DCMTK programs. A non-empty
+value is an error (\code{\link[lifecycle:deprecate_stop]{lifecycle::deprecate_stop()}}); an empty string, or the
+old no-op default, only warns.
+\item The old positional order \code{fn(file, opts, outfile)} of \code{dcmcrle()},
+\code{dcmdrle()}, \code{dcm2xml()} and \code{dcm2pdf()} is detected and handled.
+}
+}
+

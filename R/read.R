@@ -70,11 +70,20 @@ read_dicom <- function(path,
 #' @param replace_names Logical. Kept for compatibility with legacy `dcmtk`;
 #'   tag names are automatically resolved against the built-in DCMTK 3.7.1
 #'   dictionary.
-#' @param add_opts Character vector of options (ignored in native C++ mode,
-#'   kept for backward compatibility).
+#' @param add_opts `r lifecycle::badge("deprecated")` DCMTK `dcmdump` flags.
+#'   A non-empty value is an error; `dicomtk` does not call DCMTK programs.
 #' @param verbose Logical. Print progress information. Default is `FALSE`.
 #' @param wide Logical. Return wide format (1 row per file). Default is `FALSE`.
-#' @param ... Additional arguments passed to [read_dicom()].
+#' @param path `r lifecycle::badge("deprecated")` Directory to search with the
+#'   glob pattern in `file` (default `"*.dcm"`), recursing if `recursive = TRUE`.
+#'   Pass file or directory paths as `file` instead.
+#' @param fail_on_nonzero_exit `r lifecycle::badge("deprecated")` Ignored.
+#' @param ... Additional arguments passed to [read_dicom()], such as
+#'   `recursive`.
+#'
+#' @section Migrating from `dcmtk`:
+#' A glob pattern in `file` (e.g. `"*.dcm"`) is expanded with [Sys.glob()]
+#' with a deprecation warning; pass explicit paths or a directory instead.
 #'
 #' @return A [tibble::tibble] containing the parsed DICOM header elements.
 #' @export
@@ -83,14 +92,57 @@ read_dicom <- function(path,
 #' read_dicom_header(dcm_file)
 read_dicom_header <- function(file,
                               replace_names = FALSE,
-                              add_opts = NULL,
+                              add_opts = lifecycle::deprecated(),
                               verbose = FALSE,
                               wide = FALSE,
+                              path = lifecycle::deprecated(),
+                              fail_on_nonzero_exit = lifecycle::deprecated(),
                               ...) {
+  dots <- list(...)
+  if (lifecycle::is_present(add_opts)) {
+    legacy_flag_arg(add_opts, "read_dicom_header(add_opts)")
+  }
+  if (lifecycle::is_present(fail_on_nonzero_exit)) {
+    legacy_ignored_arg(
+      "read_dicom_header(fail_on_nonzero_exit)",
+      details = "Unreadable files are reported by `read_dicom()`."
+    )
+  }
+  if (lifecycle::is_present(path)) {
+    lifecycle::deprecate_warn(
+      legacy_when, "read_dicom_header(path)", "read_dicom_header(file)",
+      details = "Pass file paths or a directory as `file`."
+    )
+    pattern <- if (missing(file)) "*.dcm" else file
+    # dcmtk's default was recursive = FALSE.
+    recursive <- isTRUE(dots$recursive)
+    file <- unlist(lapply(pattern, function(p) {
+      list.files(path, pattern = utils::glob2rx(p), recursive = recursive,
+                 full.names = TRUE, ignore.case = TRUE)
+    }))
+    if (length(file) == 0L) {
+      cli::cli_abort("No files matching {.val {pattern}} found in {.path {path}}.")
+    }
+    dots$recursive <- FALSE
+  } else if (!missing(file)) {
+    is_glob <- grepl("[*?[]", file) & !file.exists(file)
+    if (any(is_glob)) {
+      lifecycle::deprecate_warn(
+        legacy_when, I("Passing a glob pattern to `read_dicom_header(file)`"),
+        details = "Expand it yourself, e.g. `Sys.glob(\"*.dcm\")`."
+      )
+      file <- unlist(lapply(seq_along(file), function(i) {
+        if (is_glob[i]) Sys.glob(file[i]) else file[i]
+      }))
+      if (length(file) == 0L) {
+        cli::cli_abort("No files match the glob pattern(s) in {.arg file}.")
+      }
+    }
+  }
   if (isTRUE(verbose)) {
     cli::cli_alert_info("Reading DICOM header(s) from {length(file)} path(s)...")
   }
-  read_dicom(path = file, wide = wide, ...)
+  do.call(read_dicom, c(list(path = file, wide = wide), dots))
 }
 
 #' Extract Pixel Data from a DICOM File
