@@ -69,6 +69,9 @@ test_that("dicom_cohort_nl, export_cohort_spec, and run_cohort_spec build and ex
   expect_true(file.exists(spec_path))
   expect_equal(spec$name, "ct_min2")
 
+  # Re-running a spec executes SQL, which needs the optional DuckDB engine
+  skip_if_not_installed("duckdb")
+  skip_if_not_installed("DBI")
   re_run <- run_cohort_spec(idx, spec_or_path = spec_path)
   expect_s3_class(re_run, "tbl_df")
   expect_equal(nrow(re_run), nrow(res$results))

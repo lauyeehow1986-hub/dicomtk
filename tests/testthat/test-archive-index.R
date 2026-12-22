@@ -20,12 +20,12 @@ test_that("dicom_index_build indexes studies/series/instances in DuckDB and expo
   expect_equal(nrow(idx$tables$series), 2L)
   expect_equal(nrow(idx$tables$instances), 5L)
 
-  res <- dicom_index_query(idx, "SELECT Modality, COUNT(*) AS n_series FROM series GROUP BY Modality ORDER BY Modality")
-  expect_s3_class(res, "tbl_df")
-  expect_equal(res$Modality, c("CT", "MR"))
-  expect_equal(as.integer(res$n_series), c(1L, 1L))
-
   if (requireNamespace("duckdb", quietly = TRUE) && requireNamespace("DBI", quietly = TRUE)) {
+    res <- dicom_index_query(idx, "SELECT Modality, COUNT(*) AS n_series FROM series GROUP BY Modality ORDER BY Modality")
+    expect_s3_class(res, "tbl_df")
+    expect_equal(res$Modality, c("CT", "MR"))
+    expect_equal(as.integer(res$n_series), c(1L, 1L))
+
     expect_true(file.exists(file.path(pq_dir, "studies.parquet")))
     expect_true(file.exists(file.path(pq_dir, "series.parquet")))
     expect_true(file.exists(file.path(pq_dir, "instances.parquet")))
