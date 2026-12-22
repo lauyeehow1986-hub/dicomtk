@@ -176,3 +176,41 @@ vol_uid <- function(vol, which = c("study", "series")) {
   }
   as.character(v[1L])
 }
+
+# Internal: SOPInstanceUID of a file, or NA when it cannot be read
+file_sop_uid <- function(file) {
+  hdr <- tryCatch(suppressWarnings(read_dicom_header(file)), error = function(e) NULL)
+  uid <- if (is.null(hdr)) character(0) else hdr$value[hdr$tag == "(0008,0018)"]
+  if (length(uid) && !is.na(uid[1L]) && nzchar(uid[1L])) uid[1L] else NA_character_
+}
+
+# Internal: where to store `files` in the flat directory `dir`. A file keeps its
+# own name unless that name belongs to a different instance (in this batch or
+# already in `dir`); it is then named after its SOPInstanceUID. An instance that
+# is stored again replaces its earlier copy.
+store_destinations <- function(files, dir) {
+  used <- character(0)
+  is_free <- function(name, uid) {
+    if (tolower(name) %in% used) return(FALSE)
+    dst <- file.path(dir, name)
+    if (!file.exists(dst)) return(TRUE)
+    old <- file_sop_uid(dst)
+    !is.na(uid) && !is.na(old) && identical(old, uid)
+  }
+  vapply(files, function(f) {
+    name <- basename(f)
+    taken <- tolower(name) %in% used || file.exists(file.path(dir, name))
+    if (taken) {
+      uid <- file_sop_uid(f)
+      stem <- if (is.na(uid)) tools::file_path_sans_ext(name) else gsub("[^0-9.]", "_", uid)
+      ext <- if (is.na(uid)) sub("^.*?(\\.[^.]*)?$", "\\1", name, perl = TRUE) else ".dcm"
+      k <- 0L
+      while (!is_free(name, uid)) {
+        name <- if (k == 0L) paste0(stem, ext) else sprintf("%s_%d%s", stem, k, ext)
+        k <- k + 1L
+      }
+    }
+    used <<- c(used, tolower(name))
+    file.path(dir, name)
+  }, character(1L), USE.NAMES = FALSE)
+}

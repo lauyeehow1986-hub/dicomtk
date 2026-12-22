@@ -234,7 +234,7 @@ dicom_get <- function(x, output_dir = tempfile("dicom_get_"), ...) {
   }
   if (is.data.frame(x) && "file" %in% names(x)) {
     src_files <- x$file[file.exists(x$file)]
-    dst_files <- file.path(output_dir, basename(src_files))
+    dst_files <- store_destinations(src_files, output_dir)
     file.copy(src_files, dst_files, overwrite = TRUE)
     return(normalizePath(dst_files, mustWork = FALSE))
   }
@@ -261,7 +261,7 @@ dicom_send <- function(files, conn) {
   files <- resolve_dicom_paths(files)
   if (inherits(conn, "dicom_connection") && !is.null(conn$local_dir)) {
     dir.create(conn$local_dir, recursive = TRUE, showWarnings = FALSE)
-    dst <- file.path(conn$local_dir, basename(files))
+    dst <- store_destinations(files, conn$local_dir)
     ok <- file.copy(files, dst, overwrite = TRUE)
     return(tibble::tibble(
       file = files,

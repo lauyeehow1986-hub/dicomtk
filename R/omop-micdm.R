@@ -10,9 +10,11 @@
   sub <- tbl[tbl$category == category, , drop = FALSE]
   c_str <- toupper(trimws(as.character(code %||% "")))
   if (!nzchar(c_str) || is.na(c_str)) return(as.integer(default_id))
-  idx <- which(toupper(sub$dicom_code) == c_str)
+  idx <- which(toupper(sub$dicom_code) == c_str | toupper(sub$concept_code) == c_str)
   if (length(idx) > 0L) return(as.integer(sub$concept_id[idx[1L]]))
-  # Partial match fallback
+  # A site may carry extra words ("CHEST^ROUTINE"); units and measurements must
+  # match exactly, or "mm" would be found in "mm3"
+  if (category != "anatomic_site") return(as.integer(default_id))
   idx2 <- which(vapply(sub$dicom_code, function(dc) grepl(toupper(dc), c_str, fixed = TRUE), logical(1L)))
   if (length(idx2) > 0L) return(as.integer(sub$concept_id[idx2[1L]]))
   as.integer(default_id)
@@ -24,7 +26,7 @@
   if (nchar(s) == 8L) {
     as.Date(sprintf("%s-%s-%s", substr(s, 1L, 4L), substr(s, 5L, 6L), substr(s, 7L, 8L)))
   } else {
-    Sys.Date()
+    as.Date(NA)
   }
 }
 
@@ -37,11 +39,13 @@
 #' @param source A `dicom_archive_index`, DICOM directory path, or header
 #'   data frame from [read_dicom()].
 #' @param person_map Optional named integer vector mapping `PatientID` strings
-#'   to integer OMOP `person_id` values.
+#'   to integer OMOP `person_id` values. Patients it does not name get an unused
+#'   `person_id` each, shared by all their series.
 #' @param wadors_base Optional base DICOMweb WADO-RS URL for constructing
 #'   `wadors_uri` values.
 #'
 #' @return A [tibble::tibble] conforming to OHDSI `image_occurrence`.
+#'   `image_occurrence_date` is `NA` for studies without a valid `StudyDate`.
 #' @export
 to_omop_image_occurrence <- function(source, person_map = NULL, wadors_base = NULL) {
   if (inherits(source, "dicom_archive_index")) {
@@ -69,17 +73,23 @@ to_omop_image_occurrence <- function(source, person_map = NULL, wadors_base = NU
     ))
   }
 
+  # One person_id per patient, clear of the ids that `person_map` supplies
+  patient_ids <- st$PatientID[match(ser$StudyInstanceUID, st$StudyInstanceUID)]
+  patient_ids <- ifelse(is.na(patient_ids), "", as.character(patient_ids))
+  unmapped <- setdiff(unique(patient_ids), names(person_map))
+  new_ids <- setdiff(seq_len(length(unmapped) + length(person_map)), as.integer(unlist(person_map)))
+
   rows <- lapply(seq_len(nrow(ser)), function(i) {
     suid <- ser$StudyInstanceUID[i]
     seuid <- ser$SeriesInstanceUID[i]
     st_row <- st[st$StudyInstanceUID == suid, , drop = FALSE]
-    pid_raw <- if (nrow(st_row) > 0L) st_row$PatientID[1L] else "1"
-    pid_int <- if (!is.null(person_map) && pid_raw %in% names(person_map)) {
-      as.integer(person_map[[pid_raw]])
+    pid_raw <- patient_ids[i]
+    pid_int <- if (pid_raw %in% unmapped) {
+      as.integer(new_ids[match(pid_raw, unmapped)])
     } else {
-      as.integer(i)
+      as.integer(person_map[[pid_raw]])
     }
-    sdate <- if (nrow(st_row) > 0L) .omop_parse_date(st_row$StudyDate[1L]) else Sys.Date()
+    sdate <- if (nrow(st_row) > 0L) .omop_parse_date(st_row$StudyDate[1L]) else as.Date(NA)
     mod_id <- .omop_lookup_id(ser$Modality[i], "modality", default_id = 4089756L)
     bp_id <- .omop_lookup_id(ser$BodyPartExamined[i], "anatomic_site", default_id = 0L)
 
@@ -116,7 +126,9 @@ to_omop_image_occurrence <- function(source, person_map = NULL, wadors_base = NU
 #' @param alg_system Character name of the algorithm or pipeline producing the
 #'   feature (default `"dicomtk"`).
 #'
-#' @return A [tibble::tibble] conforming to OHDSI `image_feature`.
+#' @return A [tibble::tibble] conforming to OHDSI `image_feature`. Measurements
+#'   and units without an entry in [omop_imaging_concepts] get concept `0`
+#'   ("No matching concept"), with a warning.
 #' @export
 to_omop_image_feature <- function(x,
                                   image_occurrence_id = 1L,
@@ -137,7 +149,7 @@ to_omop_image_feature <- function(x,
     vox_vol_mm3 <- prod(as.numeric(x$spacing %||% c(1, 1, 1)))
     rows <- lapply(seq_len(nrow(segs)), function(i) {
       sid <- segs$segment_id[i]
-      n_vox <- sum(x$array == sid)
+      n_vox <- sum(seg_roi_mask(x$array, i, sid))
       vol_mm3 <- n_vox * vox_vol_mm3
       tibble::tibble(
         image_feature_id = as.integer(i),
@@ -181,15 +193,24 @@ to_omop_image_feature <- function(x,
         image_feature_id = as.integer(i),
         image_occurrence_id = as.integer(image_occurrence_id),
         person_id = as.integer(person_id),
-        image_feature_concept_id = .omop_lookup_id(fkey, "feature", default_id = 3000963L),
+        image_feature_concept_id = .omop_lookup_id(fkey, "feature"),
         image_feature_type_concept_id = type_id,
         image_finding_concept_id = .omop_lookup_id("segmentation", "feature", default_id = 3067890L),
         alg_system = as.character(alg_system),
         value_as_number = val,
-        unit_concept_id = .omop_lookup_id(u_code, "unit", default_id = 8519L)
+        unit_concept_id = .omop_lookup_id(u_code, "unit")
       )
     })
-    return(do.call(rbind, rows))
+    out <- do.call(rbind, rows)
+    no_feature <- unique(as.character(meas$concept_meaning[out$image_feature_concept_id == 0L]))
+    if (length(no_feature)) {
+      cli::cli_warn("No OMOP concept for measurement{?s} {.val {no_feature}}; using concept 0.")
+    }
+    no_unit <- unique(as.character(meas$unit_code[out$unit_concept_id == 0L]))
+    if (length(no_unit)) {
+      cli::cli_warn("No OMOP concept for unit{?s} {.val {no_unit}}; using concept 0.")
+    }
+    return(out)
   }
 
   cli::cli_abort("{.arg x} must be a {.cls dicom_seg} or {.cls dicom_sr_tid1500} object.")

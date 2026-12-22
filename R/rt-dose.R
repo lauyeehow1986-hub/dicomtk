@@ -19,14 +19,7 @@
 #' unlink(synth[["out_dir"]], recursive = TRUE)
 dicom_dvh <- function(dose, seg, n_bins = 100L) {
   if (is.character(dose) && length(dose) == 1L && file.exists(dose)) {
-    rt_info <- read_dicom_rt(dose)
-    if (!is.null(rt_info$dose_grid)) {
-      dose <- new_dicom_volume(
-        voxels = rt_info$dose_grid,
-        modality = "RTDOSE",
-        units = "Gy"
-      )
-    }
+    dose <- read_rtdose_volume(dose)
   }
 
   if (!inherits(dose, "dicom_volume")) {
@@ -58,7 +51,7 @@ dicom_dvh <- function(dose, seg, n_bins = 100L) {
     s_label <- seg_tbl$label[i]
 
     # Extract dose values inside this segment
-    roi_mask <- (seg_vox == s_id)
+    roi_mask <- seg_roi_mask(seg_vox, i, s_id)
     n_vox <- sum(roi_mask)
 
     if (n_vox == 0L) {
@@ -72,11 +65,20 @@ dicom_dvh <- function(dose, seg, n_bins = 100L) {
       ijk_seg <- which(roi_mask, arr.ind = TRUE)
       xyz_world <- voxel_to_world(seg, ijk_seg, index_base = 1L)
       ijk_dose <- round(world_to_voxel(dose, xyz_world, index_base = 1L))
-      r_d <- pmin(pmax(as.integer(ijk_dose[, 1L]), 1L), dose_dims[1L])
-      c_d <- pmin(pmax(as.integer(ijk_dose[, 2L]), 1L), dose_dims[2L])
-      s_d <- pmin(pmax(as.integer(ijk_dose[, 3L]), 1L), dose_dims[3L])
-      roi_doses <- as.double(dose_vox[cbind(r_d, c_d, s_d)])
+      ijk_dose <- matrix(ijk_dose, ncol = 3L)
+      inside <- ijk_dose[, 1L] >= 1 & ijk_dose[, 1L] <= dose_dims[1L] &
+        ijk_dose[, 2L] >= 1 & ijk_dose[, 2L] <= dose_dims[2L] &
+        ijk_dose[, 3L] >= 1 & ijk_dose[, 3L] <= dose_dims[3L]
+      if (!all(inside)) {
+        cli::cli_warn(c(
+          "{sum(!inside)} of {n_vox} voxel{?s} of ROI {.val {s_label}} lie{?s/} outside the dose grid.",
+          "i" = "They have no known dose and are left out of its dose statistics."
+        ))
+      }
+      if (!any(inside)) next
+      roi_doses <- as.double(dose_vox[ijk_dose[inside, , drop = FALSE]])
     }
+    n_dose <- length(roi_doses)
 
     total_vol_cc <- n_vox * voxel_vol_cc
 
@@ -93,7 +95,7 @@ dicom_dvh <- function(dose, seg, n_bins = 100L) {
     d50 <- as.double(stats::quantile(roi_doses, probs = 0.50, names = FALSE))
 
     # Volume receiving at least 20 Gy
-    v20 <- sum(roi_doses >= 20.0) / n_vox * 100.0
+    v20 <- sum(roi_doses >= 20.0) / n_dose * 100.0
 
     metrics_list[[length(metrics_list) + 1L]] <- tibble::tibble(
       roi_number = s_id,
@@ -111,7 +113,7 @@ dicom_dvh <- function(dose, seg, n_bins = 100L) {
     # Compute cumulative and differential DVH curves
     eval_doses <- seq(0.0, max(max_d * 1.05, 1.0), length.out = n_bins)
     cum_vol_pct <- vapply(eval_doses, function(d_val) {
-      sum(roi_doses >= d_val) / n_vox * 100.0
+      sum(roi_doses >= d_val) / n_dose * 100.0
     }, numeric(1L))
     diff_vol_pct <- c(-diff(cum_vol_pct), cum_vol_pct[length(cum_vol_pct)])
 
@@ -170,4 +172,62 @@ print.dicom_dvh <- function(x, ...) {
     print(x$metrics, ...)
   }
   invisible(x)
+}
+
+# Internal: read an RTDOSE file as a dose volume (in the file's dose units) with
+# the geometry stored in its header
+read_rtdose_volume <- function(path) {
+  grid <- read_dicom_rt(path)$dose_grid
+  if (is.null(grid)) {
+    cli::cli_abort("{.file {path}} has no readable dose grid.")
+  }
+  if (length(dim(grid)) == 2L) grid <- array(grid, dim = c(dim(grid), 1L))
+  tags <- dicom_tag_value(path, c(
+    "ImagePositionPatient", "ImageOrientationPatient", "PixelSpacing",
+    "GridFrameOffsetVector", "SliceThickness"
+  ))
+  num <- function(i) {
+    suppressWarnings(as.double(strsplit(as.character(tags[[i]]), "\\", fixed = TRUE)[[1L]]))
+  }
+  ipp <- num(1L)
+  iop <- num(2L)
+  px <- num(3L)
+  if (length(ipp) != 3L || length(iop) != 6L || length(px) != 2L || !all(is.finite(c(ipp, iop, px)))) {
+    cli::cli_abort("{.file {path}} does not state the position, orientation and spacing of its dose grid.")
+  }
+  d_row <- iop[1:3]
+  d_col <- iop[4:6]
+  normal <- vol_cross3(d_row, d_col)
+
+  offsets <- num(4L)
+  n <- dim(grid)[3L]
+  if (n == 1L) {
+    thickness <- num(5L)[1L]
+    step <- normal * if (is.finite(thickness) && thickness > 0) thickness else 1
+  } else {
+    gaps <- diff(offsets)
+    if (length(offsets) != n || !all(is.finite(offsets)) || any(gaps == 0)) {
+      cli::cli_abort("{.file {path}} has no valid {.field GridFrameOffsetVector} for its {n} dose planes.")
+    }
+    if (max(abs(gaps - mean(gaps))) > 0.01) {
+      cli::cli_abort("The dose planes of {.file {path}} are not evenly spaced, which is not supported.")
+    }
+    # Offsets run along the plane normal, or are patient z coordinates when the
+    # first is not zero (PS3.3 C.8.8.3.2)
+    step <- mean(gaps) * if (abs(offsets[1L]) > 1e-6) c(0, 0, 1) else normal
+  }
+
+  affine <- diag(4L)
+  affine[1:3, 1L] <- d_col * px[1L]
+  affine[1:3, 2L] <- d_row * px[2L]
+  affine[1:3, 3L] <- step
+  affine[1:3, 4L] <- ipp
+  new_dicom_volume(
+    voxels = grid,
+    affine = affine,
+    spacing = c(px, sqrt(sum(step^2))),
+    direction = list(d_row = d_row, d_col = d_col, normal = normal),
+    modality = "RTDOSE",
+    units = "Gy"
+  )
 }

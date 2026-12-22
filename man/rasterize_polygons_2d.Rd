@@ -7,7 +7,8 @@
 rasterize_polygons_2d(polygons, width, height, rule = c("evenodd", "nonzero"))
 }
 \arguments{
-\item{polygons}{A list of 2-column numeric matrices.}
+\item{polygons}{A list of 2-column numeric matrices of (row, column) vertices,
+as for \code{\link[=rasterize_polygon_2d]{rasterize_polygon_2d()}}.}
 
 \item{width}{Grid width.}
 

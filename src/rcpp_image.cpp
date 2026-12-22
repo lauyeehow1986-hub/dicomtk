@@ -32,7 +32,8 @@ std::vector<uint8_t> decode_rle_segment(const uint8_t* data, std::size_t len, st
 std::vector<uint8_t> decode_rle_frame(const std::vector<uint8_t>& frag,
                                       std::size_t num_pixels,
                                       int bytes_per_sample,
-                                      int samples_per_pixel) {
+                                      int samples_per_pixel,
+                                      int planar) {
   if (frag.size() < 64) {
     Rcpp::stop("Invalid DICOM RLE fragment: header shorter than 64 bytes");
   }
@@ -55,6 +56,9 @@ std::vector<uint8_t> decode_rle_frame(const std::vector<uint8_t>& frag,
   }
 
   std::vector<uint8_t> frame_bytes(num_pixels * expected_segments, 0);
+  // Position of a sample: by plane (RRR..GGG..BBB) or by pixel (RGBRGB..)
+  const std::size_t px_step = planar == 1 ? 1 : samples_per_pixel;
+  const std::size_t sample_step = planar == 1 ? num_pixels : 1;
 
   for (uint32_t s = 0; s < num_segments; ++s) {
     std::size_t start = offsets[s];
@@ -67,7 +71,7 @@ std::vector<uint8_t> decode_rle_frame(const std::vector<uint8_t>& frag,
     int target_byte_offset = (bytes_per_sample - 1 - byte_in_sample); // Little endian storage
 
     for (std::size_t px = 0; px < num_pixels; ++px) {
-      std::size_t dst_idx = (px * samples_per_pixel + sample_idx) * bytes_per_sample + target_byte_offset;
+      std::size_t dst_idx = (px * px_step + sample_idx * sample_step) * bytes_per_sample + target_byte_offset;
       if (dst_idx < frame_bytes.size()) {
         frame_bytes[dst_idx] = seg[px];
       }
@@ -115,8 +119,11 @@ static std::vector<uint8_t> encode_rle_byte_stream(const std::vector<uint8_t>& i
 std::vector<uint8_t> encode_rle_frame(const uint8_t* raw_pixels,
                                       std::size_t num_pixels,
                                       int bytes_per_sample,
-                                      int samples_per_pixel) {
+                                      int samples_per_pixel,
+                                      int planar) {
   int num_segments = bytes_per_sample * samples_per_pixel;
+  const std::size_t px_step = planar == 1 ? 1 : samples_per_pixel;
+  const std::size_t sample_step = planar == 1 ? num_pixels : 1;
   std::vector<std::vector<uint8_t>> encoded_segs(num_segments);
 
   for (int s = 0; s < num_segments; ++s) {
@@ -126,7 +133,7 @@ std::vector<uint8_t> encode_rle_frame(const uint8_t* raw_pixels,
 
     std::vector<uint8_t> plane(num_pixels);
     for (std::size_t px = 0; px < num_pixels; ++px) {
-      plane[px] = raw_pixels[(px * samples_per_pixel + sample_idx) * bytes_per_sample + src_byte_offset];
+      plane[px] = raw_pixels[(px * px_step + sample_idx * sample_step) * bytes_per_sample + src_byte_offset];
     }
     encoded_segs[s] = encode_rle_byte_stream(plane);
   }

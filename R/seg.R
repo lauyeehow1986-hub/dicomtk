@@ -13,7 +13,7 @@
 #' @export
 #' @examples
 #' synth <- dicom_synthesize(modality = "CT", dims = c(32L, 32L, 4L))
-#' vol <- read_dicom_volume(synth$files[1L])
+#' vol <- read_dicom_volume(synth$files)
 #' m <- array(0L, dim = c(32L, 32L, 4L))
 #' m[10:20, 10:20, 2:3] <- 1L
 #' seg_meta <- tibble::tibble(segment_id = 1L, label = "Liver")
@@ -25,6 +25,13 @@ dicom_seg <- function(mask, ref_volume, segments = NULL) {
   }
   if (!is.array(mask) || length(dim(mask)) < 3L) {
     rlang::abort("`mask` must be an array with at least 3 dimensions.")
+  }
+  ref_dims <- dim(ref_volume$voxels %||% ref_volume$array)[1:3]
+  if (!identical(as.integer(dim(mask)[1:3]), as.integer(ref_dims))) {
+    cli::cli_abort(c(
+      "The spatial dimensions of {.arg mask} and {.arg ref_volume} differ.",
+      "x" = "{.arg mask} is {paste(dim(mask)[1:3], collapse = ' x ')}; {.arg ref_volume} is {paste(ref_dims, collapse = ' x ')}."
+    ))
   }
 
   if (is.null(segments)) {
@@ -131,7 +138,7 @@ as_labelmap <- function(seg, conflict = c("last", "first")) {
 #' @export
 #' @examples
 #' synth <- dicom_synthesize(modality = "CT", dims = c(32L, 32L, 4L))
-#' vol <- read_dicom_volume(synth$files[1L])
+#' vol <- read_dicom_volume(synth$files)
 #' m <- array(0L, dim = c(32L, 32L, 4L))
 #' m[5:15, 5:15, 2L] <- 1L
 #' seg <- dicom_seg(m, vol)
@@ -144,62 +151,176 @@ write_dicom_seg <- function(seg, file) {
     rlang::abort("`seg` must be a `dicom_seg` object.")
   }
 
-  dims <- dim(seg$array)
+  vox <- seg$array %||% seg$voxels
+  dims <- dim(vox)
   h <- dims[1L]
   w <- dims[2L]
   n_slices <- dims[3L]
+  segs <- seg$segments
+  n_seg <- max(nrow(segs), 1L)
+  if (length(dims) == 4L && dims[4L] != n_seg) {
+    cli::cli_abort("{.arg seg} has {dims[4L]} mask layer{?s} but {n_seg} row{?s} in {.field segments}.")
+  }
+  labels <- as.character(segs$label %||% "DICOMTK_SEG")
+  labels[is.na(labels) | !nzchar(labels)] <- "Segment"
 
   # Binary SEG pixel data is one 1-bit stream: frames (row-major within each
-  # frame) follow each other with no per-frame padding (PS3.5 8.1.1).
-  bits <- unlist(lapply(seq_len(n_slices), function(k) {
-    as.integer(t(as.matrix(seg$array[, , k])) != 0)
+  # frame) follow each other with no per-frame padding (PS3.5 8.1.1). Frames are
+  # stored segment by segment, slice by slice.
+  bits <- unlist(lapply(seq_len(n_seg), function(i) {
+    # A single 3D segment is everything that is not background
+    m <- if (n_seg == 1L && length(dims) == 3L) vox != 0 else seg_roi_mask(vox, i, segs$segment_id[i])
+    as.integer(aperm(array(m, dims[1:3]), c(2L, 1L, 3L)))
   }), use.names = FALSE)
-  all_pixel_bytes <- cpp_pack_bits(bits)
 
-  # Synthesize a base DICOM file to receive the pixel and SEG tags
-  temp_base <- tempfile(fileext = ".dcm")
-  on.exit(unlink(temp_base), add = TRUE)
+  # Geometry of every frame, and the source image it was drawn on
+  ds <- function(x) paste(trimws(formatC(x, digits = 10L, format = "g")), collapse = "\\")
+  positions <- voxel_to_world(seg, cbind(1, 1, seq_len(n_slices)), index_base = 1L)
+  meta <- seg$frame_meta
+  meta_col <- function(name) {
+    if (!is.null(meta) && name %in% names(meta) && nrow(meta) >= n_slices) {
+      as.character(meta[[name]])[seq_len(n_slices)]
+    } else {
+      rep(NA_character_, n_slices)
+    }
+  }
+  src_uid <- meta_col("SOPInstanceUID")
+  src_class <- meta_col("SOPClassUID")
+  src_class[is.na(src_class)] <- seg$uids$sop_class_uid %||% NA_character_
+  src_frame <- meta_col("frame")
+  multiframe <- anyDuplicated(src_uid) > 0L
 
-  # Generate template DICOM using MR/CT base then re-tagging as SEG
-  synth_res <- dicom_synthesize(
-    modality = "MR",
-    dims = c(w, h, 1L),
-    out_dir = dirname(temp_base),
-    extra_tags = list(
-      Modality = "SEG",
-      SOPClassUID = "1.2.840.10008.5.1.4.1.1.66.4", # Segmentation Storage
-      BitsAllocated = 1L,
-      BitsStored = 1L,
-      HighBit = 0L,
-      PixelRepresentation = 0L,
-      SamplesPerPixel = 1L,
-      NumberOfFrames = as.character(n_slices),
-      Rows = as.integer(h),
-      Columns = as.integer(w),
-      SegmentationType = "BINARY",
-      ContentLabel = seg$segments$label[1L] %||% "DICOMTK_SEG"
+  frame_item <- function(k, i) {
+    item <- list(
+      `(0020,9111)` = list(list(`(0020,9157)` = paste(i, k, sep = "\\"))),
+      `(0020,9113)` = list(list(`(0020,0032)` = ds(positions[k, ]))),
+      `(0062,000A)` = list(list(`(0062,000B)` = as.character(i)))
     )
+    if (!is.na(src_uid[k]) && !is.na(src_class[k])) {
+      ref <- list(`(0008,1150)` = src_class[k], `(0008,1155)` = src_uid[k])
+      if (multiframe && !is.na(src_frame[k])) ref[["(0008,1160)"]] <- src_frame[k]
+      ref[["(0040,A170)"]] <- list(list(
+        `(0008,0100)` = "121322", `(0008,0102)` = "DCM",
+        `(0008,0104)` = "Source image for image processing operation"
+      ))
+      item[["(0008,9124)"]] <- list(list(
+        `(0008,2112)` = list(ref),
+        `(0008,9215)` = list(list(
+          `(0008,0100)` = "113076", `(0008,0102)` = "DCM", `(0008,0104)` = "Segmentation"
+        ))
+      ))
+    }
+    item
+  }
+  per_frame <- unlist(lapply(seq_len(n_seg), function(i) {
+    lapply(seq_len(n_slices), frame_item, i = i)
+  }), recursive = FALSE)
+
+  tissue <- list(list(`(0008,0100)` = "85756007", `(0008,0102)` = "SCT", `(0008,0104)` = "Tissue"))
+  algorithm <- toupper(as.character(segs[["algorithm_type"]] %||% rep("MANUAL", n_seg)))
+  algorithm[!algorithm %in% c("AUTOMATIC", "SEMIAUTOMATIC", "MANUAL")] <- "MANUAL"
+  segment_items <- lapply(seq_len(n_seg), function(i) {
+    item <- list(
+      `(0062,0003)` = tissue,
+      `(0062,0004)` = as.character(i),
+      `(0062,0005)` = labels[i],
+      `(0062,0008)` = algorithm[i]
+    )
+    if (algorithm[i] != "MANUAL") item[["(0062,0009)"]] <- "dicomtk"
+    item[["(0062,000F)"]] <- tissue
+    item
+  })
+
+  spacing <- as.double(seg$spacing)
+  shared <- list(
+    `(0020,9116)` = list(list(`(0020,0037)` = ds(c(seg$direction$d_row, seg$direction$d_col)))),
+    `(0028,9110)` = list(list(
+      `(0018,0050)` = ds(spacing[3L]),
+      `(0018,0088)` = ds(spacing[3L]),
+      `(0028,0030)` = ds(spacing[1:2])
+    ))
   )
 
-  # Move synthesized file to target
-  synth_file <- synth_res$files[1L]
-  if (!file.exists(synth_file)) {
-    # Direct fallback: write standard binary payload
-    synth_file <- seg$files[1L]
+  # The object belongs to the patient, study and frame of reference it segments
+  top <- function(name) {
+    v <- meta_col(name)[1L]
+    if (is.na(v)) "" else v
+  }
+  now <- Sys.time()
+  dim_uid <- cpp_hmac_uid(raw(32L), paste(tempfile("dim"), format(Sys.time(), "%Y%m%d%H%M%OS6")))
+  tags <- c(
+    SOPClassUID = "1.2.840.10008.5.1.4.1.1.66.4",
+    Modality = "SEG",
+    PatientName = top("PatientName"),
+    PatientID = top("PatientID"),
+    PatientBirthDate = top("PatientBirthDate"),
+    PatientSex = top("PatientSex"),
+    StudyDate = top("StudyDate"),
+    StudyTime = top("StudyTime"),
+    AccessionNumber = top("AccessionNumber"),
+    ReferringPhysicianName = top("ReferringPhysicianName"),
+    StudyID = top("StudyID"),
+    ContentDate = format(now, "%Y%m%d"),
+    ContentTime = format(now, "%H%M%S"),
+    Manufacturer = "dicomtk",
+    SeriesNumber = "1",
+    InstanceNumber = "1",
+    ImageType = "DERIVED\\PRIMARY",
+    ContentLabel = if (n_seg == 1L) labels[1L] else "SEGMENTATION",
+    ContentDescription = "",
+    ContentCreatorName = "",
+    LossyImageCompression = "00",
+    SegmentationType = "BINARY",
+    NumberOfFrames = as.character(n_seg * n_slices),
+    Rows = as.character(h),
+    Columns = as.character(w)
+  )
+  study_uid <- vol_uid(seg, "study")
+  if (!is.null(study_uid)) tags[["StudyInstanceUID"]] <- study_uid
+  frame_uid <- seg$uids$frame_of_reference_uid
+  if (length(frame_uid) && !is.na(frame_uid[1L]) && nzchar(frame_uid[1L])) {
+    tags[["FrameOfReferenceUID"]] <- frame_uid[1L]
   }
 
-  # Overwrite pixel data tag (7FE0,0010) and SEG header elements using cpp_write_dicom_raw_pixels
+  temp_base <- tempfile(fileext = ".dcm")
+  on.exit(unlink(temp_base), add = TRUE)
+  cpp_write_dicom_dataset(
+    temp_base, names(tags), unname(tags),
+    list(
+      `(0062,0002)` = segment_items,
+      `(0020,9221)` = list(list(`(0020,9164)` = dim_uid)),
+      `(0020,9222)` = list(
+        list(`(0020,9164)` = dim_uid, `(0020,9165)` = "(0062,000B)", `(0020,9167)` = "(0062,000A)"),
+        list(`(0020,9164)` = dim_uid, `(0020,9165)` = "(0020,0032)", `(0020,9167)` = "(0020,9113)")
+      ),
+      `(5200,9229)` = list(shared),
+      `(5200,9230)` = per_frame
+    )
+  )
   cpp_write_dicom_raw_pixels(
-    in_dcm_path = normalizePath(synth_file, mustWork = TRUE),
+    in_dcm_path = normalizePath(temp_base, mustWork = TRUE),
     out_dcm_path = normalizePath(file, mustWork = FALSE),
-    raw_pixel_bytes = all_pixel_bytes,
+    raw_pixel_bytes = cpp_pack_bits(bits),
     bits_allocated = 1L,
     bits_stored = 1L,
     high_bit = 0L,
     pixel_representation = 0L,
     samples_per_pixel = 1L,
-    number_of_frames = n_slices
+    number_of_frames = n_seg * n_slices
   )
 
   invisible(file)
+}
+
+# Internal: 3D logical mask of segment `i`, whose number is `id`. A 4D array has
+# one layer per segment; a 3D array is a label map that stores segment numbers.
+seg_roi_mask <- function(vox, i, id) {
+  d <- dim(vox)
+  if (length(d) == 4L) {
+    if (i > d[4L]) {
+      cli::cli_abort("Segment {i} has no layer in the 4D mask, which has {d[4L]}.")
+    }
+    return(array(vox[, , , i] > 0, dim = d[1:3]))
+  }
+  vox == id
 }

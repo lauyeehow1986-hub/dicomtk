@@ -17,7 +17,9 @@ dicom_burn_annotations(
 
 \item{annotations}{A \code{data.frame} / \link[tibble:tibble]{tibble::tibble} (same schema as
 \code{\link[=write_dicom_gsps]{write_dicom_gsps()}}) with columns \code{slice}, \code{graphic_type}, \code{coords}, and
-optional \code{text}, or a \code{dicom_gsps} object.}
+optional \code{text}, or a \code{dicom_gsps} object. Coordinates are (column, row)
+pairs. Graphics of a \code{dicom_gsps} object go on the slices whose
+\code{SOPInstanceUID} they reference.}
 
 \item{out_dir}{Output directory path where derived \code{.dcm} files will be written.
 Must not match any directory containing source files of \code{volume}.}

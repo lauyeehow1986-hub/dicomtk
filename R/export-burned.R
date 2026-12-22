@@ -58,8 +58,8 @@ burn_annotation_row <- function(mat, g_type, coords, val) {
   g_type <- toupper(as.character(g_type)[1L])
 
   if (g_type == "POINT") {
-    rr <- as.integer(round(coords[1L]))
-    cc <- as.integer(round(coords[2L]))
+    rr <- as.integer(round(coords[2L]))
+    cc <- as.integer(round(coords[1L]))
     for (dr in -1:1) {
       for (dc in -1:1) {
         r_i <- rr + dr
@@ -73,17 +73,17 @@ burn_annotation_row <- function(mat, g_type, coords, val) {
   }
 
   if (g_type == "CIRCLE" && length(coords) >= 4L) {
-    return(burn_circle_2d(mat, coords[1L], coords[2L], coords[3L], coords[4L], val))
+    return(burn_circle_2d(mat, coords[2L], coords[1L], coords[4L], coords[3L], val))
   }
 
-  # POLYLINE / INTERPOLATED / ELLIPSE fallback: connect consecutive (r, c) pairs
+  # POLYLINE / INTERPOLATED / ELLIPSE fallback: connect consecutive (x, y) pairs
   n_pts <- length(coords) %/% 2L
   if (n_pts >= 2L) {
     for (i in seq_len(n_pts - 1L)) {
-      r0 <- coords[2L * i - 1L]
-      c0 <- coords[2L * i]
-      r1 <- coords[2L * i + 1L]
-      c1 <- coords[2L * i + 2L]
+      c0 <- coords[2L * i - 1L]
+      r0 <- coords[2L * i]
+      c1 <- coords[2L * i + 1L]
+      r1 <- coords[2L * i + 2L]
       mat <- burn_line_2d(mat, r0, c0, r1, c1, val)
     }
   }
@@ -102,7 +102,9 @@ burn_annotation_row <- function(mat, g_type, coords, val) {
 #' @param volume A [dicom_volume] object.
 #' @param annotations A `data.frame` / [tibble::tibble] (same schema as
 #'   [write_dicom_gsps()]) with columns `slice`, `graphic_type`, `coords`, and
-#'   optional `text`, or a `dicom_gsps` object.
+#'   optional `text`, or a `dicom_gsps` object. Coordinates are (column, row)
+#'   pairs. Graphics of a `dicom_gsps` object go on the slices whose
+#'   `SOPInstanceUID` they reference.
 #' @param out_dir Output directory path where derived `.dcm` files will be written.
 #'   Must not match any directory containing source files of `volume`.
 #' @param slices Optional integer vector of 1-based slice indices to export.
@@ -147,8 +149,7 @@ dicom_burn_annotations <- function(volume,
   }
 
   if (inherits(annotations, "dicom_gsps")) {
-    ann_df <- annotations$graphics
-    ann_df$slice <- 1L
+    ann_df <- resolve_gsps_slices(annotations$graphics, volume)
   } else if (inherits(annotations, "data.frame")) {
     ann_df <- annotations
   } else {
@@ -256,4 +257,39 @@ print.dicom_burned_export <- function(x, ...) {
   cat("<dicom_burned_export [", length(x$files), " derived slice(s), ",
       x$n_annotations, " annotation(s)]>\n", sep = "")
   invisible(x)
+}
+
+# Internal: `slice` of every GSPS graphic, from the image it references
+resolve_gsps_slices <- function(graphics, volume) {
+  if (nrow(graphics) == 0L) return(graphics)
+  slice <- graphics$slice %||% rep(NA_integer_, nrow(graphics))
+  uid <- graphics$ref_sop_uid %||% rep(NA_character_, nrow(graphics))
+  has_ref <- !is.na(uid)
+
+  if (any(has_ref)) {
+    n <- dim(volume$voxels)[3L]
+    meta <- volume$frame_meta
+    known <- as.character(meta$SOPInstanceUID)
+    known <- known[seq_len(min(length(known), n))]
+    frame <- as.integer(meta$frame %||% rep(1L, length(known)))[seq_along(known)]
+    slice[has_ref] <- vapply(which(has_ref), function(i) {
+      hit <- which(known == uid[i] & (is.na(slice[i]) | frame == slice[i]))
+      if (length(hit)) hit[1L] else NA_integer_
+    }, integer(1L))
+    lost <- has_ref & is.na(slice)
+    if (all(lost)) {
+      cli::cli_abort(c(
+        "The annotations reference images that are not part of {.arg volume}.",
+        "i" = "Use the image series the presentation state was made for."
+      ))
+    }
+    if (any(lost)) {
+      cli::cli_warn("{sum(lost)} annotation{?s} reference{?s/} images outside {.arg volume} and {?is/are} left out.")
+      graphics <- graphics[!lost, , drop = FALSE]
+      slice <- slice[!lost]
+    }
+  }
+  slice[is.na(slice)] <- 1L
+  graphics$slice <- as.integer(slice)
+  graphics
 }

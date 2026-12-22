@@ -19,7 +19,8 @@ write_dicom_gsps(
 \item \code{slice}: 1-based slice index (optional, default \code{1L}).
 \item \code{layer}: Graphic layer name (optional, default \code{"LAYER_1"}).
 \item \code{graphic_type}: One of \code{"POINT"}, \code{"POLYLINE"}, \code{"INTERPOLATED"}, \code{"CIRCLE"}, or \code{"ELLIPSE"}.
-\item \code{coords}: A list-column of numeric vectors \code{c(x1, y1, x2, y2, ...)} giving 2D pixel coordinates.
+\item \code{coords}: A list-column of numeric vectors \code{c(x1, y1, x2, y2, ...)} giving
+2D pixel coordinates, x being the column and y the row.
 \item \code{text}: Optional character column with text annotation labels (\code{NA} or \code{""} for no text).
 }}
 

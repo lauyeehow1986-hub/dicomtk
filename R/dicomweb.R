@@ -394,7 +394,7 @@ dicomweb_stow <- function(conn, files, study_uid = NULL) {
 
   if (!is.null(conn$local_dir)) {
     dir.create(conn$local_dir, recursive = TRUE, showWarnings = FALSE)
-    dst <- file.path(conn$local_dir, basename(files))
+    dst <- store_destinations(files, conn$local_dir)
     ok <- file.copy(files, dst, overwrite = TRUE)
     return(tibble::tibble(
       file = files,

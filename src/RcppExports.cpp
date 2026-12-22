@@ -278,14 +278,16 @@ BEGIN_RCPP
 END_RCPP
 }
 // cpp_dicom_echo_loopback_test
-Rcpp::List cpp_dicom_echo_loopback_test(const std::string& called_ae, const std::string& calling_ae);
-RcppExport SEXP _dicomtk_cpp_dicom_echo_loopback_test(SEXP called_aeSEXP, SEXP calling_aeSEXP) {
+Rcpp::List cpp_dicom_echo_loopback_test(const std::string& called_ae, const std::string& calling_ae, int pc_result, int echo_status);
+RcppExport SEXP _dicomtk_cpp_dicom_echo_loopback_test(SEXP called_aeSEXP, SEXP calling_aeSEXP, SEXP pc_resultSEXP, SEXP echo_statusSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const std::string& >::type called_ae(called_aeSEXP);
     Rcpp::traits::input_parameter< const std::string& >::type calling_ae(calling_aeSEXP);
-    rcpp_result_gen = Rcpp::wrap(cpp_dicom_echo_loopback_test(called_ae, calling_ae));
+    Rcpp::traits::input_parameter< int >::type pc_result(pc_resultSEXP);
+    Rcpp::traits::input_parameter< int >::type echo_status(echo_statusSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_dicom_echo_loopback_test(called_ae, calling_ae, pc_result, echo_status));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -607,7 +609,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_dicomtk_cpp_dict_lookup", (DL_FUNC) &_dicomtk_cpp_dict_lookup, 1},
     {"_dicomtk_cpp_dcmtk_has_jpls", (DL_FUNC) &_dicomtk_cpp_dcmtk_has_jpls, 0},
     {"_dicomtk_cpp_dicom_echo", (DL_FUNC) &_dicomtk_cpp_dicom_echo, 5},
-    {"_dicomtk_cpp_dicom_echo_loopback_test", (DL_FUNC) &_dicomtk_cpp_dicom_echo_loopback_test, 2},
+    {"_dicomtk_cpp_dicom_echo_loopback_test", (DL_FUNC) &_dicomtk_cpp_dicom_echo_loopback_test, 4},
     {"_dicomtk_cpp_detect_burned_boxes", (DL_FUNC) &_dicomtk_cpp_detect_burned_boxes, 3},
     {"_dicomtk_cpp_apply_pixel_mask", (DL_FUNC) &_dicomtk_cpp_apply_pixel_mask, 11},
     {"_dicomtk_cpp_clean_pixels_file", (DL_FUNC) &_dicomtk_cpp_clean_pixels_file, 5},

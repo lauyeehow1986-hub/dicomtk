@@ -161,13 +161,14 @@ bool cpp_dcm_transcode_rle(const std::string& in_path,
     }
   };
 
-  int rows = 0, cols = 0, nframes = 1, samples = 1, bits_alloc = 16;
+  int rows = 0, cols = 0, nframes = 1, samples = 1, bits_alloc = 16, planar = 0;
   for (const auto& el : dcm.elements) {
     if (el.depth > 0) continue;
     if (el.group == 0x0028 && el.element == 0x0010) rows = safe_stoi(el.value_str, 0);
     if (el.group == 0x0028 && el.element == 0x0011) cols = safe_stoi(el.value_str, 0);
     if (el.group == 0x0028 && el.element == 0x0008) nframes = std::max(1, safe_stoi(el.value_str, 1));
     if (el.group == 0x0028 && el.element == 0x0002) samples = std::max(1, safe_stoi(el.value_str, 1));
+    if (el.group == 0x0028 && el.element == 0x0006) planar = safe_stoi(el.value_str, 0);
     if (el.group == 0x0028 && el.element == 0x0100) bits_alloc = safe_stoi(el.value_str, 16);
   }
   int bytes_per_sample = std::max(1, (bits_alloc + 7) / 8);
@@ -187,7 +188,8 @@ bool cpp_dcm_transcode_rle(const std::string& in_path,
       std::size_t offset = static_cast<std::size_t>(f) * frame_bytes;
       if (offset + frame_bytes > dcm.pixel_data.size()) break;
       dcm.pixel_fragments.push_back(
-          dicomtk::encode_rle_frame(&dcm.pixel_data[offset], pixels_per_frame, bytes_per_sample, samples));
+          dicomtk::encode_rle_frame(&dcm.pixel_data[offset], pixels_per_frame, bytes_per_sample, samples,
+                                    planar));
     }
     dcm.pixel_data.clear();
     dcm.encapsulated_pixels = true;
@@ -203,7 +205,7 @@ bool cpp_dcm_transcode_rle(const std::string& in_path,
         dcm.pixel_data.reserve(frame_bytes * dcm.pixel_fragments.size());
         for (const auto& frag : dcm.pixel_fragments) {
           std::vector<uint8_t> dec = dicomtk::decode_rle_frame(
-              frag, pixels_per_frame, bytes_per_sample, samples);
+              frag, pixels_per_frame, bytes_per_sample, samples, planar);
           dcm.pixel_data.insert(dcm.pixel_data.end(), dec.begin(), dec.end());
         }
         dcm.pixel_fragments.clear();

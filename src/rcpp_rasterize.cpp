@@ -66,9 +66,17 @@ std::vector<uint8_t> rasterize_polygons_scanline(
     }
   }
 
-  if (edges.empty()) {
-    return mask;
-  }
+  // The mask is the closed polygon: a pixel belongs to it when its centre lies
+  // inside or on an edge. `eps` absorbs rounding in the intersections.
+  const double eps = 1e-6;
+  auto fill = [&](int col, double from, double to) {
+    int r_start = std::max(1, static_cast<int>(std::ceil(std::max(from - eps, 0.0))));
+    int r_end = static_cast<int>(std::floor(std::min(to + eps, static_cast<double>(height))));
+    for (int r = r_start; r <= r_end; ++r) {
+      // R column-major order: index = (col - 1) * height + (row - 1)
+      mask[static_cast<size_t>(col - 1) * height + (r - 1)] = 1;
+    }
+  };
 
   // Scan each column y in 1..width, intersecting edges to fill rows x in 1..height
   // Coordinates are 1-based R matrix coordinates: Point2D.x = row (1..height), Point2D.y = col (1..width)
@@ -100,20 +108,33 @@ std::vector<uint8_t> rasterize_polygons_scanline(
       for (size_t i = 0; i + 1 < x_inters.size(); ++i) {
         winding += x_inters[i].direction;
         if (winding != 0) {
-          int r_start = std::max(1, static_cast<int>(std::round(x_inters[i].x)));
-          int r_end = std::min(height, static_cast<int>(std::round(x_inters[i + 1].x)));
-          for (int r = r_start; r <= r_end; ++r) {
-            // R column-major order: index = (col - 1) * height + (row - 1)
-            mask[static_cast<size_t>(y - 1) * height + (r - 1)] = 1;
-          }
+          fill(y, x_inters[i].x, x_inters[i + 1].x);
         }
       }
     } else { // "evenodd"
       for (size_t i = 0; i + 1 < x_inters.size(); i += 2) {
-        int r_start = std::max(1, static_cast<int>(std::round(x_inters[i].x)));
-        int r_end = std::min(height, static_cast<int>(std::round(x_inters[i + 1].x)));
-        for (int r = r_start; r <= r_end; ++r) {
-          mask[static_cast<size_t>(y - 1) * height + (r - 1)] = 1;
+        fill(y, x_inters[i].x, x_inters[i + 1].x);
+      }
+    }
+  }
+
+  // Pixel centres exactly on an edge, which the half-open scan above misses on
+  // the far side and on edges that run along a column
+  for (const auto& poly : polygons) {
+    size_t n = poly.size();
+    if (n < 3) continue;
+    for (size_t i = 0; i < n; ++i) {
+      const Point2D& p1 = poly[i];
+      const Point2D& p2 = poly[(i + 1) % n];
+      double lo = std::max(std::min(p1.y, p2.y) - eps, 0.0);
+      double hi = std::min(std::max(p1.y, p2.y) + eps, static_cast<double>(width));
+      for (int y = std::max(1, static_cast<int>(std::ceil(lo))); y <= hi; ++y) {
+        if (std::abs(p1.y - p2.y) < 1e-9) {
+          fill(y, std::min(p1.x, p2.x), std::max(p1.x, p2.x));
+        } else {
+          double t = std::min(1.0, std::max(0.0, (y - p1.y) / (p2.y - p1.y)));
+          double ix = p1.x + t * (p2.x - p1.x);
+          fill(y, ix, ix);
         }
       }
     }
