@@ -37,5 +37,5 @@ A `"dicom_connection"` object configured with `local_dir = output_dir`.
 scp <- dicom_receive(tempfile("scp_"))
 scp
 #> ℹ DICOM Connection: DICOMTK-SCP -> DICOMTK-SCP@127.0.0.1:11112
-#> ℹ Local PACS directory: C:\Users\user\AppData\Local\Temp\RtmpsdoTCN\scp_1fc720521bb
+#> ℹ Local PACS directory: C:\Users\user\AppData\Local\Temp\Rtmpu6raXP\scp_522542ba8ea5
 ```

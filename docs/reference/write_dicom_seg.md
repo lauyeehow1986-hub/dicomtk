@@ -35,6 +35,8 @@ m <- array(0L, dim = c(32L, 32L, 4L))
 m[5:15, 5:15, 2L] <- 1L
 seg <- dicom_seg(m, vol)
 tmp_f <- file.path(tempdir(), "test_write_seg.dcm")
-on.exit(unlink(tmp_f))
 write_dicom_seg(seg, tmp_f)
+file.exists(tmp_f)
+#> [1] TRUE
+unlink(tmp_f)
 ```

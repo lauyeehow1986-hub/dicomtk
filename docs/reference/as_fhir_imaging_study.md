@@ -32,9 +32,8 @@ A named list representing a FHIR `ImagingStudy` resource.
 
 ``` r
 synth <- dicom_synthesize(modality = "CT", dims = c(8L, 8L, 2L))
-on.exit(unlink(synth$out_dir, recursive = TRUE), add = TRUE)
 vol <- read_dicom_volume(synth$out_dir)
-#> Error in resolve_dicom_paths(path, recursive = recursive): Path does not exist: C:/Users/user/AppData/Local/Temp/RtmpsdoTCN/dicom_synth_1fc649c1865
 as_fhir_imaging_study(vol, patient_ref = "Patient/p-001")$resourceType
-#> Error: object 'vol' not found
+#> [1] "ImagingStudy"
+unlink(synth$out_dir, recursive = TRUE)
 ```
