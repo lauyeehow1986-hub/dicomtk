@@ -1,3 +1,20 @@
+# dicomtk (development version)
+
+### New features
+
+* JPEG 2000 (`1.2.840.10008.1.2.4.90`, `.91`) and HTJ2K (`.201`, `.202`,
+  `.203`) pixel data can now be decoded by `dicom_decompress()`. DCMTK's own
+  JPEG 2000 module is a commercial OFFIS add-on, so decoding uses
+  [OpenJPEG](https://www.openjpeg.org) (BSD-2-Clause) as an **optional**
+  build-time dependency; HTJ2K needs OpenJPEG >= 2.5.0. `configure` finds it
+  with `pkg-config`, failing that by searching the usual prefixes;
+  `OPENJPEG_CFLAGS`/`OPENJPEG_LIBS` override the search and
+  `DICOMTK_DISABLE_OPENJPEG=1` skips it. Builds without OpenJPEG are
+  unaffected and report the codecs as unavailable.
+* `dicom_info()` gains `openjpeg_version` and `htj2k` columns, and
+  `dicom_capabilities()`'s `jpeg2000`/`htj2k` entries now become `TRUE` when
+  OpenJPEG is linked in.
+
 # dicomtk 0.7.0
 
 ### New features

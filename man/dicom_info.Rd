@@ -11,8 +11,13 @@ A \link[tibble:tibble]{tibble::tibble} with DCMTK configuration details.
 }
 \description{
 Returns a tidy tibble describing the bundled DCMTK version, data dictionary
-edition, number of standard tags, and active C++ backend.
+edition, number of standard tags, the active C++ backend, and the version of
+the optional OpenJPEG library used for JPEG 2000 / HTJ2K decoding (\code{NA} when
+\code{dicomtk} was built without it).
 }
 \examples{
 dicom_info()
+}
+\seealso{
+\code{\link[=dicom_capabilities]{dicom_capabilities()}}, \code{\link[=dicom_codecs]{dicom_codecs()}}
 }

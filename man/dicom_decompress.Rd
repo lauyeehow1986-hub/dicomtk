@@ -33,6 +33,10 @@ The decoder is chosen from the file's transfer syntax:
 \item \strong{Native} (always available): RLE Lossless (\verb{1.2.840.10008.1.2.5}),
 Deflated Explicit VR (\verb{1.2.840.10008.1.2.1.99}) and files that are
 already uncompressed.
+\item \strong{Native, with OpenJPEG}: when \code{dicomtk} was compiled against OpenJPEG,
+JPEG 2000 (\verb{.4.90}, \verb{.4.91}) is also decoded in-process, and with
+OpenJPEG >= 2.5.0 so is HTJ2K (\verb{.4.201}, \verb{.4.202}, \verb{.4.203}). See
+\emph{JPEG 2000 and HTJ2K} below.
 \item \strong{DCMTK library}: when \code{dicomtk} was compiled against DCMTK (see
 \code{\link[=dicom_codecs]{dicom_codecs()}}), any transfer syntax with a registered DCMTK decoder,
 e.g. JPEG Baseline/Extended/Lossless and JPEG-LS, is decoded in-process.
@@ -45,6 +49,29 @@ variable, then the \code{PATH}.
 
 So JPEG-compressed images decode with whatever your DCMTK supports.
 }
+\section{JPEG 2000 and HTJ2K}{
+
+DCMTK's own JPEG 2000 module (\code{dcmjp2k}) is a commercial OFFIS product and
+is not part of the open-source toolkit, so installing DCMTK does \emph{not} give
+you \verb{.4.90}/\verb{.4.91}. \code{dicomtk} uses
+\href{https://www.openjpeg.org}{OpenJPEG} (BSD-2-Clause) instead, as an optional
+build-time dependency, for decoding only.
+
+Install OpenJPEG, then reinstall \code{dicomtk} \strong{from source} so \code{configure}
+picks it up:
+\itemize{
+\item macOS: \verb{brew install openjpeg}
+\item Debian/Ubuntu: \verb{apt install libopenjp2-7-dev}
+\item Fedora/RHEL: \verb{dnf install openjpeg2-devel}
+\item Windows (Rtools): \verb{pacman -S mingw-w64-ucrt-x86_64-openjpeg2}
+}
+
+\code{configure} finds it via \code{pkg-config}, failing that by searching the usual
+prefixes; \code{OPENJPEG_CFLAGS} and \code{OPENJPEG_LIBS} override the search, and
+\code{DICOMTK_DISABLE_OPENJPEG=1} skips it. Check the result with
+\code{dicom_capabilities(c("jpeg2000", "htj2k"))}.
+}
+
 \examples{
 dcm_file <- system.file("extdata", "example.dcm", package = "dicomtk")
 rle_file <- dicom_compress(dcm_file)

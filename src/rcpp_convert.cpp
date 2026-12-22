@@ -162,6 +162,8 @@ bool cpp_dcm_transcode_rle(const std::string& in_path,
   };
 
   int rows = 0, cols = 0, nframes = 1, samples = 1, bits_alloc = 16;
+  int pixel_rep = 0;
+  std::string photometric;
   for (const auto& el : dcm.elements) {
     if (el.depth > 0) continue;
     if (el.group == 0x0028 && el.element == 0x0010) rows = safe_stoi(el.value_str, 0);
@@ -169,6 +171,8 @@ bool cpp_dcm_transcode_rle(const std::string& in_path,
     if (el.group == 0x0028 && el.element == 0x0008) nframes = std::max(1, safe_stoi(el.value_str, 1));
     if (el.group == 0x0028 && el.element == 0x0002) samples = std::max(1, safe_stoi(el.value_str, 1));
     if (el.group == 0x0028 && el.element == 0x0100) bits_alloc = safe_stoi(el.value_str, 16);
+    if (el.group == 0x0028 && el.element == 0x0103) pixel_rep = safe_stoi(el.value_str, 0);
+    if (el.group == 0x0028 && el.element == 0x0004) photometric = el.value_str;
   }
   int bytes_per_sample = std::max(1, (bits_alloc + 7) / 8);
   std::size_t pixels_per_frame = static_cast<std::size_t>(rows) * static_cast<std::size_t>(cols);
@@ -208,6 +212,77 @@ bool cpp_dcm_transcode_rle(const std::string& in_path,
         }
         dcm.pixel_fragments.clear();
         dcm.encapsulated_pixels = false;
+      } else if (dicomtk::is_j2k_transfer_syntax(dcm.transfer_syntax)) {
+        if (!dicomtk::openjpeg_available()) {
+          Rcpp::stop(
+              "dicomtk was built without OpenJPEG, so transfer syntax " +
+              dcm.transfer_syntax +
+              " cannot be decoded natively. Install OpenJPEG (>= 2.5 for "
+              "HTJ2K) and reinstall dicomtk, or use "
+              "dicom_decompress(backend = \"cli\").");
+        }
+        if (dicomtk::is_htj2k_transfer_syntax(dcm.transfer_syntax) &&
+            !dicomtk::openjpeg_has_htj2k()) {
+          Rcpp::stop(
+              "The OpenJPEG that dicomtk was built against is older than "
+              "2.5.0 and cannot decode HTJ2K (" + dcm.transfer_syntax + ").");
+        }
+        if (dcm.pixel_fragments.empty()) {
+          Rcpp::stop("No encapsulated pixel data fragments to decode in: " + in_path);
+        }
+        // One fragment per frame is the usual encoding; a single frame split
+        // over several fragments is concatenated back into one codestream.
+        std::vector<std::vector<uint8_t>> frames;
+        if (nframes == 1 && dcm.pixel_fragments.size() > 1) {
+          std::vector<uint8_t> joined;
+          for (const auto& frag : dcm.pixel_fragments) {
+            joined.insert(joined.end(), frag.begin(), frag.end());
+          }
+          frames.push_back(std::move(joined));
+        } else if (static_cast<int>(dcm.pixel_fragments.size()) == nframes) {
+          frames = dcm.pixel_fragments;
+        } else {
+          Rcpp::stop(
+              "Cannot map " + std::to_string(dcm.pixel_fragments.size()) +
+              " JPEG 2000 fragments onto " + std::to_string(nframes) +
+              " frames; a Basic Offset Table would be needed.");
+        }
+
+        std::vector<uint8_t> decoded;
+        dicomtk::J2kFrameInfo info;
+        for (const auto& frame : frames) {
+          info = dicomtk::decode_j2k_frame_bytes(
+              frame.data(), frame.size(), bits_alloc, pixel_rep, decoded);
+          if (rows > 0 && cols > 0 &&
+              (info.height != rows || info.width != cols)) {
+            Rcpp::stop(
+                "JPEG 2000 frame is " + std::to_string(info.width) + "x" +
+                std::to_string(info.height) + " but the header declares " +
+                std::to_string(cols) + "x" + std::to_string(rows) + ".");
+          }
+          if (info.components != samples) {
+            Rcpp::stop(
+                "JPEG 2000 frame has " + std::to_string(info.components) +
+                " component(s) but SamplesPerPixel is " +
+                std::to_string(samples) + ".");
+          }
+          Rcpp::checkUserInterrupt();
+        }
+
+        dcm.pixel_data = std::move(decoded);
+        if (dcm.pixel_data.size() % 2 != 0) dcm.pixel_data.push_back(0);
+        dcm.pixel_fragments.clear();
+        dcm.encapsulated_pixels = false;
+
+        // PS3.5 A.4.4: the multi-component transform is undone during
+        // decoding, so YBR_ICT/YBR_RCT data is RGB once decompressed. Samples
+        // are written pixel-interleaved regardless of the source layout.
+        if (photometric == "YBR_ICT" || photometric == "YBR_RCT") {
+          dicomtk::upsert_tag(dcm, 0x0028, 0x0004, "RGB");
+        }
+        if (samples > 1) {
+          dicomtk::upsert_tag(dcm, 0x0028, 0x0006, "0");
+        }
       } else {
         Rcpp::stop("Unsupported compressed transfer syntax for native decompression: " + dcm.transfer_syntax);
       }

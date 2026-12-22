@@ -1,3 +1,115 @@
 #!/bin/sh
 # configure.win for dicomtk (Windows / Rtools)
+#
+# Generates src/Makevars.win from src/Makevars.win.in, enabling optional
+# JPEG 2000 / HTJ2K decoding when OpenJPEG is present in the Rtools toolchain:
+#
+#   pacman -S mingw-w64-ucrt-x86_64-openjpeg2
+#
+# Set DICOMTK_DISABLE_OPENJPEG=1 to skip the probe.
+
+PKG_CPPFLAGS="-I. -I../inst/include"
+PKG_LIBS="-lz -lws2_32 -liphlpapi -lwsock32"
+
+if [ -z "${DICOMTK_DISABLE_OPENJPEG}" ]; then
+
+  # R always exports R_HOME to configure.win; the fallback is for a manual run.
+  if [ -z "${R_HOME}" ]; then
+    R_HOME=$(R RHOME 2>/dev/null)
+  fi
+  if [ -z "${R_HOME}" ]; then
+    echo "* Cannot locate R to probe for OpenJPEG; JPEG 2000 / HTJ2K disabled."
+  else
+    RBIN="${R_HOME}/bin/R"
+    OPJ_CC=$("${RBIN}" CMD config CC 2>/dev/null)
+    OPJ_CFLAGS_R=$("${RBIN}" CMD config CFLAGS 2>/dev/null)
+    OPJ_CPPFLAGS_R=$("${RBIN}" CMD config CPPFLAGS 2>/dev/null)
+    OPJ_LDFLAGS_R=$("${RBIN}" CMD config LDFLAGS 2>/dev/null)
+
+    OPJ_TESTDIR=$(mktemp -d 2>/dev/null || echo "./.dicomtk-conftest")
+    mkdir -p "${OPJ_TESTDIR}"
+    cat > "${OPJ_TESTDIR}/conftest.c" <<'OPJEOF'
+#include <stdio.h>
+#include <openjpeg.h>
+int main(void) {
+  opj_codec_t *c = opj_create_decompress(OPJ_CODEC_J2K);
+  if (c) opj_destroy_codec(c);
+  printf("%d\n", OPJ_VERSION_MAJOR * 10000 + OPJ_VERSION_MINOR * 100 + OPJ_VERSION_BUILD);
+  return 0;
+}
+OPJEOF
+
+    opj_try() {
+      OPJ_VERNUM=0
+      ${OPJ_CC} ${OPJ_CFLAGS_R} ${OPJ_CPPFLAGS_R} $1 \
+        "${OPJ_TESTDIR}/conftest.c" -o "${OPJ_TESTDIR}/conftest.exe" \
+        ${OPJ_LDFLAGS_R} $2 >/dev/null 2>&1 || return 1
+      OPJ_VERNUM=$("${OPJ_TESTDIR}/conftest.exe" 2>/dev/null)
+      case "${OPJ_VERNUM}" in
+        ''|*[!0-9]*) OPJ_VERNUM=0 ;;
+      esac
+      return 0
+    }
+
+    OPJ_CANDIDATES=""
+    if [ -n "${OPENJPEG_CFLAGS}" ] || [ -n "${OPENJPEG_LIBS}" ]; then
+      OPJ_CANDIDATES="${OPENJPEG_CFLAGS}|${OPENJPEG_LIBS:--lopenjp2}|OPENJPEG_CFLAGS/OPENJPEG_LIBS"
+    else
+      if command -v pkg-config >/dev/null 2>&1 && pkg-config --exists libopenjp2 2>/dev/null; then
+        OPJ_CANDIDATES="$(pkg-config --cflags libopenjp2)|$(pkg-config --libs libopenjp2)|pkg-config libopenjp2 $(pkg-config --modversion libopenjp2)"
+      fi
+      OPJ_CANDIDATES="${OPJ_CANDIDATES}
+|-lopenjp2|compiler default search path"
+      # Rtools' MSYS2 trees, newest toolchain first. LOCALSOFT covers the
+      # external library bundle used by the CRAN Windows builders.
+      for p in "${RTOOLS_HOME}" "${LOCALSOFT}" /ucrt64 /mingw64 /x86_64-w64-mingw32.static.posix; do
+        [ -n "${p}" ] || continue
+        for inc in "${p}"/include/openjpeg-2.*; do
+          [ -f "${inc}/openjpeg.h" ] || continue
+          OPJ_CANDIDATES="${OPJ_CANDIDATES}
+-I${inc}|-L${p}/lib -lopenjp2|${inc}"
+        done
+      done
+    fi
+
+    OPJ_FOUND=no
+    OLD_IFS="${IFS}"
+    IFS='
+'
+    for cand in ${OPJ_CANDIDATES}; do
+      IFS="${OLD_IFS}"
+      [ -n "${cand}" ] || continue
+      c_flags=$(printf '%s' "${cand}" | cut -d'|' -f1)
+      c_libs=$(printf '%s' "${cand}" | cut -d'|' -f2)
+      c_label=$(printf '%s' "${cand}" | cut -d'|' -f3)
+      if opj_try "${c_flags}" "${c_libs}"; then
+        PKG_CPPFLAGS="${PKG_CPPFLAGS} -DDICOMTK_HAVE_OPENJPEG ${c_flags}"
+        PKG_LIBS="${c_libs} ${PKG_LIBS}"
+        if [ "${OPJ_VERNUM}" -ge 20500 ]; then
+          PKG_CPPFLAGS="${PKG_CPPFLAGS} -DDICOMTK_HAVE_HTJ2K"
+          echo "* OpenJPEG found (${c_label}): JPEG 2000 and HTJ2K decoding enabled"
+        else
+          echo "* OpenJPEG found (${c_label}): JPEG 2000 decoding enabled; HTJ2K needs >= 2.5.0"
+        fi
+        OPJ_FOUND=yes
+        break
+      fi
+      IFS='
+'
+    done
+    IFS="${OLD_IFS}"
+
+    if [ "${OPJ_FOUND}" = "no" ]; then
+      echo "* OpenJPEG not found; JPEG 2000 / HTJ2K decoding disabled."
+      echo "  Install it with: pacman -S mingw-w64-ucrt-x86_64-openjpeg2"
+      echo "  Or point at an existing copy with OPENJPEG_CFLAGS / OPENJPEG_LIBS."
+    fi
+    rm -rf "${OPJ_TESTDIR}"
+  fi
+fi
+
+sed -e "s|@PKG_CPPFLAGS@|${PKG_CPPFLAGS}|g" \
+    -e "s|@PKG_LIBS@|${PKG_LIBS}|g" \
+    src/Makevars.win.in > src/Makevars.win
+
 exit 0

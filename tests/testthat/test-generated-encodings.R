@@ -41,7 +41,11 @@ check_codec <- function(tool, flags, src, ts, lossy = FALSE) {
     dicom_decompress(enc, dec)
     TRUE
   }, error = function(err) FALSE)
-  if (!ok) skip(paste("no decoder available for", ts))
+  if (!ok) {
+    codec <- dicomtk_codec_for_ts(ts)
+    msg <- paste("no decoder available for", ts)
+    if (is.na(codec)) skip(msg) else skip_codec_unless_required(codec, msg)
+  }
 
   ref <- read_dicom_pixels(src, rescale = FALSE)
   got <- read_dicom_pixels(dec, rescale = FALSE)

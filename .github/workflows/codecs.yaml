@@ -1,0 +1,190 @@
+name: Codecs (JPEG 2000 / HTJ2K)
+
+# Proves the optional OpenJPEG dependency works *both ways*:
+#
+#   with-openjpeg     OpenJPEG installed -> JPEG 2000 and HTJ2K must decode.
+#                     DICOMTK_REQUIRE_CODECS turns "no decoder available"
+#                     skips into failures, so a broken build cannot pass by
+#                     silently skipping the codec tests.
+#   without-openjpeg  built with DICOMTK_DISABLE_OPENJPEG=1 -> the package
+#                     must still build, test and report the codecs as absent
+#                     with a message pointing at OpenJPEG.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  with-openjpeg:
+    runs-on: ${{ matrix.config.os }}
+    name: with OpenJPEG (${{ matrix.config.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - {os: ubuntu-latest}
+          - {os: macos-latest}
+          - {os: windows-latest}
+
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
+      NOT_CRAN: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: 'release'
+          use-public-rspm: true
+
+      - name: Install OpenJPEG (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libopenjp2-7-dev libopenjp2-tools pkg-config
+          pkg-config --modversion libopenjp2
+
+      - name: Install OpenJPEG (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install openjpeg pkg-config
+          pkg-config --modversion libopenjp2
+
+      - name: Install OpenJPEG (Windows / Rtools)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          pacman -Sy --noconfirm mingw-w64-ucrt-x86_64-openjpeg2
+          pkg-config --modversion libopenjp2
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          needs: check
+
+      - name: Set DICOM fixture directory
+        shell: bash
+        run: echo "DICOMTK_FIXTURE_DIR=${RUNNER_TEMP}/dicomtk-fixtures" >> "$GITHUB_ENV"
+
+      - name: Cache external DICOM reference fixtures
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.DICOMTK_FIXTURE_DIR }}
+          key: dicomtk-fixtures-v1-${{ hashFiles('tests/testthat/helper-fixtures.R') }}
+
+      - name: Populate external DICOM reference fixtures
+        shell: bash
+        run: Rscript tools/download_fixtures.R
+
+      - name: Install dicomtk from source
+        shell: bash
+        run: R CMD INSTALL --no-multiarch . 2>&1 | tee install.log
+
+      - name: Fail if configure did not pick up OpenJPEG
+        shell: bash
+        run: |
+          grep -q "OpenJPEG found" install.log || {
+            echo "::error::configure did not detect OpenJPEG; see the log above."
+            exit 1
+          }
+
+      - name: Report build capabilities
+        shell: Rscript {0}
+        run: |
+          print(dicomtk::dicom_info())
+          print(dicomtk::dicom_capabilities())
+          print(as.data.frame(dicomtk::dicom_codecs()))
+
+      - name: Assert JPEG 2000 and HTJ2K are available
+        shell: Rscript {0}
+        run: |
+          caps <- dicomtk::dicom_capabilities(c("jpeg2000", "htj2k"))
+          ver <- dicomtk:::cpp_openjpeg_version()
+          cat("OpenJPEG version:", ver, "\n")
+          if (!all(caps)) {
+            stop("expected jpeg2000 and htj2k to be TRUE, got: ",
+                 paste(names(caps), caps, sep = "=", collapse = ", "))
+          }
+
+      # DICOMTK_REQUIRE_CODECS makes a missing decoder a failure rather than a
+      # skip, so this job cannot go green without actually decoding.
+      - name: Run the test suite with the codecs required
+        shell: bash
+        env:
+          DICOMTK_REQUIRE_CODECS: jpeg2000,htj2k
+        run: Rscript -e 'testthat::test_local(reporter = "summary", stop_on_failure = TRUE)'
+
+  without-openjpeg:
+    runs-on: ubuntu-latest
+    name: without OpenJPEG (optional path)
+
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      NOT_CRAN: true
+      DICOMTK_DISABLE_OPENJPEG: 1
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: 'release'
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          needs: check
+
+      - name: Set DICOM fixture directory
+        shell: bash
+        run: echo "DICOMTK_FIXTURE_DIR=${RUNNER_TEMP}/dicomtk-fixtures" >> "$GITHUB_ENV"
+
+      - name: Cache external DICOM reference fixtures
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.DICOMTK_FIXTURE_DIR }}
+          key: dicomtk-fixtures-v1-${{ hashFiles('tests/testthat/helper-fixtures.R') }}
+
+      - name: Populate external DICOM reference fixtures
+        shell: bash
+        run: Rscript tools/download_fixtures.R
+
+      - name: Install dicomtk with OpenJPEG disabled
+        shell: bash
+        run: R CMD INSTALL --no-multiarch . 2>&1 | tee install.log
+
+      - name: Assert JPEG 2000 and HTJ2K report as unavailable
+        shell: Rscript {0}
+        run: |
+          caps <- dicomtk::dicom_capabilities(c("jpeg2000", "htj2k"))
+          print(caps)
+          if (any(caps)) stop("expected both to be FALSE with OpenJPEG disabled")
+          if (nzchar(dicomtk:::cpp_openjpeg_version())) {
+            stop("OpenJPEG reported a version although it was disabled")
+          }
+          f <- file.path(Sys.getenv("DICOMTK_FIXTURE_DIR"), "conformance",
+                         "j2k_lossless.dcm")
+          if (file.exists(f)) {
+            # DCMTK is not installed here either, so the advice must name
+            # OpenJPEG rather than dcmdjpeg.
+            err <- tryCatch(
+              dicomtk::dicom_decompress(f, tempfile(fileext = ".dcm")),
+              error = function(e) conditionMessage(e)
+            )
+            cat(err, "\n")
+            if (!grepl("OpenJPEG", err)) {
+              stop("the error should tell the user to install OpenJPEG")
+            }
+          }
+
+      # No DICOMTK_REQUIRE_CODECS here: the J2K tests are expected to skip.
+      - name: Run the test suite
+        shell: bash
+        run: Rscript -e 'testthat::test_local(reporter = "summary", stop_on_failure = TRUE)'

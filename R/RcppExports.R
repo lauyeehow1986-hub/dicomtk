@@ -85,6 +85,18 @@ cpp_dcmtk_has_jpls <- function() {
     .Call(`_dicomtk_cpp_dcmtk_has_jpls`)
 }
 
+cpp_has_openjpeg <- function() {
+    .Call(`_dicomtk_cpp_has_openjpeg`)
+}
+
+cpp_has_htj2k <- function() {
+    .Call(`_dicomtk_cpp_has_htj2k`)
+}
+
+cpp_openjpeg_version <- function() {
+    .Call(`_dicomtk_cpp_openjpeg_version`)
+}
+
 cpp_dicom_echo <- function(host, port, called_ae = "ANY-SCP", calling_ae = "DICOMTK", timeout_ms = 5000L) {
     .Call(`_dicomtk_cpp_dicom_echo`, host, port, called_ae, calling_ae, timeout_ms)
 }

@@ -119,6 +119,31 @@ std::vector<uint8_t> decode_rle_segment(const uint8_t* data, std::size_t len, st
 std::vector<uint8_t> decode_rle_frame(const std::vector<uint8_t>& frag, std::size_t num_pixels, int bytes_per_sample, int samples_per_pixel);
 std::vector<uint8_t> encode_rle_frame(const uint8_t* raw_pixels, std::size_t num_pixels, int bytes_per_sample, int samples_per_pixel);
 
+// JPEG 2000 / HTJ2K codec helpers (OpenJPEG; optional at build time)
+struct J2kFrameInfo {
+  int width = 0;
+  int height = 0;
+  int components = 0;
+  int precision = 0;
+  int color_space = 0;      // OPJ_COLOR_SPACE as an int, 0 when unknown
+  bool is_signed = false;
+  bool sign_shifted = false; // codestream sign disagreed with PixelRepresentation
+};
+
+bool openjpeg_available();
+bool openjpeg_has_htj2k();
+std::string openjpeg_version();
+bool is_j2k_transfer_syntax(const std::string& ts);
+bool is_htj2k_transfer_syntax(const std::string& ts);
+
+// Decodes one JPEG 2000 / HTJ2K codestream and appends the frame to `out` as
+// pixel-interleaved little-endian samples of `bits_allocated` bits. Raises an
+// R error (never returns) when OpenJPEG is absent or the codestream is bad.
+J2kFrameInfo decode_j2k_frame_bytes(const uint8_t* data, std::size_t len,
+                                    int bits_allocated,
+                                    int pixel_representation,
+                                    std::vector<uint8_t>& out);
+
 // UID generator
 std::string generate_dicom_uid(const std::string& prefix = "2.25");
 

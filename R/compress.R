@@ -36,6 +36,10 @@ dicom_compress <- function(path,
 #' * **Native** (always available): RLE Lossless (`1.2.840.10008.1.2.5`),
 #'   Deflated Explicit VR (`1.2.840.10008.1.2.1.99`) and files that are
 #'   already uncompressed.
+#' * **Native, with OpenJPEG**: when `dicomtk` was compiled against OpenJPEG,
+#'   JPEG 2000 (`.4.90`, `.4.91`) is also decoded in-process, and with
+#'   OpenJPEG >= 2.5.0 so is HTJ2K (`.4.201`, `.4.202`, `.4.203`). See
+#'   *JPEG 2000 and HTJ2K* below.
 #' * **DCMTK library**: when `dicomtk` was compiled against DCMTK (see
 #'   [dicom_codecs()]), any transfer syntax with a registered DCMTK decoder,
 #'   e.g. JPEG Baseline/Extended/Lossless and JPEG-LS, is decoded in-process.
@@ -46,6 +50,26 @@ dicom_compress <- function(path,
 #'   variable, then the `PATH`.
 #'
 #' So JPEG-compressed images decode with whatever your DCMTK supports.
+#'
+#' @section JPEG 2000 and HTJ2K:
+#' DCMTK's own JPEG 2000 module (`dcmjp2k`) is a commercial OFFIS product and
+#' is not part of the open-source toolkit, so installing DCMTK does *not* give
+#' you `.4.90`/`.4.91`. `dicomtk` uses
+#' [OpenJPEG](https://www.openjpeg.org) (BSD-2-Clause) instead, as an optional
+#' build-time dependency, for decoding only.
+#'
+#' Install OpenJPEG, then reinstall `dicomtk` **from source** so `configure`
+#' picks it up:
+#'
+#' * macOS: `brew install openjpeg`
+#' * Debian/Ubuntu: `apt install libopenjp2-7-dev`
+#' * Fedora/RHEL: `dnf install openjpeg2-devel`
+#' * Windows (Rtools): `pacman -S mingw-w64-ucrt-x86_64-openjpeg2`
+#'
+#' `configure` finds it via `pkg-config`, failing that by searching the usual
+#' prefixes; `OPENJPEG_CFLAGS` and `OPENJPEG_LIBS` override the search, and
+#' `DICOMTK_DISABLE_OPENJPEG=1` skips it. Check the result with
+#' `dicom_capabilities(c("jpeg2000", "htj2k"))`.
 #'
 #' @param path Input compressed DICOM file path.
 #' @param out_path Output uncompressed DICOM file path. Defaults to a temporary
@@ -82,14 +106,37 @@ dicom_decompress <- function(path,
     } else if (!is.null(dcmtk_cli_tool(ts))) {
       "cli"
     } else {
+      hint <- if (ts %in% dicom_j2k_ts()) {
+        # DCMTK's own JPEG 2000 module is a commercial OFFIS add-on, so DCMTK
+        # on the PATH does not help here; OpenJPEG is the open-source route.
+        c(
+          i = paste(
+            "JPEG 2000 and HTJ2K need OpenJPEG. Install it",
+            "(`brew install openjpeg`, `apt install libopenjp2-7-dev`,",
+            "`dnf install openjpeg2-devel`) and reinstall dicomtk from source."
+          ),
+          i = if (cpp_has_openjpeg()) {
+            sprintf(paste(
+              "This build links OpenJPEG %s, which predates 2.5.0 and so",
+              "cannot decode HTJ2K."
+            ), cpp_openjpeg_version())
+          } else {
+            "This build of dicomtk was compiled without OpenJPEG."
+          }
+        )
+      } else {
+        c(
+          i = "Native decoding supports uncompressed, Deflated and RLE Lossless only.",
+          i = paste(
+            "Install DCMTK (e.g. `brew install dcmtk`, `apt install dcmtk`) so",
+            "`dcmdjpeg`/`dcmdjpls` are on the PATH, or point",
+            "`options(dicomtk.dcmtk_bin = )` at its bin directory."
+          )
+        )
+      }
       rlang::abort(c(
         sprintf("No decoder available for transfer syntax %s (%s).", ts, dicom_ts_name(ts)),
-        i = "Native decoding supports uncompressed, Deflated and RLE Lossless only.",
-        i = paste(
-          "Install DCMTK (e.g. `brew install dcmtk`, `apt install dcmtk`) so",
-          "`dcmdjpeg`/`dcmdjpls` are on the PATH, or point",
-          "`options(dicomtk.dcmtk_bin = )` at its bin directory."
-        )
+        hint
       ))
     }
   }
@@ -149,9 +196,30 @@ dicom_codecs <- function() {
 
 # ---- internal helpers -------------------------------------------------------
 
+#' Transfer syntaxes the in-package (native) decoder handles.
+#'
+#' Uncompressed, Deflated and RLE Lossless are always present. JPEG 2000 and
+#' HTJ2K appear only when `dicomtk` was compiled against OpenJPEG, and HTJ2K
+#' only when that OpenJPEG is >= 2.5.0.
+#' @noRd
 dicom_native_ts <- function() {
-  c("1.2.840.10008.1.2", "1.2.840.10008.1.2.1", "1.2.840.10008.1.2.2",
-    "1.2.840.10008.1.2.1.99", "1.2.840.10008.1.2.5")
+  ts <- c("1.2.840.10008.1.2", "1.2.840.10008.1.2.1", "1.2.840.10008.1.2.2",
+          "1.2.840.10008.1.2.1.99", "1.2.840.10008.1.2.5")
+  if (cpp_has_openjpeg()) {
+    ts <- c(ts, "1.2.840.10008.1.2.4.90", "1.2.840.10008.1.2.4.91")
+    if (cpp_has_htj2k()) {
+      ts <- c(ts, "1.2.840.10008.1.2.4.201", "1.2.840.10008.1.2.4.202",
+              "1.2.840.10008.1.2.4.203")
+    }
+  }
+  ts
+}
+
+# JPEG 2000 / HTJ2K families, whether or not a decoder is available here.
+dicom_j2k_ts <- function() {
+  c("1.2.840.10008.1.2.4.90", "1.2.840.10008.1.2.4.91",
+    "1.2.840.10008.1.2.4.201", "1.2.840.10008.1.2.4.202",
+    "1.2.840.10008.1.2.4.203")
 }
 
 dicom_ts_table <- function() {

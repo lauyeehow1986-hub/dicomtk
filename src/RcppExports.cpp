@@ -262,6 +262,36 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cpp_has_openjpeg
+bool cpp_has_openjpeg();
+RcppExport SEXP _dicomtk_cpp_has_openjpeg() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    rcpp_result_gen = Rcpp::wrap(cpp_has_openjpeg());
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_has_htj2k
+bool cpp_has_htj2k();
+RcppExport SEXP _dicomtk_cpp_has_htj2k() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    rcpp_result_gen = Rcpp::wrap(cpp_has_htj2k());
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_openjpeg_version
+std::string cpp_openjpeg_version();
+RcppExport SEXP _dicomtk_cpp_openjpeg_version() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    rcpp_result_gen = Rcpp::wrap(cpp_openjpeg_version());
+    return rcpp_result_gen;
+END_RCPP
+}
 // cpp_dicom_echo
 Rcpp::List cpp_dicom_echo(const std::string& host, int port, const std::string& called_ae, const std::string& calling_ae, int timeout_ms);
 RcppExport SEXP _dicomtk_cpp_dicom_echo(SEXP hostSEXP, SEXP portSEXP, SEXP called_aeSEXP, SEXP calling_aeSEXP, SEXP timeout_msSEXP) {
@@ -606,6 +636,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_dicomtk_cpp_dcmtk_linked", (DL_FUNC) &_dicomtk_cpp_dcmtk_linked, 0},
     {"_dicomtk_cpp_dict_lookup", (DL_FUNC) &_dicomtk_cpp_dict_lookup, 1},
     {"_dicomtk_cpp_dcmtk_has_jpls", (DL_FUNC) &_dicomtk_cpp_dcmtk_has_jpls, 0},
+    {"_dicomtk_cpp_has_openjpeg", (DL_FUNC) &_dicomtk_cpp_has_openjpeg, 0},
+    {"_dicomtk_cpp_has_htj2k", (DL_FUNC) &_dicomtk_cpp_has_htj2k, 0},
+    {"_dicomtk_cpp_openjpeg_version", (DL_FUNC) &_dicomtk_cpp_openjpeg_version, 0},
     {"_dicomtk_cpp_dicom_echo", (DL_FUNC) &_dicomtk_cpp_dicom_echo, 5},
     {"_dicomtk_cpp_dicom_echo_loopback_test", (DL_FUNC) &_dicomtk_cpp_dicom_echo_loopback_test, 2},
     {"_dicomtk_cpp_detect_burned_boxes", (DL_FUNC) &_dicomtk_cpp_detect_burned_boxes, 3},
