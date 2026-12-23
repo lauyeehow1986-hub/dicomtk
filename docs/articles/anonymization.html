@@ -221,8 +221,8 @@ options and regional jurisdiction rules:</p>
 <span><span class="co">#&gt;   * Safe Private Creators: 6 allowlisted</span></span>
 <span><span class="co">#&gt;   * Regex Text Scrubbers: 8 active</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Tag Action Breakdown (273 tags):</span></span>
-<span><span class="co">#&gt;   C: 70 | U: 19 | X: 175 | Z: 9</span></span>
+<span><span class="co">#&gt; Tag Action Breakdown (698 tags):</span></span>
+<span><span class="co">#&gt;   C: 158 | D: 54 | U: 57 | X: 392 | Z: 37</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Disclaimer: Technical template only; not legal advice.</span></span></code></pre></div>
 <hr>
@@ -284,8 +284,8 @@ attributes:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;dicom_deid_result&gt;</span></span>
 <span><span class="co">#&gt;   Files processed: 4 (4 written, 0 skipped WSI labels)</span></span>
-<span><span class="co">#&gt;   Actions applied: X: 56, Z: 12, D: 4, U: 24, C: 28, K: 132</span></span>
-<span><span class="co">#&gt;   Encrypted crosswalk: C:\Users\user\AppData\Local\Temp\Rtmp0qqIsk\dicom_deid_538e43e936b7f/crosswalk.enc</span></span>
+<span><span class="co">#&gt;   Actions applied: X: 56, Z: 12, D: 4, U: 28, C: 28, K: 128</span></span>
+<span><span class="co">#&gt;   Encrypted crosswalk: C:\Users\user\AppData\Local\Temp\Rtmpmmh2bH\dicom_deid_6c0907be319e/crosswalk.enc</span></span>
 <span></span>
 <span><span class="co"># Inspect de-identified tags</span></span>
 <span><span class="va">out_files</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">temp_out</span>, pattern <span class="op">=</span> <span class="st">"\\.dcm$"</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -351,7 +351,7 @@ inpainting:</p>
 <span>  pixel_method <span class="op">=</span> <span class="st">"inpaint"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Pixel Cleaning Completed: written to"</span>, <span class="va">clean_res</span>, <span class="st">"\n"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Pixel Cleaning Completed: written to C:/Users/user/AppData/Local/Temp/Rtmp0qqIsk/dicom_deid_538e43e936b7f/us_cleaned.dcm</span></span></code></pre></div>
+<span><span class="co">#&gt; Pixel Cleaning Completed: written to C:/Users/user/AppData/Local/Temp/Rtmpmmh2bH/dicom_deid_6c0907be319e/us_cleaned.dcm</span></span></code></pre></div>
 <hr>
 </div>
 <div class="section level2">
@@ -380,7 +380,7 @@ coordinates:</p>
 <span>  fill <span class="op">=</span> <span class="st">"air"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Defacing Completed: Slices processed and written to"</span>, <span class="va">defaced_dir</span>, <span class="st">"\n"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Defacing Completed: Slices processed and written to C:\Users\user\AppData\Local\Temp\Rtmp0qqIsk\dicom_deid_538e43e936b7f/head_ct_defaced</span></span></code></pre></div>
+<span><span class="co">#&gt; Defacing Completed: Slices processed and written to C:\Users\user\AppData\Local\Temp\Rtmpmmh2bH\dicom_deid_6c0907be319e/head_ct_defaced</span></span></code></pre></div>
 <hr>
 </div>
 <div class="section level2">

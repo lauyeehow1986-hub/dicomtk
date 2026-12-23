@@ -38,4 +38,7 @@ to_omop_image_feature(
 ## Value
 
 A [tibble::tibble](https://tibble.tidyverse.org/reference/tibble.html)
-conforming to OHDSI `image_feature`.
+conforming to OHDSI `image_feature`. Measurements and units without an
+entry in
+[omop_imaging_concepts](https://lauyeehow1986-hub.github.io/dicomtk/reference/omop_imaging_concepts.md)
+get concept `0` ("No matching concept"), with a warning.

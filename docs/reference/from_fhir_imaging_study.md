@@ -25,7 +25,7 @@ with one row per series (`study_uid`, `series_uid`, `modality`,
 ``` r
 st <- list(
   resourceType = "ImagingStudy",
-  identifier = list(list(value = "urn:dicom:uid:1.2.3")),
+  identifier = list(list(system = "urn:dicom:uid", value = "urn:oid:1.2.3")),
   subject = list(reference = "Patient/p1"),
   series = list(list(uid = "1.2.3.1", modality = list(code = "CT"), numberOfInstances = 10L))
 )

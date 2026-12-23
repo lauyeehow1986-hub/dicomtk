@@ -34,7 +34,9 @@ dicom_burn_annotations(
   (same schema as
   [`write_dicom_gsps()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/write_dicom_gsps.md))
   with columns `slice`, `graphic_type`, `coords`, and optional `text`,
-  or a `dicom_gsps` object.
+  or a `dicom_gsps` object. Coordinates are (column, row) pairs.
+  Graphics of a `dicom_gsps` object go on the slices whose
+  `SOPInstanceUID` they reference.
 
 - out_dir:
 

@@ -69,7 +69,8 @@ using either <code>"evenodd"</code> or <code>"nonzero"</code> winding fill rules
 
 
 <dl><dt id="arg-polygons">polygons<a class="anchor" aria-label="anchor" href="#arg-polygons"></a></dt>
-<dd><p>A list of 2-column numeric matrices.</p></dd>
+<dd><p>A list of 2-column numeric matrices of (row, column) vertices,
+as for <code><a href="rasterize_polygon_2d.html">rasterize_polygon_2d()</a></code>.</p></dd>
 
 
 <dt id="arg-width">width<a class="anchor" aria-label="anchor" href="#arg-width"></a></dt>
@@ -95,7 +96,7 @@ using either <code>"evenodd"</code> or <code>"nonzero"</code> winding fill rules
 <span class="r-in"><span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">6</span>, <span class="fl">14</span>, <span class="fl">6</span>, <span class="fl">14</span>, <span class="fl">14</span>, <span class="fl">6</span>, <span class="fl">14</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">rasterize_polygons_2d</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">p1</span>, <span class="va">p2</span><span class="op">)</span>, <span class="fl">20L</span>, <span class="fl">20L</span>, rule <span class="op">=</span> <span class="st">"evenodd"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 216</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 240</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

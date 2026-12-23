@@ -93,7 +93,9 @@ is strictly prohibited.</p>
 <dt id="arg-annotations">annotations<a class="anchor" aria-label="anchor" href="#arg-annotations"></a></dt>
 <dd><p>A <code>data.frame</code> / <a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble::tibble</a> (same schema as
 <code><a href="write_dicom_gsps.html">write_dicom_gsps()</a></code>) with columns <code>slice</code>, <code>graphic_type</code>, <code>coords</code>, and
-optional <code>text</code>, or a <code>dicom_gsps</code> object.</p></dd>
+optional <code>text</code>, or a <code>dicom_gsps</code> object. Coordinates are (column, row)
+pairs. Graphics of a <code>dicom_gsps</code> object go on the slices whose
+<code>SOPInstanceUID</code> they reference.</p></dd>
 
 
 <dt id="arg-out-dir">out_dir<a class="anchor" aria-label="anchor" href="#arg-out-dir"></a></dt>

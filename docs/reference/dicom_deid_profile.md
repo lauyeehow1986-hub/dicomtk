@@ -203,8 +203,8 @@ print(prof)
 #>   * Safe Private Creators: 0 allowlisted
 #>   * Regex Text Scrubbers: 0 active
 #> 
-#> Tag Action Breakdown (273 tags):
-#>   U: 19 | X: 234 | Z: 20
+#> Tag Action Breakdown (698 tags):
+#>   D: 83 | U: 57 | X: 508 | Z: 50
 
 # Longitudinal research with safe private tags and Singapore HIB + HIPAA
 prof_multi <- dicom_deid_profile(

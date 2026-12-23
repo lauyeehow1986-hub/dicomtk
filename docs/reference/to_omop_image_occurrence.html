@@ -78,7 +78,8 @@ data frame from <code><a href="read_dicom.html">read_dicom()</a></code>.</p></dd
 
 <dt id="arg-person-map">person_map<a class="anchor" aria-label="anchor" href="#arg-person-map"></a></dt>
 <dd><p>Optional named integer vector mapping <code>PatientID</code> strings
-to integer OMOP <code>person_id</code> values.</p></dd>
+to integer OMOP <code>person_id</code> values. Patients it does not name get an unused
+<code>person_id</code> each, shared by all their series.</p></dd>
 
 
 <dt id="arg-wadors-base">wadors_base<a class="anchor" aria-label="anchor" href="#arg-wadors-base"></a></dt>
@@ -88,7 +89,8 @@ to integer OMOP <code>person_id</code> values.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble::tibble</a> conforming to OHDSI <code>image_occurrence</code>.</p>
+    <p>A <a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble::tibble</a> conforming to OHDSI <code>image_occurrence</code>.
+<code>image_occurrence_date</code> is <code>NA</code> for studies without a valid <code>StudyDate</code>.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

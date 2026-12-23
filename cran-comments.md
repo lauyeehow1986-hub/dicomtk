@@ -25,7 +25,7 @@ Summary of notable updates since `0.1.0`:
 
 * Local Windows 11 x64, R 4.5.2 (ucrt), Rtools45 (GCC 14.3.0, C++17)
 * GitHub Actions (`R-CMD-check`, `0 errors | 0 warnings | 0 notes` on all four):
-  * `macos-latest` (R release, arm64)
+  * `macos-15-intel` (R release, x86_64)
   * `windows-latest` (R release)
   * `ubuntu-latest` (R release)
   * `ubuntu-latest` (R devel)

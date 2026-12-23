@@ -91,7 +91,8 @@ image pixel data.</p>
 <dd><p>A <code>data.frame</code> or <a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble::tibble</a> with columns:</p><ul><li><p><code>slice</code>: 1-based slice index (optional, default <code>1L</code>).</p></li>
 <li><p><code>layer</code>: Graphic layer name (optional, default <code>"LAYER_1"</code>).</p></li>
 <li><p><code>graphic_type</code>: One of <code>"POINT"</code>, <code>"POLYLINE"</code>, <code>"INTERPOLATED"</code>, <code>"CIRCLE"</code>, or <code>"ELLIPSE"</code>.</p></li>
-<li><p><code>coords</code>: A list-column of numeric vectors <code>c(x1, y1, x2, y2, ...)</code> giving 2D pixel coordinates.</p></li>
+<li><p><code>coords</code>: A list-column of numeric vectors <code>c(x1, y1, x2, y2, ...)</code> giving
+2D pixel coordinates, x being the column and y the row.</p></li>
 <li><p><code>text</code>: Optional character column with text annotation labels (<code>NA</code> or <code>""</code> for no text).</p></li>
 </ul></dd>
 
@@ -134,10 +135,10 @@ image pixel data.</p>
 <span class="r-in"><span><span class="fu">write_dicom_gsps</span><span class="op">(</span><span class="va">ann</span>, <span class="va">tmp_pr</span>, window_center <span class="op">=</span> <span class="fl">40</span>, window_width <span class="op">=</span> <span class="fl">400</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ps</span> <span class="op">&lt;-</span> <span class="fu"><a href="read_dicom_gsps.html">read_dicom_gsps</a></span><span class="op">(</span><span class="va">tmp_pr</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ps</span><span class="op">$</span><span class="va">graphics</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 5</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   layer     graphic_type n_points coords     units</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> ROI_LAYER POLYLINE            5 <span style="color: #949494;">&lt;dbl [10]&gt;</span> PIXEL</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   layer     graphic_type n_points coords     units ref_sop_uid slice</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> ROI_LAYER POLYLINE            5 <span style="color: #949494;">&lt;dbl [10]&gt;</span> PIXEL <span style="color: #BB0000;">NA</span>              1</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">tmp_pr</span><span class="op">)</span></span></span>
 </code></pre></div>
     </div>

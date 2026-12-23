@@ -36,7 +36,7 @@ write_dicom_gsps(
     `"CIRCLE"`, or `"ELLIPSE"`.
 
   - `coords`: A list-column of numeric vectors `c(x1, y1, x2, y2, ...)`
-    giving 2D pixel coordinates.
+    giving 2D pixel coordinates, x being the column and y the row.
 
   - `text`: Optional character column with text annotation labels (`NA`
     or `""` for no text).
@@ -82,9 +82,9 @@ tmp_pr <- tempfile(fileext = ".dcm")
 write_dicom_gsps(ann, tmp_pr, window_center = 40, window_width = 400)
 ps <- read_dicom_gsps(tmp_pr)
 ps$graphics
-#> # A tibble: 1 × 5
-#>   layer     graphic_type n_points coords     units
-#>   <chr>     <chr>           <int> <list>     <chr>
-#> 1 ROI_LAYER POLYLINE            5 <dbl [10]> PIXEL
+#> # A tibble: 1 × 7
+#>   layer     graphic_type n_points coords     units ref_sop_uid slice
+#>   <chr>     <chr>           <int> <list>     <chr> <chr>       <int>
+#> 1 ROI_LAYER POLYLINE            5 <dbl [10]> PIXEL NA              1
 unlink(tmp_pr)
 ```

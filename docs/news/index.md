@@ -41,6 +41,8 @@
   unmasked.
 - [`dicom_deid()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_deid.md)
   no longer overwrites same-named files from different folders.
+- The PS3.15 profile covers every attribute of Table E.1-1
+  ([\#21](https://github.com/lauyeehow1986-hub/dicomtk/issues/21)).
 
 #### Reading and writing fixes
 
@@ -59,6 +61,56 @@
 - [`dicom_send()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_send.md)
   over DIMSE no longer reports files as stored when only C-ECHO was
   performed.
+- [`dicom_modify()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_modify.md)
+  leaves large binary elements intact
+  ([\#2](https://github.com/lauyeehow1986-hub/dicomtk/issues/2)). RLE
+  colour images are encoded and decoded with the segment layout PS3.5
+  requires
+  ([\#6](https://github.com/lauyeehow1986-hub/dicomtk/issues/6)).
+- [`dicom_get()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_get.md),
+  [`dicom_send()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_send.md)
+  and
+  [`dicomweb_stow()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicomweb_stow.md)
+  no longer overwrite same-named files when storing to a folder
+  ([\#22](https://github.com/lauyeehow1986-hub/dicomtk/issues/22)).
+- [`dicom_echo()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_echo.md)
+  checks the presentation context and the C-ECHO status, so a peer that
+  refuses verification is no longer reported as reachable
+  ([\#18](https://github.com/lauyeehow1986-hub/dicomtk/issues/18)).
+
+#### Segmentation, radiotherapy and annotation fixes
+
+- SEG files record the position and segment of every frame, and segments
+  of label maps stay apart
+  ([\#8](https://github.com/lauyeehow1986-hub/dicomtk/issues/8)).
+  RTSTRUCT contours are read and rasterized
+  ([\#9](https://github.com/lauyeehow1986-hub/dicomtk/issues/9)).
+- RTDOSE grids are read with their own geometry and scaling, and voxels
+  outside the dose grid are left out of the DVH
+  ([\#10](https://github.com/lauyeehow1986-hub/dicomtk/issues/10)). MR
+  slices are rescaled with their own factors
+  ([\#11](https://github.com/lauyeehow1986-hub/dicomtk/issues/11)).
+- Every segment of a 4D mask is measured on its own
+  ([\#17](https://github.com/lauyeehow1986-hub/dicomtk/issues/17)).
+- The polygon rasterizer includes pixels on the polygon edge on all
+  sides, and
+  [`wsi_annotations_to_mask()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/wsi_annotations_to_mask.md)
+  no longer swaps rows and columns
+  ([\#15](https://github.com/lauyeehow1986-hub/dicomtk/issues/15),
+  [\#16](https://github.com/lauyeehow1986-hub/dicomtk/issues/16)).
+  [`rasterize_polygon_2d()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/rasterize_polygon_2d.md)
+  takes (row, column) vertices, as now documented.
+- [`plot_dicom()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/plot_dicom.md)
+  honours `frame` for grayscale stacks of three slices
+  ([\#12](https://github.com/lauyeehow1986-hub/dicomtk/issues/12)).
+- Burned-in annotations use (column, row) coordinates, and presentation
+  states record the image each annotation belongs to
+  ([\#14](https://github.com/lauyeehow1986-hub/dicomtk/issues/14)).
+- FHIR `ImagingStudy` identifiers use `urn:oid:` values
+  ([\#19](https://github.com/lauyeehow1986-hub/dicomtk/issues/19)).
+- OMOP: unmapped measurements and units get concept 0 with a warning, a
+  patient has one `person_id`, and missing study dates stay missing
+  ([\#20](https://github.com/lauyeehow1986-hub/dicomtk/issues/20)).
 
 ------------------------------------------------------------------------
 

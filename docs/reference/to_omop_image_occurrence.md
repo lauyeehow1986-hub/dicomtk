@@ -25,7 +25,8 @@ to_omop_image_occurrence(source, person_map = NULL, wadors_base = NULL)
 - person_map:
 
   Optional named integer vector mapping `PatientID` strings to integer
-  OMOP `person_id` values.
+  OMOP `person_id` values. Patients it does not name get an unused
+  `person_id` each, shared by all their series.
 
 - wadors_base:
 
@@ -35,4 +36,5 @@ to_omop_image_occurrence(source, person_map = NULL, wadors_base = NULL)
 ## Value
 
 A [tibble::tibble](https://tibble.tidyverse.org/reference/tibble.html)
-conforming to OHDSI `image_occurrence`.
+conforming to OHDSI `image_occurrence`. `image_occurrence_date` is `NA`
+for studies without a valid `StudyDate`.

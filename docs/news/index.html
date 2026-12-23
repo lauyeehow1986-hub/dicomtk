@@ -74,6 +74,7 @@
 <li>Pixel de-identification handles 8-, 16- and 32-bit and planar data, and refuses subsampled YBR data instead of leaving burned-in text unmasked.</li>
 <li>
 <code><a href="../reference/dicom_deid.html">dicom_deid()</a></code> no longer overwrites same-named files from different folders.</li>
+<li>The PS3.15 profile covers every attribute of Table E.1-1 (<a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/21" class="external-link">#21</a>).</li>
 </ul></div>
 <div class="section level4">
 <h4 id="reading-and-writing-fixes-0-7-0">Reading and writing fixes<a class="anchor" aria-label="anchor" href="#reading-and-writing-fixes-0-7-0"></a></h4>
@@ -87,6 +88,24 @@
 <code><a href="../reference/validate_readonly_sql.html">validate_readonly_sql()</a></code> rejects host-file reads.</li>
 <li>
 <code><a href="../reference/dicom_send.html">dicom_send()</a></code> over DIMSE no longer reports files as stored when only C-ECHO was performed.</li>
+<li>
+<code><a href="../reference/dicom_modify.html">dicom_modify()</a></code> leaves large binary elements intact (<a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/2" class="external-link">#2</a>). RLE colour images are encoded and decoded with the segment layout PS3.5 requires (<a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/6" class="external-link">#6</a>).</li>
+<li>
+<code><a href="../reference/dicom_get.html">dicom_get()</a></code>, <code><a href="../reference/dicom_send.html">dicom_send()</a></code> and <code><a href="../reference/dicomweb_stow.html">dicomweb_stow()</a></code> no longer overwrite same-named files when storing to a folder (<a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/22" class="external-link">#22</a>).</li>
+<li>
+<code><a href="../reference/dicom_echo.html">dicom_echo()</a></code> checks the presentation context and the C-ECHO status, so a peer that refuses verification is no longer reported as reachable (<a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/18" class="external-link">#18</a>).</li>
+</ul></div>
+<div class="section level4">
+<h4 id="segmentation-radiotherapy-and-annotation-fixes-0-7-0">Segmentation, radiotherapy and annotation fixes<a class="anchor" aria-label="anchor" href="#segmentation-radiotherapy-and-annotation-fixes-0-7-0"></a></h4>
+<ul><li>SEG files record the position and segment of every frame, and segments of label maps stay apart (<a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/8" class="external-link">#8</a>). RTSTRUCT contours are read and rasterized (<a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/9" class="external-link">#9</a>).</li>
+<li>RTDOSE grids are read with their own geometry and scaling, and voxels outside the dose grid are left out of the DVH (<a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/10" class="external-link">#10</a>). MR slices are rescaled with their own factors (<a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/11" class="external-link">#11</a>).</li>
+<li>Every segment of a 4D mask is measured on its own (<a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/17" class="external-link">#17</a>).</li>
+<li>The polygon rasterizer includes pixels on the polygon edge on all sides, and <code><a href="../reference/wsi_annotations_to_mask.html">wsi_annotations_to_mask()</a></code> no longer swaps rows and columns (<a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/15" class="external-link">#15</a>, <a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/16" class="external-link">#16</a>). <code><a href="../reference/rasterize_polygon_2d.html">rasterize_polygon_2d()</a></code> takes (row, column) vertices, as now documented.</li>
+<li>
+<code><a href="../reference/plot_dicom.html">plot_dicom()</a></code> honours <code>frame</code> for grayscale stacks of three slices (<a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/12" class="external-link">#12</a>).</li>
+<li>Burned-in annotations use (column, row) coordinates, and presentation states record the image each annotation belongs to (<a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/14" class="external-link">#14</a>).</li>
+<li>FHIR <code>ImagingStudy</code> identifiers use <code>urn:oid:</code> values (<a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/19" class="external-link">#19</a>).</li>
+<li>OMOP: unmapped measurements and units get concept 0 with a warning, a patient has one <code>person_id</code>, and missing study dates stay missing (<a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/20" class="external-link">#20</a>).</li>
 </ul><hr></div>
 </div>
     <div class="section level2">

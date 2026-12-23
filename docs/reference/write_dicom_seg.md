@@ -30,7 +30,7 @@ Character path to the written DICOM file (invisibly).
 
 ``` r
 synth <- dicom_synthesize(modality = "CT", dims = c(32L, 32L, 4L))
-vol <- read_dicom_volume(synth$files[1L])
+vol <- read_dicom_volume(synth$files)
 m <- array(0L, dim = c(32L, 32L, 4L))
 m[5:15, 5:15, 2L] <- 1L
 seg <- dicom_seg(m, vol)
