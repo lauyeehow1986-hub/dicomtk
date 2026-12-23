@@ -96,7 +96,11 @@ for (id in compressed_ids) {
         dicom_decompress(f, out)
         TRUE
       }, error = function(err) FALSE)
-      if (!ok) skip(paste("no decoder available for", e$transfer_syntax))
+      if (!ok) {
+        codec <- dicomtk_codec_for_ts(e$transfer_syntax)
+        msg <- paste("no decoder available for", e$transfer_syntax)
+        if (is.na(codec)) skip(msg) else skip_codec_unless_required(codec, msg)
+      }
       pix <- read_dicom_pixels(out, frame = 1L, rescale = FALSE)
       ref <- e$frame1
       if (grepl("^1\\.2\\.840\\.10008\\.1\\.2\\.4\\.(50|51|81|91|203)$", e$transfer_syntax)) {

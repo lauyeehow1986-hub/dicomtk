@@ -47,6 +47,24 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install checkbashisms
 
+      # Optional build dependency: enables JPEG 2000 (.4.90/.4.91) and, from
+      # 2.5.0, HTJ2K (.4.201-.203). Dedicated coverage, including a build
+      # without it, lives in codecs.yaml; here it just keeps the normal check
+      # matrix exercising those transfer syntaxes.
+      - name: Install OpenJPEG (Ubuntu)
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y libopenjp2-7-dev pkg-config
+
+      - name: Install OpenJPEG (macOS)
+        if: runner.os == 'macOS'
+        run: brew install openjpeg pkg-config
+
+      - name: Install OpenJPEG (Windows / Rtools)
+        if: runner.os == 'Windows'
+        shell: cmd
+        continue-on-error: true
+        run: pacman -Sy --noconfirm mingw-w64-ucrt-x86_64-openjpeg2
+
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::rcmdcheck

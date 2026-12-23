@@ -19,7 +19,10 @@
 #'     via `getOption("dicomtk.dcmtk_bin")`, `DCMTK_BIN`, or the `PATH`.}
 #'   \item{`rle`, `deflate`, `jpeg`, `jpeg_lossless`, `jpeg_ls`, `jpeg2000`,
 #'     `htj2k`}{[dicom_decompress()] can decode that transfer syntax family.
-#'     See [dicom_codecs()] for the per-transfer-syntax breakdown.}
+#'     See [dicom_codecs()] for the per-transfer-syntax breakdown. `jpeg2000`
+#'     and `htj2k` come from the optional OpenJPEG build dependency (HTJ2K
+#'     needs OpenJPEG >= 2.5.0), not from DCMTK, whose JPEG 2000 module is a
+#'     commercial add-on; see [dicom_decompress()] for how to enable them.}
 #'   \item{`network`}{DIMSE networking ([dicom_echo()], [dicom_find()], ...);
 #'     always native.}
 #'   \item{`nifti`}{NIfTI export ([dicom_to_nifti()]); needs \pkg{RNifti}.}
