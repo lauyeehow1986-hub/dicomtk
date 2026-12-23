@@ -38,7 +38,12 @@ A named logical vector. Its names are:
   [`dicom_decompress()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_decompress.md)
   can decode that transfer syntax family. See
   [`dicom_codecs()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_codecs.md)
-  for the per-transfer-syntax breakdown.
+  for the per-transfer-syntax breakdown. `jpeg2000` and `htj2k` come
+  from the optional OpenJPEG build dependency (HTJ2K needs OpenJPEG \>=
+  2.5.0), not from DCMTK, whose JPEG 2000 module is a commercial add-on;
+  see
+  [`dicom_decompress()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_decompress.md)
+  for how to enable them.
 
 - `network`:
 
@@ -99,7 +104,7 @@ dicom_capabilities()
 #> dcmtk_library   dcmtk_tools           rle       deflate          jpeg 
 #>         FALSE         FALSE          TRUE          TRUE         FALSE 
 #> jpeg_lossless       jpeg_ls      jpeg2000         htj2k       network 
-#>         FALSE         FALSE         FALSE         FALSE          TRUE 
+#>         FALSE         FALSE          TRUE          TRUE          TRUE 
 #>         nifti        viewer volume_render           ocr        crypto 
 #>          TRUE          TRUE          TRUE          TRUE          TRUE 
 #>      parallel    archive_db 

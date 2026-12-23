@@ -15,6 +15,31 @@
 - [`dicom_capabilities()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_capabilities.md)
   reports the optional features available in the current session, like
   [`base::capabilities()`](https://rdrr.io/r/base/capabilities.html).
+- JPEG 2000 (`1.2.840.10008.1.2.4.90`, `.91`) and HTJ2K (`.201`, `.202`,
+  `.203`) pixel data can now be decoded by
+  [`dicom_decompress()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_decompress.md).
+  DCMTK’s own JPEG 2000 module is a commercial OFFIS add-on, so decoding
+  uses [OpenJPEG](https://www.openjpeg.org) (BSD-2-Clause) as an
+  **optional** build-time dependency; HTJ2K needs OpenJPEG \>= 2.5.0.
+  `configure` finds it with `pkg-config`, failing that by searching the
+  usual prefixes; `OPENJPEG_CFLAGS`/`OPENJPEG_LIBS` override the search
+  and `DICOMTK_DISABLE_OPENJPEG=1` skips it. Builds without OpenJPEG are
+  unaffected and report the codecs as unavailable.
+- [`dicom_compress()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_compress.md)
+  gains `method = "j2k"` (JPEG 2000 Lossless, `1.2.840.10008.1.2.4.90`,
+  reversible 5/3 wavelet) and `method = "j2k_lossy"` (`...4.91`,
+  irreversible 9/7 wavelet at the new `ratio` argument). Three-sample
+  RGB input uses the multi-component transform, so output carries
+  `YBR_RCT`/`YBR_ICT` as PS3.5 A.4.4 requires and
+  [`dicom_decompress()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_decompress.md)
+  converts it back to `RGB`; lossy output also sets Lossy Image
+  Compression (0028,2110), its ratio and method. There is no HTJ2K
+  method: OpenJPEG decodes HTJ2K but cannot encode it.
+- [`dicom_info()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_info.md)
+  gains `openjpeg_version` and `htj2k` columns, and
+  [`dicom_capabilities()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_capabilities.md)’s
+  `jpeg2000`/`htj2k` entries now become `TRUE` when OpenJPEG is linked
+  in.
 - [`read_dicom_pixels()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/read_dicom_pixels.md)
   gains `as_rgb`, and converts YBR_FULL, YBR_FULL_422 and PALETTE COLOR
   images to RGB by default.
@@ -67,6 +92,8 @@
   colour images are encoded and decoded with the segment layout PS3.5
   requires
   ([\#6](https://github.com/lauyeehow1986-hub/dicomtk/issues/6)).
+- RLE compression refuses 1-bit and chroma-subsampled images instead of
+  writing a file without pixel data.
 - [`dicom_get()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_get.md),
   [`dicom_send()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_send.md)
   and

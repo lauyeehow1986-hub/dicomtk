@@ -92,7 +92,10 @@ via <code>getOption("dicomtk.dcmtk_bin")</code>, <code>DCMTK_BIN</code>, or the 
 <dt><code>rle</code>, <code>deflate</code>, <code>jpeg</code>, <code>jpeg_lossless</code>, <code>jpeg_ls</code>, <code>jpeg2000</code>,
 <code>htj2k</code></dt>
 <dd><p><code><a href="dicom_decompress.html">dicom_decompress()</a></code> can decode that transfer syntax family.
-See <code><a href="dicom_codecs.html">dicom_codecs()</a></code> for the per-transfer-syntax breakdown.</p></dd>
+See <code><a href="dicom_codecs.html">dicom_codecs()</a></code> for the per-transfer-syntax breakdown. <code>jpeg2000</code>
+and <code>htj2k</code> come from the optional OpenJPEG build dependency (HTJ2K
+needs OpenJPEG &gt;= 2.5.0), not from DCMTK, whose JPEG 2000 module is a
+commercial add-on; see <code><a href="dicom_decompress.html">dicom_decompress()</a></code> for how to enable them.</p></dd>
 
 <dt><code>network</code></dt>
 <dd><p>DIMSE networking (<code><a href="dicom_echo.html">dicom_echo()</a></code>, <code><a href="dicom_find.html">dicom_find()</a></code>, ...);
@@ -138,7 +141,7 @@ servers.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> dcmtk_library   dcmtk_tools           rle       deflate          jpeg </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         FALSE         FALSE          TRUE          TRUE         FALSE </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> jpeg_lossless       jpeg_ls      jpeg2000         htj2k       network </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         FALSE         FALSE         FALSE         FALSE          TRUE </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         FALSE         FALSE          TRUE          TRUE          TRUE </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         nifti        viewer volume_render           ocr        crypto </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          TRUE          TRUE          TRUE          TRUE          TRUE </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      parallel    archive_db </span>

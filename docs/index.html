@@ -100,7 +100,78 @@
 <p>Or install from GitHub:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"lauyeehow1986-hub/dicomtk"</span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="optional-jpeg-2000-and-htj2k-support">Optional: JPEG 2000 and HTJ2K support<a class="anchor" aria-label="anchor" href="#optional-jpeg-2000-and-htj2k-support"></a>
+</h3>
+<p><code>dicomtk</code> decodes uncompressed, Deflated and RLE Lossless pixel data out of the box, and JPEG / JPEG-LS through DCMTK. <strong>JPEG 2000 and HTJ2K need one extra system library</strong>, because DCMTK’s own JPEG 2000 module (<code>dcmjp2k</code>) is a commercial OFFIS product and is not part of the open-source toolkit. <code>dicomtk</code> uses <a href="https://www.openjpeg.org" class="external-link">OpenJPEG</a> (BSD-2-Clause) instead.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr>
+<th>Transfer syntax</th>
+<th>UID</th>
+<th>Needs</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>JPEG 2000 Lossless / JPEG 2000</td>
+<td>
+<code>1.2.840.10008.1.2.4.90</code> / <code>.91</code>
+</td>
+<td>OpenJPEG</td>
+</tr>
+<tr>
+<td>HTJ2K Lossless / RPCL / HTJ2K</td>
+<td>
+<code>1.2.840.10008.1.2.4.201</code> / <code>.202</code> / <code>.203</code>
+</td>
+<td>OpenJPEG <strong>&gt;= 2.5.0</strong>
+</td>
+</tr>
+</tbody>
+</table>
+<p>Install OpenJPEG first:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="ex">brew</span> install openjpeg                       <span class="co"># macOS</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">sudo</span> apt install libopenjp2-7-dev           <span class="co"># Debian / Ubuntu</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">sudo</span> dnf install openjpeg2-devel            <span class="co"># Fedora / RHEL</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="ex">pacman</span> <span class="at">-S</span> mingw-w64-ucrt-x86_64-openjpeg2   <span class="co"># Windows, in the Rtools shell</span></span></code></pre></div>
+<p>then <strong>reinstall <code>dicomtk</code> from source</strong> so its <code>configure</code> script picks the library up (a pre-built binary will not have it compiled in):</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"dicomtk"</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span>
+<span><span class="co"># or: remotes::install_github("lauyeehow1986-hub/dicomtk")</span></span></code></pre></div>
+<p><code>configure</code> finds OpenJPEG with <code>pkg-config</code>, and failing that by searching the usual install prefixes. To point it somewhere specific, or to opt out:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="va">OPENJPEG_CFLAGS</span><span class="op">=</span><span class="st">"-I/opt/openjpeg/include/openjpeg-2.5"</span> <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="va">OPENJPEG_LIBS</span><span class="op">=</span><span class="st">"-L/opt/openjpeg/lib -lopenjp2"</span> <span class="ex">R</span> CMD INSTALL .</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="va">DICOMTK_DISABLE_OPENJPEG</span><span class="op">=</span>1 <span class="ex">R</span> CMD INSTALL .   <span class="co"># build without it</span></span></code></pre></div>
+<div class="section level4">
+<h4 id="checking-that-it-worked">Checking that it worked<a class="anchor" aria-label="anchor" href="#checking-that-it-worked"></a>
+</h4>
+<p><code><a href="reference/dicom_capabilities.html">dicom_capabilities()</a></code> reports what this build can do, and <code><a href="reference/dicom_codecs.html">dicom_codecs()</a></code> breaks it down per transfer syntax:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/lauyeehow1986-hub/dicomtk" class="external-link">dicomtk</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/dicom_capabilities.html">dicom_capabilities</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"jpeg2000"</span>, <span class="st">"htj2k"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; jpeg2000    htj2k</span></span>
+<span><span class="co">#&gt;     TRUE     TRUE</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/dicom_info.html">dicom_info</a></span><span class="op">(</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"openjpeg_version"</span>, <span class="st">"htj2k"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; # A tibble: 1 x 2</span></span>
+<span><span class="co">#&gt;   openjpeg_version htj2k</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;            &lt;lgl&gt;</span></span>
+<span><span class="co">#&gt; 1 2.5.4            TRUE</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu"><a href="reference/dicom_codecs.html">dicom_codecs</a></span><span class="op">(</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"4\\.(90|91|20)"</span>, <span class="va">transfer_syntax</span><span class="op">)</span>,</span>
+<span>       <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">transfer_syntax</span>, <span class="va">name</span>, <span class="va">decodable</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>If <code>jpeg2000</code> is <code>FALSE</code>, OpenJPEG was not found at build time. If <code>htj2k</code> alone is <code>FALSE</code>, OpenJPEG is older than 2.5.0. In both cases <code><a href="reference/dicom_decompress.html">dicom_decompress()</a></code> says so and tells you what to install.</p>
+<p>Both are also covered by the test suite, which skips these transfer syntaxes when no decoder is present. To make a missing codec a <strong>failure</strong> instead of a skip — useful in CI, where a silent skip looks green — set:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="va">DICOMTK_REQUIRE_CODECS</span><span class="op">=</span>jpeg2000,htj2k <span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'testthat::test_local()'</span></span></code></pre></div>
 <hr>
+</div>
+</div>
 </div>
 <div class="section level2">
 <h2 id="how-to-use-dicomtk">How to Use <code>dicomtk</code>
@@ -109,7 +180,7 @@
 <div class="section level3">
 <h3 id="id_1-read-headers-3d-volumes--coordinate-transforms">1. Read Headers, 3D Volumes &amp; Coordinate Transforms<a class="anchor" aria-label="anchor" href="#id_1-read-headers-3d-volumes--coordinate-transforms"></a>
 </h3>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/lauyeehow1986-hub/dicomtk" class="external-link">dicomtk</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span></span>
@@ -130,7 +201,7 @@
 <div class="section level3">
 <h3 id="id_2-regulatory-grade-de-identification-ps-315-pixel-cleaning--defacing">2. Regulatory-Grade De-Identification (PS 3.15, Pixel Cleaning &amp; Defacing)<a class="anchor" aria-label="anchor" href="#id_2-regulatory-grade-de-identification-ps-315-pixel-cleaning--defacing"></a>
 </h3>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">kp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/dicom_key_provider.html">dicom_key_provider</a></span><span class="op">(</span><span class="st">"my-consortium-hmac-key"</span><span class="op">)</span></span>
 <span><span class="va">out_deid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"deid_"</span><span class="op">)</span></span>
 <span></span>
@@ -150,7 +221,7 @@
 <div class="section level3">
 <h3 id="id_3-segmentation-dicom-seg-radiotherapy-rtstructrtdosedvh--tid-1500-sr">3. Segmentation (<code>DICOM-SEG</code>), Radiotherapy (<code>RTSTRUCT</code>/<code>RTDOSE</code>/<code>DVH</code>) &amp; <code>TID 1500</code> SR<a class="anchor" aria-label="anchor" href="#id_3-segmentation-dicom-seg-radiotherapy-rtstructrtdosedvh--tid-1500-sr"></a>
 </h3>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Convert 3D mask to dicom_seg and RTSTRUCT</span></span>
 <span><span class="va">mask</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fl">0L</span>, dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">vol</span><span class="op">$</span><span class="va">voxels</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">mask</span><span class="op">[</span><span class="fl">20</span><span class="op">:</span><span class="fl">40</span>, <span class="fl">20</span><span class="op">:</span><span class="fl">40</span>, <span class="fl">4</span><span class="op">:</span><span class="fl">12</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>
@@ -164,7 +235,7 @@
 <div class="section level3">
 <h3 id="id_4-deep-learning-dataset-export-nnu-net-monai-ro-crate--qc">4. Deep Learning Dataset Export (<code>nnU-Net</code>, <code>MONAI</code>, <code>RO-Crate</code>) &amp; QC<a class="anchor" aria-label="anchor" href="#id_4-deep-learning-dataset-export-nnu-net-monai-ro-crate--qc"></a>
 </h3>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Resample to isotropic spacing and check automated image QC</span></span>
 <span><span class="va">iso_vol</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/volume_resample.html">volume_resample</a></span><span class="op">(</span><span class="va">vol</span>, spacing <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.5</span>, <span class="fl">1.5</span>, <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">qc</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/dicom_image_qc.html">dicom_image_qc</a></span><span class="op">(</span><span class="va">iso_vol</span><span class="op">)</span></span>
@@ -176,7 +247,7 @@
 <h3 id="id_5-interoperability-dicomweb-hl7-fhir-duckdb-index--omop-mi-cdm">5. Interoperability: DICOMweb, HL7 FHIR, DuckDB Index &amp; OMOP <code>MI-CDM</code>
 <a class="anchor" aria-label="anchor" href="#id_5-interoperability-dicomweb-hl7-fhir-duckdb-index--omop-mi-cdm"></a>
 </h3>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Build a normalized DuckDB archive index &amp; export OMOP MI-CDM tables</span></span>
 <span><span class="va">idx</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/dicom_index_build.html">dicom_index_build</a></span><span class="op">(</span><span class="va">out_deid</span><span class="op">)</span></span>
 <span><span class="va">occ</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/to_omop_image_occurrence.html">to_omop_image_occurrence</a></span><span class="op">(</span><span class="va">idx</span><span class="op">)</span></span></code></pre></div>
@@ -184,7 +255,7 @@
 <div class="section level3">
 <h3 id="id_6-whole-slide-imaging-wsi-pyramids--supplement-222-annotations">6. Whole-Slide Imaging (WSI) Pyramids &amp; Supplement 222 Annotations<a class="anchor" aria-label="anchor" href="#id_6-whole-slide-imaging-wsi-pyramids--supplement-222-annotations"></a>
 </h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Synthesize or read a multi-resolution WSI pyramid &amp; stitch a region</span></span>
 <span><span class="va">wsi_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"wsi_"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/dicom_synthesize_wsi.html">dicom_synthesize_wsi</a></span><span class="op">(</span>out_dir <span class="op">=</span> <span class="va">wsi_dir</span><span class="op">)</span></span>
@@ -192,7 +263,30 @@
 <span><span class="va">region</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/wsi_stitch_region.html">wsi_stitch_region</a></span><span class="op">(</span><span class="va">pyr</span>, level <span class="op">=</span> <span class="fl">1L</span>, x <span class="op">=</span> <span class="fl">1L</span>, y <span class="op">=</span> <span class="fl">1L</span>, width <span class="op">=</span> <span class="fl">64L</span>, height <span class="op">=</span> <span class="fl">64L</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="id_7-documentation--vignettes">7. Documentation &amp; Vignettes<a class="anchor" aria-label="anchor" href="#id_7-documentation--vignettes"></a>
+<h3 id="id_7-compressed-pixel-data-rle-jpeg-jpeg-2000-htj2k">7. Compressed Pixel Data (RLE, JPEG, JPEG 2000, HTJ2K)<a class="anchor" aria-label="anchor" href="#id_7-compressed-pixel-data-rle-jpeg-jpeg-2000-htj2k"></a>
+</h3>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># What can this build decode?</span></span>
+<span><span class="fu"><a href="reference/dicom_capabilities.html">dicom_capabilities</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rle"</span>, <span class="st">"jpeg"</span>, <span class="st">"jpeg_ls"</span>, <span class="st">"jpeg2000"</span>, <span class="st">"htj2k"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/dicom_codecs.html">dicom_codecs</a></span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Decompress any supported transfer syntax to Explicit VR Little Endian</span></span>
+<span><span class="va">plain</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/dicom_decompress.html">dicom_decompress</a></span><span class="op">(</span><span class="va">compressed_file</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Compress: RLE Lossless, JPEG 2000 lossless, or JPEG 2000 lossy</span></span>
+<span><span class="va">rle</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/dicom_compress.html">dicom_compress</a></span><span class="op">(</span><span class="va">dcm_file</span>, method <span class="op">=</span> <span class="st">"rle"</span><span class="op">)</span></span>
+<span><span class="va">j2k</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/dicom_compress.html">dicom_compress</a></span><span class="op">(</span><span class="va">dcm_file</span>, method <span class="op">=</span> <span class="st">"j2k"</span><span class="op">)</span>                  <span class="co"># 1.2.840.10008.1.2.4.90</span></span>
+<span><span class="va">lossy</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/dicom_compress.html">dicom_compress</a></span><span class="op">(</span><span class="va">dcm_file</span>, method <span class="op">=</span> <span class="st">"j2k_lossy"</span>, ratio <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="co"># ...4.91</span></span>
+<span></span>
+<span><span class="co"># Lossless round-trips are bit-exact</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="reference/read_dicom_pixels.html">read_dicom_pixels</a></span><span class="op">(</span><span class="fu"><a href="reference/dicom_decompress.html">dicom_decompress</a></span><span class="op">(</span><span class="va">j2k</span><span class="op">)</span>, rescale <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="reference/read_dicom_pixels.html">read_dicom_pixels</a></span><span class="op">(</span><span class="va">dcm_file</span>, rescale <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>JPEG 2000 compression needs OpenJPEG (see <a href="#optional-jpeg-2000-and-htj2k-support">Installation</a>). HTJ2K is <strong>decode only</strong> — OpenJPEG has no HTJ2K encoder.</p>
+</div>
+<div class="section level3">
+<h3 id="id_8-documentation--vignettes">8. Documentation &amp; Vignettes<a class="anchor" aria-label="anchor" href="#id_8-documentation--vignettes"></a>
 </h3>
 <p>Browse the full function reference and vignettes on the <a href="https://lauyeehow1986-hub.github.io/dicomtk/">pkgdown site</a>.</p>
 </div>

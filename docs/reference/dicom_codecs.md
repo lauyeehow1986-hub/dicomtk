@@ -35,9 +35,9 @@ dicom_codecs()
 #>  9 1.2.840.10008.1.2.4.70  JPEG Lossless SV1 … FALSE  FALSE   NA       FALSE    
 #> 10 1.2.840.10008.1.2.4.80  JPEG-LS Lossless    FALSE  FALSE   NA       FALSE    
 #> 11 1.2.840.10008.1.2.4.81  JPEG-LS Near-Lossl… FALSE  FALSE   NA       FALSE    
-#> 12 1.2.840.10008.1.2.4.90  JPEG 2000 Lossless  FALSE  FALSE   NA       FALSE    
-#> 13 1.2.840.10008.1.2.4.91  JPEG 2000           FALSE  FALSE   NA       FALSE    
-#> 14 1.2.840.10008.1.2.4.201 HTJ2K Lossless      FALSE  FALSE   NA       FALSE    
-#> 15 1.2.840.10008.1.2.4.202 HTJ2K Lossless RPCL FALSE  FALSE   NA       FALSE    
-#> 16 1.2.840.10008.1.2.4.203 HTJ2K               FALSE  FALSE   NA       FALSE    
+#> 12 1.2.840.10008.1.2.4.90  JPEG 2000 Lossless  TRUE   FALSE   NA       TRUE     
+#> 13 1.2.840.10008.1.2.4.91  JPEG 2000           TRUE   FALSE   NA       TRUE     
+#> 14 1.2.840.10008.1.2.4.201 HTJ2K Lossless      TRUE   FALSE   NA       TRUE     
+#> 15 1.2.840.10008.1.2.4.202 HTJ2K Lossless RPCL TRUE   FALSE   NA       TRUE     
+#> 16 1.2.840.10008.1.2.4.203 HTJ2K               TRUE   FALSE   NA       TRUE     
 ```

@@ -96,6 +96,10 @@ library, then DCMTK command-line tools), <code>"native"</code>, <code>"library"<
     <p>The decoder is chosen from the file's transfer syntax:</p><ul><li><p><strong>Native</strong> (always available): RLE Lossless (<code>1.2.840.10008.1.2.5</code>),
 Deflated Explicit VR (<code>1.2.840.10008.1.2.1.99</code>) and files that are
 already uncompressed.</p></li>
+<li><p><strong>Native, with OpenJPEG</strong>: when <code>dicomtk</code> was compiled against OpenJPEG,
+JPEG 2000 (<code>.4.90</code>, <code>.4.91</code>) is also decoded in-process, and with
+OpenJPEG &gt;= 2.5.0 so is HTJ2K (<code>.4.201</code>, <code>.4.202</code>, <code>.4.203</code>). See
+<em>JPEG 2000 and HTJ2K</em> below.</p></li>
 <li><p><strong>DCMTK library</strong>: when <code>dicomtk</code> was compiled against DCMTK (see
 <code><a href="dicom_codecs.html">dicom_codecs()</a></code>), any transfer syntax with a registered DCMTK decoder,
 e.g. JPEG Baseline/Extended/Lossless and JPEG-LS, is decoded in-process.</p></li>
@@ -105,6 +109,25 @@ for RLE, <code>dcmconv</code> for Deflated). Binaries are looked up in
 <code>getOption("dicomtk.dcmtk_bin")</code>, then the <code>DCMTK_BIN</code> environment
 variable, then the <code>PATH</code>.</p></li>
 </ul><p>So JPEG-compressed images decode with whatever your DCMTK supports.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="jpeg-and-htj-k">JPEG 2000 and HTJ2K<a class="anchor" aria-label="anchor" href="#jpeg-and-htj-k"></a></h2>
+
+
+<p>DCMTK's own JPEG 2000 module (<code>dcmjp2k</code>) is a commercial OFFIS product and
+is not part of the open-source toolkit, so installing DCMTK does <em>not</em> give
+you <code>.4.90</code>/<code>.4.91</code>. <code>dicomtk</code> uses
+<a href="https://www.openjpeg.org" class="external-link">OpenJPEG</a> (BSD-2-Clause) instead, as an optional
+build-time dependency. It decodes all of these and encodes <code>.4.90</code>/<code>.4.91</code>.</p>
+<p>Install OpenJPEG, then reinstall <code>dicomtk</code> <strong>from source</strong> so <code>configure</code>
+picks it up:</p><ul><li><p>macOS: <code>brew install openjpeg</code></p></li>
+<li><p>Debian/Ubuntu: <code>apt install libopenjp2-7-dev</code></p></li>
+<li><p>Fedora/RHEL: <code>dnf install openjpeg2-devel</code></p></li>
+<li><p>Windows (Rtools): <code>pacman -S mingw-w64-ucrt-x86_64-openjpeg2</code></p></li>
+</ul><p><code>configure</code> finds it via <code>pkg-config</code>, failing that by searching the usual
+prefixes; <code>OPENJPEG_CFLAGS</code> and <code>OPENJPEG_LIBS</code> override the search, and
+<code>DICOMTK_DISABLE_OPENJPEG=1</code> skips it. Check the result with
+<code>dicom_capabilities(c("jpeg2000", "htj2k"))</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

@@ -59,6 +59,11 @@
 <code><a href="../reference/dicom_decompress.html">dicom_decompress()</a></code> and <code><a href="../reference/legacy-dcmtk.html">dcmdjpeg()</a></code> decode JPEG and JPEG-LS files through DCMTK (linked library or command-line tools), chosen with the new <code>backend</code> argument. Deflated and RLE files are decoded natively. <code><a href="../reference/dicom_codecs.html">dicom_codecs()</a></code> lists what can be decoded in the current session.</li>
 <li>
 <code><a href="../reference/dicom_capabilities.html">dicom_capabilities()</a></code> reports the optional features available in the current session, like <code><a href="https://rdrr.io/r/base/capabilities.html" class="external-link">base::capabilities()</a></code>.</li>
+<li>JPEG 2000 (<code>1.2.840.10008.1.2.4.90</code>, <code>.91</code>) and HTJ2K (<code>.201</code>, <code>.202</code>, <code>.203</code>) pixel data can now be decoded by <code><a href="../reference/dicom_decompress.html">dicom_decompress()</a></code>. DCMTK’s own JPEG 2000 module is a commercial OFFIS add-on, so decoding uses <a href="https://www.openjpeg.org" class="external-link">OpenJPEG</a> (BSD-2-Clause) as an <strong>optional</strong> build-time dependency; HTJ2K needs OpenJPEG &gt;= 2.5.0. <code>configure</code> finds it with <code>pkg-config</code>, failing that by searching the usual prefixes; <code>OPENJPEG_CFLAGS</code>/<code>OPENJPEG_LIBS</code> override the search and <code>DICOMTK_DISABLE_OPENJPEG=1</code> skips it. Builds without OpenJPEG are unaffected and report the codecs as unavailable.</li>
+<li>
+<code><a href="../reference/dicom_compress.html">dicom_compress()</a></code> gains <code>method = "j2k"</code> (JPEG 2000 Lossless, <code>1.2.840.10008.1.2.4.90</code>, reversible 5/3 wavelet) and <code>method = "j2k_lossy"</code> (<code>...4.91</code>, irreversible 9/7 wavelet at the new <code>ratio</code> argument). Three-sample RGB input uses the multi-component transform, so output carries <code>YBR_RCT</code>/<code>YBR_ICT</code> as PS3.5 A.4.4 requires and <code><a href="../reference/dicom_decompress.html">dicom_decompress()</a></code> converts it back to <code>RGB</code>; lossy output also sets Lossy Image Compression (0028,2110), its ratio and method. There is no HTJ2K method: OpenJPEG decodes HTJ2K but cannot encode it.</li>
+<li>
+<code><a href="../reference/dicom_info.html">dicom_info()</a></code> gains <code>openjpeg_version</code> and <code>htj2k</code> columns, and <code><a href="../reference/dicom_capabilities.html">dicom_capabilities()</a></code>’s <code>jpeg2000</code>/<code>htj2k</code> entries now become <code>TRUE</code> when OpenJPEG is linked in.</li>
 <li>
 <code><a href="../reference/read_dicom_pixels.html">read_dicom_pixels()</a></code> gains <code>as_rgb</code>, and converts YBR_FULL, YBR_FULL_422 and PALETTE COLOR images to RGB by default.</li>
 </ul></div>
@@ -90,6 +95,7 @@
 <code><a href="../reference/dicom_send.html">dicom_send()</a></code> over DIMSE no longer reports files as stored when only C-ECHO was performed.</li>
 <li>
 <code><a href="../reference/dicom_modify.html">dicom_modify()</a></code> leaves large binary elements intact (<a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/2" class="external-link">#2</a>). RLE colour images are encoded and decoded with the segment layout PS3.5 requires (<a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/6" class="external-link">#6</a>).</li>
+<li>RLE compression refuses 1-bit and chroma-subsampled images instead of writing a file without pixel data.</li>
 <li>
 <code><a href="../reference/dicom_get.html">dicom_get()</a></code>, <code><a href="../reference/dicom_send.html">dicom_send()</a></code> and <code><a href="../reference/dicomweb_stow.html">dicomweb_stow()</a></code> no longer overwrite same-named files when storing to a folder (<a href="https://github.com/lauyeehow1986-hub/dicomtk/issues/22" class="external-link">#22</a>).</li>
 <li>

@@ -214,7 +214,7 @@ Convert between DICOM, PNG, NIfTI, XML, JSON, PDF, and RLE compression.
 - [`dcm2pdf()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dcm2pdf.md)
   : Extract Encapsulated PDF from a DICOM File
 - [`dicom_compress()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_compress.md)
-  : Compress a DICOM File (Lossless RLE)
+  : Compress a DICOM File (RLE or JPEG 2000)
 - [`dicom_decompress()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_decompress.md)
   : Decompress an Encapsulated DICOM File
 - [`dicom_codecs()`](https://lauyeehow1986-hub.github.io/dicomtk/reference/dicom_codecs.md)
