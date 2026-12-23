@@ -1819,6 +1819,2807 @@ tags:
     name: Barcode Symbology
     keyword: BarcodeSymbology
     vr: CS
+  (0000,1000):
+    action: X
+    name: 'Affected SOP Instance UID'
+    keyword: AffectedSOPInstanceUID
+    vr: UI
+    options:
+      retain_uids: K
+  (0000,1001):
+    action: U
+    name: 'Requested SOP Instance UID'
+    keyword: RequestedSOPInstanceUID
+    vr: UI
+    options:
+      retain_uids: K
+  (0002,0003):
+    action: U
+    name: 'Media Storage SOP Instance UID'
+    keyword: MediaStorageSOPInstanceUID
+    vr: UI
+    options:
+      retain_uids: K
+  (0008,0015):
+    action: X
+    name: 'Instance Coercion DateTime'
+    keyword: InstanceCoercionDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0008,0017):
+    action: U
+    name: 'Acquisition UID'
+    keyword: AcquisitionUID
+    vr: UI
+    options:
+      retain_uids: K
+  (0008,0019):
+    action: U
+    name: 'Pyramid UID'
+    keyword: PyramidUID
+    vr: UI
+    options:
+      retain_uids: K
+  (0008,0054):
+    action: X
+    name: 'Retrieve AE Title'
+    keyword: RetrieveAETitle
+    vr: AE
+    options:
+      retain_device_identity: C
+  (0008,0055):
+    action: X
+    name: 'Station AE Title'
+    keyword: StationAETitle
+    vr: AE
+    options:
+      retain_device_identity: C
+  (0008,009C):
+    action: Z
+    name: 'Consulting Physician''s Name'
+    keyword: ConsultingPhysicianName
+    vr: PN
+  (0008,009D):
+    action: X
+    name: 'Consulting Physician Identification Sequence'
+    keyword: ConsultingPhysicianIdentificationSequence
+    vr: SQ
+  (0008,0106):
+    action: D
+    name: 'Context Group Version'
+    keyword: ContextGroupVersion
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0008,0107):
+    action: D
+    name: 'Context Group Local Version'
+    keyword: ContextGroupLocalVersion
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0008,0201):
+    action: X
+    name: 'Timezone Offset From UTC'
+    keyword: TimezoneOffsetFromUTC
+    vr: SH
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0008,1000):
+    action: X
+    name: 'Network ID'
+    keyword: RETIRED_NetworkID
+    vr: AE
+    options:
+      retain_device_identity: C
+  (0008,1088):
+    action: X
+    name: 'Pyramid Description'
+    keyword: PyramidDescription
+    vr: LO
+    options:
+      clean_descriptors: C
+  (0008,1110):
+    action: X/Z
+    name: 'Referenced Study Sequence'
+    keyword: ReferencedStudySequence
+    vr: SQ
+    options:
+      retain_uids: K
+  (0008,1111):
+    action: X/Z/D
+    name: 'Referenced Performed Procedure Step Sequence'
+    keyword: ReferencedPerformedProcedureStepSequence
+    vr: SQ
+    options:
+      retain_uids: K
+  (0008,1120):
+    action: X
+    name: 'Referenced Patient Sequence'
+    keyword: ReferencedPatientSequence
+    vr: SQ
+    options:
+      retain_uids: K
+  (0008,1140):
+    action: X/Z/U*
+    name: 'Referenced Image Sequence'
+    keyword: ReferencedImageSequence
+    vr: SQ
+    options:
+      retain_uids: K
+  (0008,1301):
+    action: X
+    name: 'Principal Diagnosis Code Sequence'
+    keyword: PrincipalDiagnosisCodeSequence
+    vr: SQ
+    options:
+      clean_descriptors: C
+  (0008,1302):
+    action: X
+    name: 'Primary Diagnosis Code Sequence'
+    keyword: PrimaryDiagnosisCodeSequence
+    vr: SQ
+    options:
+      clean_descriptors: C
+  (0008,1303):
+    action: X
+    name: 'Secondary Diagnoses Code Sequence'
+    keyword: SecondaryDiagnosesCodeSequence
+    vr: SQ
+    options:
+      clean_descriptors: C
+  (0008,1304):
+    action: X
+    name: 'Histological Diagnoses Code Sequence'
+    keyword: HistologicalDiagnosesCodeSequence
+    vr: SQ
+    options:
+      clean_descriptors: C
+  (0008,2112):
+    action: X/Z/U*
+    name: 'Source Image Sequence'
+    keyword: SourceImageSequence
+    vr: SQ
+    options:
+      retain_uids: K
+  (0008,3010):
+    action: U
+    name: 'Irradiation Event UID'
+    keyword: IrradiationEventUID
+    vr: UI
+    options:
+      retain_uids: K
+  (0008,4000):
+    action: X
+    name: 'Identifying Comments'
+    keyword: RETIRED_IdentifyingComments
+    vr: LT
+    options:
+      clean_descriptors: C
+  (0010,0011):
+    action: X
+    name: 'Person Names to Use Sequence'
+    keyword: PersonNamesToUseSequence
+    vr: SQ
+  (0010,0012):
+    action: X
+    name: 'Name to Use'
+    keyword: NameToUse
+    vr: LT
+  (0010,0013):
+    action: X
+    name: 'Name to Use Comment'
+    keyword: NameToUseComment
+    vr: UT
+  (0010,0014):
+    action: X
+    name: 'Third Person Pronouns Sequence'
+    keyword: ThirdPersonPronounsSequence
+    vr: SQ
+  (0010,0015):
+    action: X
+    name: 'Pronoun Code Sequence'
+    keyword: PronounCodeSequence
+    vr: SQ
+  (0010,0016):
+    action: X
+    name: 'Pronoun Comment'
+    keyword: PronounComment
+    vr: UT
+    options:
+      clean_descriptors: C
+  (0010,0041):
+    action: X
+    name: 'Gender Identity Sequence'
+    keyword: GenderIdentitySequence
+    vr: SQ
+  (0010,0042):
+    action: X
+    name: 'Sex Parameters for Clinical Use Category Comment'
+    keyword: SexParametersForClinicalUseCategoryComment
+    vr: UT
+    options:
+      retain_patient_characteristics: C
+      clean_descriptors: C
+  (0010,0043):
+    action: X
+    name: 'Sex Parameters for Clinical Use Category Sequence'
+    keyword: SexParametersForClinicalUseCategorySequence
+    vr: SQ
+    options:
+      retain_patient_characteristics: K
+  (0010,0044):
+    action: X
+    name: 'Gender Identity Code Sequence'
+    keyword: GenderIdentityCodeSequence
+    vr: SQ
+  (0010,0045):
+    action: X
+    name: 'Gender Identity Comment'
+    keyword: GenderIdentityComment
+    vr: UT
+    options:
+      clean_descriptors: C
+  (0010,0046):
+    action: X
+    name: 'Sex Parameters for Clinical Use Category Code Sequence'
+    keyword: SexParametersForClinicalUseCategoryCodeSequence
+    vr: SQ
+    options:
+      retain_patient_characteristics: K
+  (0010,0047):
+    action: X
+    name: 'Sex Parameters for Clinical Use Category Reference'
+    keyword: SexParametersForClinicalUseCategoryReference
+    vr: UR
+    options:
+      retain_patient_characteristics: K
+  (0010,1100):
+    action: X
+    name: 'Referenced Patient Photo Sequence'
+    keyword: ReferencedPatientPhotoSequence
+    vr: SQ
+  (0010,2000):
+    action: X
+    name: 'Medical Alerts'
+    keyword: MedicalAlerts
+    vr: LO
+    options:
+      clean_descriptors: C
+  (0010,2110):
+    action: X
+    name: 'Allergies'
+    keyword: Allergies
+    vr: LO
+    options:
+      retain_patient_characteristics: C
+      clean_descriptors: C
+  (0010,2155):
+    action: X
+    name: 'Patient''s Telecom Information'
+    keyword: PatientTelecomInformation
+    vr: LT
+  (0010,2161):
+    action: X
+    name: 'Ethnic Group Code Sequence'
+    keyword: EthnicGroupCodeSequence
+    vr: SQ
+    options:
+      retain_patient_characteristics: K
+  (0010,2162):
+    action: X
+    name: 'Ethnic Groups'
+    keyword: EthnicGroups
+    vr: UC
+    options:
+      retain_patient_characteristics: K
+  (0010,21A0):
+    action: X
+    name: 'Smoking Status'
+    keyword: SmokingStatus
+    vr: CS
+    options:
+      retain_patient_characteristics: K
+  (0010,4000):
+    action: X
+    name: 'Patient Comments'
+    keyword: PatientComments
+    vr: LT
+    options:
+      clean_descriptors: C
+  (0012,0010):
+    action: D
+    name: 'Clinical Trial Sponsor Name'
+    keyword: ClinicalTrialSponsorName
+    vr: LO
+  (0012,0020):
+    action: D
+    name: 'Clinical Trial Protocol ID'
+    keyword: ClinicalTrialProtocolID
+    vr: LO
+  (0012,0021):
+    action: Z
+    name: 'Clinical Trial Protocol Name'
+    keyword: ClinicalTrialProtocolName
+    vr: LO
+  (0012,0022):
+    action: X
+    name: 'Issuer of Clinical Trial Protocol ID'
+    keyword: IssuerOfClinicalTrialProtocolID
+    vr: LO
+  (0012,0023):
+    action: X
+    name: 'Other Clinical Trial Protocol IDs Sequence'
+    keyword: OtherClinicalTrialProtocolIDsSequence
+    vr: SQ
+  (0012,0030):
+    action: Z
+    name: 'Clinical Trial Site ID'
+    keyword: ClinicalTrialSiteID
+    vr: LO
+    options:
+      retain_institution_identity: K
+  (0012,0031):
+    action: Z
+    name: 'Clinical Trial Site Name'
+    keyword: ClinicalTrialSiteName
+    vr: LO
+    options:
+      retain_institution_identity: K
+  (0012,0032):
+    action: X
+    name: 'Issuer of Clinical Trial Site ID'
+    keyword: IssuerOfClinicalTrialSiteID
+    vr: LO
+  (0012,0040):
+    action: D
+    name: 'Clinical Trial Subject ID'
+    keyword: ClinicalTrialSubjectID
+    vr: LO
+  (0012,0041):
+    action: X
+    name: 'Issuer of Clinical Trial Subject ID'
+    keyword: IssuerOfClinicalTrialSubjectID
+    vr: LO
+  (0012,0042):
+    action: D
+    name: 'Clinical Trial Subject Reading ID'
+    keyword: ClinicalTrialSubjectReadingID
+    vr: LO
+  (0012,0043):
+    action: X
+    name: 'Issuer of Clinical Trial Subject Reading ID'
+    keyword: IssuerOfClinicalTrialSubjectReadingID
+    vr: LO
+  (0012,0050):
+    action: Z
+    name: 'Clinical Trial Time Point ID'
+    keyword: ClinicalTrialTimePointID
+    vr: LO
+  (0012,0051):
+    action: X
+    name: 'Clinical Trial Time Point Description'
+    keyword: ClinicalTrialTimePointDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (0012,0055):
+    action: X
+    name: 'Issuer of Clinical Trial Time Point ID'
+    keyword: IssuerOfClinicalTrialTimePointID
+    vr: LO
+  (0012,0060):
+    action: Z
+    name: 'Clinical Trial Coordinating Center Name'
+    keyword: ClinicalTrialCoordinatingCenterName
+    vr: LO
+    options:
+      retain_institution_identity: K
+  (0012,0071):
+    action: X
+    name: 'Clinical Trial Series ID'
+    keyword: ClinicalTrialSeriesID
+    vr: LO
+  (0012,0072):
+    action: X
+    name: 'Clinical Trial Series Description'
+    keyword: ClinicalTrialSeriesDescription
+    vr: LO
+    options:
+      clean_descriptors: C
+  (0012,0073):
+    action: X
+    name: 'Issuer of Clinical Trial Series ID'
+    keyword: IssuerOfClinicalTrialSeriesID
+    vr: LO
+  (0012,0081):
+    action: D
+    name: 'Clinical Trial Protocol Ethics Committee Name'
+    keyword: ClinicalTrialProtocolEthicsCommitteeName
+    vr: LO
+    options:
+      retain_institution_identity: K
+  (0012,0082):
+    action: X
+    name: 'Clinical Trial Protocol Ethics Committee Approval Number'
+    keyword: ClinicalTrialProtocolEthicsCommitteeApprovalNumber
+    vr: LO
+  (0012,0086):
+    action: X
+    name: 'Ethics Committee Approval Effectiveness Start Date'
+    keyword: EthicsCommitteeApprovalEffectivenessStartDate
+    vr: DA
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0012,0087):
+    action: X
+    name: 'Ethics Committee Approval Effectiveness End Date'
+    keyword: EthicsCommitteeApprovalEffectivenessEndDate
+    vr: DA
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0014,407C):
+    action: X
+    name: 'Calibration Time'
+    keyword: CalibrationTime
+    vr: TM
+    options:
+      retain_device_identity: K
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0014,407E):
+    action: X
+    name: 'Calibration Date'
+    keyword: CalibrationDate
+    vr: DA
+    options:
+      retain_device_identity: K
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0016,002B):
+    action: X
+    name: 'Maker Note'
+    keyword: MakerNote
+    vr: OB
+    options:
+      clean_descriptors: C
+  (0016,004B):
+    action: X
+    name: 'Device Setting Description'
+    keyword: DeviceSettingDescription
+    vr: OB
+    options:
+      clean_descriptors: C
+  (0016,004D):
+    action: X
+    name: 'Camera Owner Name'
+    keyword: CameraOwnerName
+    vr: UT
+  (0016,004E):
+    action: X
+    name: 'Lens Specification'
+    keyword: LensSpecification
+    vr: DS
+    options:
+      retain_device_identity: K
+  (0016,004F):
+    action: X
+    name: 'Lens Make'
+    keyword: LensMake
+    vr: UT
+    options:
+      retain_device_identity: K
+  (0016,0050):
+    action: X
+    name: 'Lens Model'
+    keyword: LensModel
+    vr: UT
+    options:
+      retain_device_identity: K
+  (0016,0051):
+    action: X
+    name: 'Lens Serial Number'
+    keyword: LensSerialNumber
+    vr: UT
+    options:
+      retain_device_identity: K
+  (0016,0070):
+    action: X
+    name: 'GPS Version ID'
+    keyword: GPSVersionID
+    vr: OB
+  (0016,0071):
+    action: X
+    name: 'GPS Latitude Ref'
+    keyword: GPSLatitudeRef
+    vr: CS
+  (0016,0072):
+    action: X
+    name: 'GPS Latitude'
+    keyword: GPSLatitude
+    vr: DS
+  (0016,0073):
+    action: X
+    name: 'GPS Longitude Ref'
+    keyword: GPSLongitudeRef
+    vr: CS
+  (0016,0074):
+    action: X
+    name: 'GPS Longitude'
+    keyword: GPSLongitude
+    vr: DS
+  (0016,0075):
+    action: X
+    name: 'GPS Altitude Ref'
+    keyword: GPSAltitudeRef
+    vr: US
+  (0016,0076):
+    action: X
+    name: 'GPS Altitude'
+    keyword: GPSAltitude
+    vr: DS
+  (0016,0077):
+    action: X
+    name: 'GPS Time Stamp'
+    keyword: GPSTimeStamp
+    vr: DT
+  (0016,0078):
+    action: X
+    name: 'GPS Satellites'
+    keyword: GPSSatellites
+    vr: UT
+  (0016,0079):
+    action: X
+    name: 'GPS Status'
+    keyword: GPSStatus
+    vr: CS
+  (0016,007A):
+    action: X
+    name: 'GPS Measure Mode'
+    keyword: GPSMeasureMode
+    vr: CS
+  (0016,007B):
+    action: X
+    name: 'GPS DOP'
+    keyword: GPSDOP
+    vr: DS
+  (0016,007C):
+    action: X
+    name: 'GPS Speed Ref'
+    keyword: GPSSpeedRef
+    vr: CS
+  (0016,007D):
+    action: X
+    name: 'GPS Speed'
+    keyword: GPSSpeed
+    vr: DS
+  (0016,007E):
+    action: X
+    name: 'GPS Track Ref'
+    keyword: GPSTrackRef
+    vr: CS
+  (0016,007F):
+    action: X
+    name: 'GPS Track'
+    keyword: GPSTrack
+    vr: DS
+  (0016,0080):
+    action: X
+    name: 'GPS Img Direction Ref'
+    keyword: GPSImgDirectionRef
+    vr: CS
+  (0016,0081):
+    action: X
+    name: 'GPS Img Direction'
+    keyword: GPSImgDirection
+    vr: DS
+  (0016,0082):
+    action: X
+    name: 'GPS Map Datum'
+    keyword: GPSMapDatum
+    vr: UT
+  (0016,0083):
+    action: X
+    name: 'GPS Dest Latitude Ref'
+    keyword: GPSDestLatitudeRef
+    vr: CS
+  (0016,0084):
+    action: X
+    name: 'GPS Dest Latitude'
+    keyword: GPSDestLatitude
+    vr: DS
+  (0016,0085):
+    action: X
+    name: 'GPS Dest Longitude Ref'
+    keyword: GPSDestLongitudeRef
+    vr: CS
+  (0016,0086):
+    action: X
+    name: 'GPS Dest Longitude'
+    keyword: GPSDestLongitude
+    vr: DS
+  (0016,0087):
+    action: X
+    name: 'GPS Dest Bearing Ref'
+    keyword: GPSDestBearingRef
+    vr: CS
+  (0016,0088):
+    action: X
+    name: 'GPS Dest Bearing'
+    keyword: GPSDestBearing
+    vr: DS
+  (0016,0089):
+    action: X
+    name: 'GPS Dest Distance Ref'
+    keyword: GPSDestDistanceRef
+    vr: CS
+  (0016,008A):
+    action: X
+    name: 'GPS Dest Distance'
+    keyword: GPSDestDistance
+    vr: DS
+  (0016,008B):
+    action: X
+    name: 'GPS Processing Method'
+    keyword: GPSProcessingMethod
+    vr: OB
+  (0016,008C):
+    action: X
+    name: 'GPS Area Information'
+    keyword: GPSAreaInformation
+    vr: OB
+  (0016,008D):
+    action: X
+    name: 'GPS Date Stamp'
+    keyword: GPSDateStamp
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0016,008E):
+    action: X
+    name: 'GPS Differential'
+    keyword: GPSDifferential
+    vr: IS
+  (0018,0027):
+    action: X
+    name: 'Intervention Drug Stop Time'
+    keyword: InterventionDrugStopTime
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0018,0035):
+    action: X
+    name: 'Intervention Drug Start Time'
+    keyword: InterventionDrugStartTime
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0018,1009):
+    action: X
+    name: 'Unique Device Identifier'
+    keyword: UniqueDeviceIdentifier
+    vr: UT
+    options:
+      retain_device_identity: K
+  (0018,100A):
+    action: X
+    name: 'UDI Sequence'
+    keyword: UDISequence
+    vr: SQ
+    options:
+      retain_device_identity: K
+  (0018,100B):
+    action: U
+    name: 'Manufacturer''s Device Class UID'
+    keyword: ManufacturerDeviceClassUID
+    vr: UI
+    options:
+      retain_uids: K
+      retain_device_identity: K
+  (0018,1010):
+    action: X
+    name: 'Secondary Capture Device ID'
+    keyword: SecondaryCaptureDeviceID
+    vr: LO
+    options:
+      retain_device_identity: K
+  (0018,1011):
+    action: X
+    name: 'Hardcopy Creation Device ID'
+    keyword: RETIRED_HardcopyCreationDeviceID
+    vr: LO
+    options:
+      retain_device_identity: K
+  (0018,1014):
+    action: X
+    name: 'Time of Secondary Capture'
+    keyword: TimeOfSecondaryCapture
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0018,1042):
+    action: X
+    name: 'Contrast/Bolus Start Time'
+    keyword: ContrastBolusStartTime
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0018,1043):
+    action: X
+    name: 'Contrast/Bolus Stop Time'
+    keyword: ContrastBolusStopTime
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0018,1072):
+    action: X
+    name: 'Radiopharmaceutical Start Time'
+    keyword: RadiopharmaceuticalStartTime
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0018,1073):
+    action: X
+    name: 'Radiopharmaceutical Stop Time'
+    keyword: RadiopharmaceuticalStopTime
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0018,11BB):
+    action: D
+    name: 'Acquisition Field of View Label'
+    keyword: AcquisitionFieldOfViewLabel
+    vr: LO
+    options:
+      clean_descriptors: C
+  (0018,1204):
+    action: X
+    name: 'Date of Manufacture'
+    keyword: DateOfManufacture
+    vr: DA
+    options:
+      retain_device_identity: K
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0018,1205):
+    action: X
+    name: 'Date of Installation'
+    keyword: DateOfInstallation
+    vr: DA
+    options:
+      retain_device_identity: K
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0018,1400):
+    action: X/D
+    name: 'Acquisition Device Processing Description'
+    keyword: AcquisitionDeviceProcessingDescription
+    vr: LO
+    options:
+      clean_descriptors: C
+  (0018,2042):
+    action: U
+    name: 'Target UID'
+    keyword: TargetUID
+    vr: UI
+    options:
+      retain_uids: K
+  (0018,4000):
+    action: X
+    name: 'Acquisition Comments'
+    keyword: RETIRED_AcquisitionComments
+    vr: LT
+    options:
+      clean_descriptors: C
+  (0018,5011):
+    action: X
+    name: 'Transducer Identification Sequence'
+    keyword: TransducerIdentificationSequence
+    vr: SQ
+    options:
+      retain_device_identity: K
+  (0018,9185):
+    action: X
+    name: 'Respiratory Motion Compensation Technique Description'
+    keyword: RespiratoryMotionCompensationTechniqueDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (0018,9367):
+    action: D
+    name: 'X-Ray Source ID'
+    keyword: XRaySourceID
+    vr: UC
+    options:
+      retain_device_identity: K
+  (0018,9369):
+    action: D
+    name: 'Source Start DateTime'
+    keyword: SourceStartDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0018,936A):
+    action: D
+    name: 'Source End DateTime'
+    keyword: SourceEndDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0018,9371):
+    action: D
+    name: 'X-Ray Detector ID'
+    keyword: XRayDetectorID
+    vr: UC
+    options:
+      retain_device_identity: K
+  (0018,9373):
+    action: X
+    name: 'X-Ray Detector Label'
+    keyword: XRayDetectorLabel
+    vr: ST
+    options:
+      retain_device_identity: K
+  (0018,937B):
+    action: X
+    name: 'Multi-energy Acquisition Description'
+    keyword: MultienergyAcquisitionDescription
+    vr: UT
+    options:
+      clean_descriptors: C
+  (0018,937F):
+    action: X
+    name: 'Decomposition Description'
+    keyword: DecompositionDescription
+    vr: UT
+    options:
+      clean_descriptors: C
+  (0018,9424):
+    action: X
+    name: 'Acquisition Protocol Description'
+    keyword: AcquisitionProtocolDescription
+    vr: LT
+    options:
+      clean_descriptors: C
+  (0018,9623):
+    action: D
+    name: 'Functional Sync Pulse'
+    keyword: FunctionalSyncPulse
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0018,9701):
+    action: D
+    name: 'Decay Correction DateTime'
+    keyword: DecayCorrectionDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0018,9804):
+    action: D
+    name: 'Exclusion Start DateTime'
+    keyword: ExclusionStartDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0018,9919):
+    action: Z/D
+    name: 'Instruction Performed DateTime'
+    keyword: InstructionPerformedDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0018,9937):
+    action: X
+    name: 'Requested Series Description'
+    keyword: RequestedSeriesDescription
+    vr: LO
+    options:
+      clean_descriptors: C
+  (0020,0027):
+    action: X
+    name: 'Pyramid Label'
+    keyword: PyramidLabel
+    vr: LO
+    options:
+      clean_descriptors: C
+  (0020,3401):
+    action: X
+    name: 'Modifying Device ID'
+    keyword: RETIRED_ModifyingDeviceID
+    vr: CS
+    options:
+      retain_device_identity: K
+  (0020,3403):
+    action: X
+    name: 'Modified Image Date'
+    keyword: RETIRED_ModifiedImageDate
+    vr: DA
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0020,3405):
+    action: X
+    name: 'Modified Image Time'
+    keyword: RETIRED_ModifiedImageTime
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0020,3406):
+    action: X
+    name: 'Modified Image Description'
+    keyword: RETIRED_ModifiedImageDescription
+    vr: LO
+  (0020,9158):
+    action: X
+    name: 'Frame Comments'
+    keyword: FrameComments
+    vr: LT
+    options:
+      clean_descriptors: C
+  (0028,1214):
+    action: U
+    name: 'Large Palette Color Lookup Table UID'
+    keyword: RETIRED_LargePaletteColorLookupTableUID
+    vr: UI
+    options:
+      retain_uids: K
+  (0028,4000):
+    action: X
+    name: 'Image Presentation Comments'
+    keyword: RETIRED_ImagePresentationComments
+    vr: LT
+  (0032,1066):
+    action: X
+    name: 'Reason for Visit'
+    keyword: ReasonForVisit
+    vr: UT
+    options:
+      clean_descriptors: C
+  (0032,1067):
+    action: X
+    name: 'Reason for Visit Code Sequence'
+    keyword: ReasonForVisitCodeSequence
+    vr: SQ
+    options:
+      clean_descriptors: C
+  (0034,0001):
+    action: D
+    name: 'Flow Identifier Sequence'
+    keyword: FlowIdentifierSequence
+    vr: SQ
+  (0034,0002):
+    action: D
+    name: 'Flow Identifier'
+    keyword: FlowIdentifier
+    vr: OB
+  (0034,0005):
+    action: D
+    name: 'Source Identifier'
+    keyword: SourceIdentifier
+    vr: OB
+  (0034,0007):
+    action: D
+    name: 'Frame Origin Timestamp'
+    keyword: FrameOriginTimestamp
+    vr: OB
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0038,0004):
+    action: X
+    name: 'Referenced Patient Alias Sequence'
+    keyword: RETIRED_ReferencedPatientAliasSequence
+    vr: SQ
+  (0038,0014):
+    action: X
+    name: 'Issuer of Admission ID Sequence'
+    keyword: IssuerOfAdmissionIDSequence
+    vr: SQ
+  (0038,0050):
+    action: X
+    name: 'Special Needs'
+    keyword: SpecialNeeds
+    vr: LO
+    options:
+      retain_patient_characteristics: C
+  (0038,0060):
+    action: X
+    name: 'Service Episode ID'
+    keyword: ServiceEpisodeID
+    vr: LO
+  (0038,0061):
+    action: X
+    name: 'Issuer of Service Episode ID'
+    keyword: RETIRED_IssuerOfServiceEpisodeID
+    vr: LO
+  (0038,0062):
+    action: X
+    name: 'Service Episode Description'
+    keyword: ServiceEpisodeDescription
+    vr: LO
+    options:
+      clean_descriptors: C
+  (0038,0064):
+    action: X
+    name: 'Issuer of Service Episode ID Sequence'
+    keyword: IssuerOfServiceEpisodeIDSequence
+    vr: SQ
+  (0038,4000):
+    action: X
+    name: 'Visit Comments'
+    keyword: VisitComments
+    vr: LT
+    options:
+      clean_descriptors: C
+  (003A,0020):
+    action: X
+    name: 'Multiplex Group Label'
+    keyword: MultiplexGroupLabel
+    vr: SH
+    options:
+      clean_descriptors: C
+  (003A,0203):
+    action: X
+    name: 'Channel Label'
+    keyword: ChannelLabel
+    vr: SH
+    options:
+      clean_descriptors: C
+  (003A,020C):
+    action: X
+    name: 'Channel Derivation Description'
+    keyword: ChannelDerivationDescription
+    vr: LO
+    options:
+      clean_descriptors: C
+  (003A,0310):
+    action: U
+    name: 'Multiplex Group UID'
+    keyword: MultiplexGroupUID
+    vr: UI
+    options:
+      retain_uids: K
+  (003A,0314):
+    action: D
+    name: 'Impedance Measurement DateTime'
+    keyword: ImpedanceMeasurementDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (003A,0329):
+    action: X
+    name: 'Waveform Filter Description'
+    keyword: WaveformFilterDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (003A,032B):
+    action: X
+    name: 'Filter Lookup Table Description'
+    keyword: FilterLookupTableDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (0040,0310):
+    action: X
+    name: 'Comments on Radiation Dose'
+    keyword: CommentsOnRadiationDose
+    vr: ST
+    options:
+      clean_descriptors: C
+  (0040,050A):
+    action: X
+    name: 'Specimen Accession Number'
+    keyword: RETIRED_SpecimenAccessionNumber
+    vr: LO
+  (0040,0512):
+    action: D
+    name: 'Container Identifier'
+    keyword: ContainerIdentifier
+    vr: LO
+  (0040,0513):
+    action: Z
+    name: 'Issuer of the Container Identifier Sequence'
+    keyword: IssuerOfTheContainerIdentifierSequence
+    vr: SQ
+  (0040,051A):
+    action: X
+    name: 'Container Description'
+    keyword: ContainerDescription
+    vr: LO
+    options:
+      clean_descriptors: C
+  (0040,0551):
+    action: D
+    name: 'Specimen Identifier'
+    keyword: SpecimenIdentifier
+    vr: LO
+  (0040,0554):
+    action: U
+    name: 'Specimen UID'
+    keyword: SpecimenUID
+    vr: UI
+    options:
+      retain_uids: K
+  (0040,0556):
+    action: X
+    name: 'Acquisition Context Description'
+    keyword: AcquisitionContextDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (0040,0562):
+    action: Z
+    name: 'Issuer of the Specimen Identifier Sequence'
+    keyword: IssuerOfTheSpecimenIdentifierSequence
+    vr: SQ
+  (0040,0600):
+    action: X
+    name: 'Specimen Short Description'
+    keyword: SpecimenShortDescription
+    vr: LO
+    options:
+      clean_descriptors: C
+  (0040,0602):
+    action: X
+    name: 'Specimen Detailed Description'
+    keyword: SpecimenDetailedDescription
+    vr: UT
+    options:
+      clean_descriptors: C
+  (0040,0610):
+    action: Z
+    name: 'Specimen Preparation Sequence'
+    keyword: SpecimenPreparationSequence
+    vr: SQ
+    options:
+      clean_structured_content: C
+  (0040,06FA):
+    action: X
+    name: 'Slide Identifier'
+    keyword: RETIRED_SlideIdentifier
+    vr: LO
+  (0040,100A):
+    action: X
+    name: 'Reason for Requested Procedure Code Sequence'
+    keyword: ReasonForRequestedProcedureCodeSequence
+    vr: SQ
+    options:
+      clean_descriptors: C
+  (0040,1011):
+    action: X
+    name: 'Intended Recipients of Results Identification Sequence'
+    keyword: IntendedRecipientsOfResultsIdentificationSequence
+    vr: SQ
+  (0040,1101):
+    action: Z
+    name: 'Person Identification Code Sequence'
+    keyword: PersonIdentificationCodeSequence
+    vr: SQ
+  (0040,1102):
+    action: X
+    name: 'Person''s Address'
+    keyword: PersonAddress
+    vr: ST
+  (0040,1103):
+    action: X
+    name: 'Person''s Telephone Numbers'
+    keyword: PersonTelephoneNumbers
+    vr: LO
+  (0040,1104):
+    action: X
+    name: 'Person''s Telecom Information'
+    keyword: PersonTelecomInformation
+    vr: LT
+  (0040,2011):
+    action: X
+    name: 'Order Callback Telecom Information'
+    keyword: OrderCallbackTelecomInformation
+    vr: LT
+  (0040,4008):
+    action: X
+    name: 'Scheduled Procedure Step Expiration DateTime'
+    keyword: ScheduledProcedureStepExpirationDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,4010):
+    action: X
+    name: 'Scheduled Procedure Step Modification DateTime'
+    keyword: ScheduledProcedureStepModificationDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,4023):
+    action: U
+    name: 'Referenced General Purpose Scheduled Procedure Step Transaction UID'
+    keyword: RETIRED_ReferencedGeneralPurposeScheduledProcedureStepTransactionUID
+    vr: UI
+    options:
+      retain_uids: K
+  (0040,4035):
+    action: X
+    name: 'Actual Human Performers Sequence'
+    keyword: ActualHumanPerformersSequence
+    vr: SQ
+  (0040,4036):
+    action: X
+    name: 'Human Performer''s Organization'
+    keyword: HumanPerformerOrganization
+    vr: LO
+  (0040,4037):
+    action: X
+    name: 'Human Performer''s Name'
+    keyword: HumanPerformerName
+    vr: PN
+  (0040,4050):
+    action: X
+    name: 'Performed Procedure Step Start DateTime'
+    keyword: PerformedProcedureStepStartDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,4051):
+    action: X
+    name: 'Performed Procedure Step End DateTime'
+    keyword: PerformedProcedureStepEndDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,4052):
+    action: X
+    name: 'Procedure Step Cancellation DateTime'
+    keyword: ProcedureStepCancellationDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,A023):
+    action: X
+    name: 'Findings Group Recording Date (Trial)'
+    keyword: RETIRED_FindingsGroupRecordingDateTrial
+    vr: DA
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,A024):
+    action: X
+    name: 'Findings Group Recording Time (Trial)'
+    keyword: RETIRED_FindingsGroupRecordingTimeTrial
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,A027):
+    action: D
+    name: 'Verifying Organization'
+    keyword: VerifyingOrganization
+    vr: LO
+  (0040,A032):
+    action: X/D
+    name: 'Observation DateTime'
+    keyword: ObservationDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,A033):
+    action: X
+    name: 'Observation Start DateTime'
+    keyword: ObservationStartDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,A034):
+    action: X
+    name: 'Effective Start DateTime'
+    keyword: EffectiveStartDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,A035):
+    action: X
+    name: 'Effective Stop DateTime'
+    keyword: EffectiveStopDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,A073):
+    action: D
+    name: 'Verifying Observer Sequence'
+    keyword: VerifyingObserverSequence
+    vr: SQ
+  (0040,A075):
+    action: D
+    name: 'Verifying Observer Name'
+    keyword: VerifyingObserverName
+    vr: PN
+  (0040,A078):
+    action: X
+    name: 'Author Observer Sequence'
+    keyword: AuthorObserverSequence
+    vr: SQ
+  (0040,A07A):
+    action: X
+    name: 'Participant Sequence'
+    keyword: ParticipantSequence
+    vr: SQ
+  (0040,A07C):
+    action: X
+    name: 'Custodial Organization Sequence'
+    keyword: CustodialOrganizationSequence
+    vr: SQ
+  (0040,A082):
+    action: Z
+    name: 'Participation DateTime'
+    keyword: ParticipationDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,A088):
+    action: Z
+    name: 'Verifying Observer Identification Code Sequence'
+    keyword: VerifyingObserverIdentificationCodeSequence
+    vr: SQ
+  (0040,A110):
+    action: X
+    name: 'Date of Document or Verbal Transaction (Trial)'
+    keyword: RETIRED_DateOfDocumentOrVerbalTransactionTrial
+    vr: DA
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,A112):
+    action: X
+    name: 'Time of Document Creation or Verbal Transaction (Trial)'
+    keyword: RETIRED_TimeOfDocumentCreationOrVerbalTransactionTrial
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,A171):
+    action: U
+    name: 'Observation UID'
+    keyword: ObservationUID
+    vr: UI
+    options:
+      retain_uids: K
+  (0040,A172):
+    action: U
+    name: 'Referenced Observation UID (Trial)'
+    keyword: RETIRED_ReferencedObservationUIDTrial
+    vr: UI
+    options:
+      retain_uids: K
+  (0040,A192):
+    action: X
+    name: 'Observation Date (Trial)'
+    keyword: RETIRED_ObservationDateTrial
+    vr: DA
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,A193):
+    action: X
+    name: 'Observation Time (Trial)'
+    keyword: RETIRED_ObservationTimeTrial
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,A307):
+    action: X
+    name: 'Current Observer (Trial)'
+    keyword: RETIRED_CurrentObserverTrial
+    vr: PN
+  (0040,A352):
+    action: X
+    name: 'Verbal Source (Trial)'
+    keyword: RETIRED_VerbalSourceTrial
+    vr: PN
+  (0040,A353):
+    action: X
+    name: 'Address (Trial)'
+    keyword: RETIRED_AddressTrial
+    vr: ST
+  (0040,A354):
+    action: X
+    name: 'Telephone Number (Trial)'
+    keyword: RETIRED_TelephoneNumberTrial
+    vr: LO
+  (0040,A358):
+    action: X
+    name: 'Verbal Source Identifier Code Sequence (Trial)'
+    keyword: RETIRED_VerbalSourceIdentifierCodeSequenceTrial
+    vr: SQ
+  # Not a row of Table E.1-1: it is the free text inside ContentSequence, whose
+  # basic action (D) is applied item by item.
+  (0040,A160):
+    action: D
+    name: 'Text Value'
+    keyword: TextValue
+    vr: UT
+    options:
+      clean_structured_content: C
+  (0040,A730):
+    action: D
+    name: 'Content Sequence'
+    keyword: ContentSequence
+    vr: SQ
+    options:
+      clean_structured_content: C
+  (0040,B020):
+    action: X/D
+    name: 'Waveform Annotation Sequence'
+    keyword: WaveformAnnotationSequence
+    vr: SQ
+    options:
+      clean_structured_content: C
+  (0040,B034):
+    action: X
+    name: 'Annotation DateTime'
+    keyword: AnnotationDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,B036):
+    action: X
+    name: 'Segment Definition DateTime'
+    keyword: SegmentDefinitionDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,B03B):
+    action: X
+    name: 'Montage Name'
+    keyword: MontageName
+    vr: LT
+    options:
+      clean_descriptors: C
+  (0040,B03F):
+    action: X
+    name: 'Montage Channel Label'
+    keyword: MontageChannelLabel
+    vr: LO
+    options:
+      clean_descriptors: C
+  (0040,DB06):
+    action: X
+    name: 'Template Version'
+    keyword: RETIRED_TemplateVersion
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,DB07):
+    action: X
+    name: 'Template Local Version'
+    keyword: RETIRED_TemplateLocalVersion
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,DB0C):
+    action: U
+    name: 'Template Extension Organization UID'
+    keyword: RETIRED_TemplateExtensionOrganizationUID
+    vr: UI
+    options:
+      retain_uids: K
+  (0040,DB0D):
+    action: U
+    name: 'Template Extension Creator UID'
+    keyword: RETIRED_TemplateExtensionCreatorUID
+    vr: UI
+    options:
+      retain_uids: K
+  (0040,E004):
+    action: X
+    name: 'HL7 Document Effective Time'
+    keyword: HL7DocumentEffectiveTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0040,E012):
+    action: X
+    name: 'Display URI'
+    keyword: DisplayURI
+    vr: UR
+  (0042,0011):
+    action: D
+    name: 'Encapsulated Document'
+    keyword: EncapsulatedDocument
+    vr: OB
+  (0044,0004):
+    action: X
+    name: 'Approval Status DateTime'
+    keyword: ApprovalStatusDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0044,000B):
+    action: X
+    name: 'Product Expiration DateTime'
+    keyword: ProductExpirationDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0044,0010):
+    action: X
+    name: 'Substance Administration DateTime'
+    keyword: SubstanceAdministrationDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0044,0104):
+    action: D
+    name: 'Assertion DateTime'
+    keyword: AssertionDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0044,0105):
+    action: X
+    name: 'Assertion Expiration DateTime'
+    keyword: AssertionExpirationDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0050,001B):
+    action: X
+    name: 'Container Component ID'
+    keyword: ContainerComponentID
+    vr: LO
+  (0050,0021):
+    action: X
+    name: 'Long Device Description'
+    keyword: LongDeviceDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (0062,0021):
+    action: U
+    name: 'Tracking UID'
+    keyword: TrackingUID
+    vr: UI
+    options:
+      retain_uids: K
+  (0064,0003):
+    action: U
+    name: 'Source Frame of Reference UID'
+    keyword: SourceFrameOfReferenceUID
+    vr: UI
+    options:
+      retain_uids: K
+  (0068,6226):
+    action: D
+    name: 'Effective DateTime'
+    keyword: EffectiveDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0068,6270):
+    action: D
+    name: 'Information Issue DateTime'
+    keyword: InformationIssueDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (006A,0003):
+    action: D
+    name: 'Annotation Group UID'
+    keyword: AnnotationGroupUID
+    vr: UI
+    options:
+      retain_uids: K
+  (006A,0005):
+    action: D
+    name: 'Annotation Group Label'
+    keyword: AnnotationGroupLabel
+    vr: LO
+    options:
+      clean_descriptors: C
+  (006A,0006):
+    action: X
+    name: 'Annotation Group Description'
+    keyword: AnnotationGroupDescription
+    vr: UT
+    options:
+      clean_descriptors: C
+  (0070,0001):
+    action: D
+    name: 'Graphic Annotation Sequence'
+    keyword: GraphicAnnotationSequence
+    vr: SQ
+    options:
+      clean_graphics: C
+  (0070,0006):
+    action: D
+    name: 'Unformatted Text Value'
+    keyword: UnformattedTextValue
+    vr: ST
+    options:
+      clean_descriptors: C
+  (0070,0084):
+    action: Z/D
+    name: 'Content Creator''s Name'
+    keyword: ContentCreatorName
+    vr: PN
+  (0070,0086):
+    action: X
+    name: 'Content Creator''s Identification Code Sequence'
+    keyword: ContentCreatorIdentificationCodeSequence
+    vr: SQ
+  (0070,031A):
+    action: U
+    name: 'Fiducial UID'
+    keyword: FiducialUID
+    vr: UI
+    options:
+      retain_uids: K
+  (0070,1101):
+    action: U
+    name: 'Presentation Display Collection UID'
+    keyword: PresentationDisplayCollectionUID
+    vr: UI
+    options:
+      retain_uids: K
+  (0070,1102):
+    action: U
+    name: 'Presentation Sequence Collection UID'
+    keyword: PresentationSequenceCollectionUID
+    vr: UI
+    options:
+      retain_uids: K
+  (0072,000A):
+    action: D
+    name: 'Hanging Protocol Creation DateTime'
+    keyword: HangingProtocolCreationDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0072,005E):
+    action: D
+    name: 'Selector AE Value'
+    keyword: SelectorAEValue
+    vr: AE
+    options:
+      retain_device_identity: C
+  (0072,005F):
+    action: D
+    name: 'Selector AS Value'
+    keyword: SelectorASValue
+    vr: AS
+    options:
+      retain_patient_characteristics: K
+  (0072,0061):
+    action: D
+    name: 'Selector DA Value'
+    keyword: SelectorDAValue
+    vr: DA
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0072,0063):
+    action: D
+    name: 'Selector DT Value'
+    keyword: SelectorDTValue
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0072,0065):
+    action: D
+    name: 'Selector OB Value'
+    keyword: SelectorOBValue
+    vr: OB
+  (0072,0066):
+    action: D
+    name: 'Selector LO Value'
+    keyword: SelectorLOValue
+    vr: LO
+    options:
+      clean_descriptors: C
+  (0072,0068):
+    action: D
+    name: 'Selector LT Value'
+    keyword: SelectorLTValue
+    vr: LT
+    options:
+      clean_descriptors: C
+  (0072,006A):
+    action: D
+    name: 'Selector PN Value'
+    keyword: SelectorPNValue
+    vr: PN
+  (0072,006B):
+    action: D
+    name: 'Selector TM Value'
+    keyword: SelectorTMValue
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0072,006C):
+    action: D
+    name: 'Selector SH Value'
+    keyword: SelectorSHValue
+    vr: SH
+    options:
+      clean_descriptors: C
+  (0072,006D):
+    action: D
+    name: 'Selector UN Value'
+    keyword: SelectorUNValue
+    vr: UN
+  (0072,006E):
+    action: D
+    name: 'Selector ST Value'
+    keyword: SelectorSTValue
+    vr: ST
+    options:
+      clean_descriptors: C
+  (0072,0070):
+    action: D
+    name: 'Selector UT Value'
+    keyword: SelectorUTValue
+    vr: UT
+    options:
+      clean_descriptors: C
+  (0072,0071):
+    action: D
+    name: 'Selector UR Value'
+    keyword: SelectorURValue
+    vr: UR
+  (0074,1234):
+    action: X
+    name: 'Receiving AE'
+    keyword: ReceivingAE
+    vr: AE
+    options:
+      retain_device_identity: C
+  (0074,1236):
+    action: X
+    name: 'Requesting AE'
+    keyword: RequestingAE
+    vr: AE
+    options:
+      retain_device_identity: C
+  (0088,0200):
+    action: X
+    name: 'Icon Image Sequence (see Note 11)'
+    keyword: IconImageSequence
+    vr: SQ
+  (0088,0904):
+    action: X
+    name: 'Topic Title'
+    keyword: RETIRED_TopicTitle
+    vr: LO
+  (0088,0906):
+    action: X
+    name: 'Topic Subject'
+    keyword: RETIRED_TopicSubject
+    vr: ST
+  (0088,0910):
+    action: X
+    name: 'Topic Author'
+    keyword: RETIRED_TopicAuthor
+    vr: LO
+  (0088,0912):
+    action: X
+    name: 'Topic Keywords'
+    keyword: RETIRED_TopicKeywords
+    vr: LO
+  (0400,0100):
+    action: U
+    name: 'Digital Signature UID'
+    keyword: DigitalSignatureUID
+    vr: UI
+  (0400,0115):
+    action: D
+    name: 'Certificate of Signer'
+    keyword: CertificateOfSigner
+    vr: OB
+  (0400,0310):
+    action: X
+    name: 'Certified Timestamp'
+    keyword: CertifiedTimestamp
+    vr: OB
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0400,0402):
+    action: X
+    name: 'Referenced Digital Signature Sequence'
+    keyword: ReferencedDigitalSignatureSequence
+    vr: SQ
+  (0400,0403):
+    action: X
+    name: 'Referenced SOP Instance MAC Sequence'
+    keyword: ReferencedSOPInstanceMACSequence
+    vr: SQ
+  (0400,0404):
+    action: X
+    name: 'MAC'
+    keyword: MAC
+    vr: OB
+  (0400,0550):
+    action: X
+    name: 'Modified Attributes Sequence'
+    keyword: ModifiedAttributesSequence
+    vr: SQ
+  (0400,0551):
+    action: X
+    name: 'Nonconforming Modified Attributes Sequence'
+    keyword: NonconformingModifiedAttributesSequence
+    vr: SQ
+  (0400,0552):
+    action: X
+    name: 'Nonconforming Data Element Value'
+    keyword: NonconformingDataElementValue
+    vr: OB
+  (0400,0561):
+    action: X
+    name: 'Original Attributes Sequence'
+    keyword: OriginalAttributesSequence
+    vr: SQ
+  (0400,0562):
+    action: D
+    name: 'Attribute Modification DateTime'
+    keyword: AttributeModificationDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (0400,0563):
+    action: D
+    name: 'Modifying System'
+    keyword: ModifyingSystem
+    vr: LO
+    options:
+      retain_device_identity: K
+  (0400,0564):
+    action: Z
+    name: 'Source of Previous Values'
+    keyword: SourceOfPreviousValues
+    vr: LO
+    options:
+      retain_institution_identity: K
+  (0400,0565):
+    action: D
+    name: 'Reason for the Attribute Modification'
+    keyword: ReasonForTheAttributeModification
+    vr: CS
+    options:
+      clean_descriptors: C
+  (0400,0600):
+    action: X
+    name: 'Instance Origin Status'
+    keyword: InstanceOriginStatus
+    vr: CS
+  (2030,0020):
+    action: X
+    name: 'Text String'
+    keyword: TextString
+    vr: LO
+  (2100,0050):
+    action: X
+    name: 'Creation Time'
+    keyword: CreationTime
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (2100,0070):
+    action: X
+    name: 'Originator'
+    keyword: Originator
+    vr: AE
+    options:
+      retain_device_identity: C
+  (2100,0140):
+    action: D
+    name: 'Destination AE'
+    keyword: DestinationAE
+    vr: AE
+    options:
+      retain_device_identity: C
+  (3002,0121):
+    action: X
+    name: 'Position Acquisition Template Name'
+    keyword: PositionAcquisitionTemplateName
+    vr: LO
+    options:
+      clean_descriptors: C
+  (3002,0123):
+    action: X
+    name: 'Position Acquisition Template Description'
+    keyword: PositionAcquisitionTemplateDescription
+    vr: LT
+    options:
+      clean_descriptors: C
+  (3004,007F):
+    action: X
+    name: 'Dose Calculation Model Name'
+    keyword: DoseCalculationModelName
+    vr: LO
+    options:
+      clean_descriptors: C
+  (3006,0002):
+    action: D
+    name: 'Structure Set Label'
+    keyword: StructureSetLabel
+    vr: SH
+    options:
+      clean_descriptors: C
+  (3006,0004):
+    action: X
+    name: 'Structure Set Name'
+    keyword: StructureSetName
+    vr: LO
+    options:
+      clean_descriptors: C
+  (3006,0006):
+    action: X
+    name: 'Structure Set Description'
+    keyword: StructureSetDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (3006,0026):
+    action: Z
+    name: 'ROI Name'
+    keyword: ROIName
+    vr: LO
+    options:
+      clean_descriptors: C
+  (3006,0028):
+    action: X
+    name: 'ROI Description'
+    keyword: ROIDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (3006,002D):
+    action: X
+    name: 'ROI DateTime'
+    keyword: ROIDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (3006,002E):
+    action: X
+    name: 'ROI Observation DateTime'
+    keyword: ROIObservationDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (3006,0038):
+    action: X
+    name: 'ROI Generation Description'
+    keyword: ROIGenerationDescription
+    vr: LO
+    options:
+      clean_descriptors: C
+  (3006,004D):
+    action: X
+    name: 'ROI Creator Sequence'
+    keyword: ROICreatorSequence
+    vr: SQ
+  (3006,004E):
+    action: X
+    name: 'ROI Interpreter Sequence'
+    keyword: ROIInterpreterSequence
+    vr: SQ
+  (3006,0085):
+    action: X
+    name: 'ROI Observation Label'
+    keyword: RETIRED_ROIObservationLabel
+    vr: SH
+    options:
+      clean_descriptors: C
+  (3006,0088):
+    action: X
+    name: 'ROI Observation Description'
+    keyword: RETIRED_ROIObservationDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (3006,00A6):
+    action: Z
+    name: 'ROI Interpreter'
+    keyword: ROIInterpreter
+    vr: PN
+  (3008,0024):
+    action: D
+    name: 'Treatment Control Point Date'
+    keyword: TreatmentControlPointDate
+    vr: DA
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (3008,0025):
+    action: D
+    name: 'Treatment Control Point Time'
+    keyword: TreatmentControlPointTime
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (3008,0105):
+    action: X/Z
+    name: 'Source Serial Number'
+    keyword: SourceSerialNumber
+    vr: LO
+    options:
+      retain_device_identity: K
+  (3008,0162):
+    action: D
+    name: 'Safe Position Exit Date'
+    keyword: SafePositionExitDate
+    vr: DA
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (3008,0164):
+    action: D
+    name: 'Safe Position Exit Time'
+    keyword: SafePositionExitTime
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (3008,0166):
+    action: D
+    name: 'Safe Position Return Date'
+    keyword: SafePositionReturnDate
+    vr: DA
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (3008,0168):
+    action: D
+    name: 'Safe Position Return Time'
+    keyword: SafePositionReturnTime
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (300A,0002):
+    action: D
+    name: 'RT Plan Label'
+    keyword: RTPlanLabel
+    vr: SH
+    options:
+      clean_descriptors: C
+  (300A,0003):
+    action: X
+    name: 'RT Plan Name'
+    keyword: RTPlanName
+    vr: LO
+    options:
+      clean_descriptors: C
+  (300A,0004):
+    action: X
+    name: 'RT Plan Description'
+    keyword: RTPlanDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (300A,0006):
+    action: X/D
+    name: 'RT Plan Date'
+    keyword: RTPlanDate
+    vr: DA
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (300A,0007):
+    action: X/D
+    name: 'RT Plan Time'
+    keyword: RTPlanTime
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (300A,000B):
+    action: X
+    name: 'Treatment Sites'
+    keyword: RETIRED_TreatmentSites
+    vr: LO
+    options:
+      clean_descriptors: C
+  (300A,000E):
+    action: X
+    name: 'Prescription Description'
+    keyword: PrescriptionDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (300A,0013):
+    action: U
+    name: 'Dose Reference UID'
+    keyword: DoseReferenceUID
+    vr: UI
+    options:
+      retain_uids: K
+  (300A,0016):
+    action: X
+    name: 'Dose Reference Description'
+    keyword: DoseReferenceDescription
+    vr: LO
+    options:
+      clean_descriptors: C
+  (300A,0054):
+    action: U
+    name: 'Table Top Position Alignment UID'
+    keyword: TableTopPositionAlignmentUID
+    vr: UI
+    options:
+      retain_uids: K
+  (300A,0072):
+    action: X
+    name: 'Fraction Group Description'
+    keyword: FractionGroupDescription
+    vr: LO
+    options:
+      clean_descriptors: C
+  (300A,0083):
+    action: U
+    name: 'Referenced Dose Reference UID'
+    keyword: ReferencedDoseReferenceUID
+    vr: UI
+    options:
+      retain_uids: K
+  (300A,00B2):
+    action: X/Z
+    name: 'Treatment Machine Name'
+    keyword: TreatmentMachineName
+    vr: SH
+    options:
+      retain_device_identity: K
+  (300A,00C3):
+    action: X
+    name: 'Beam Description'
+    keyword: BeamDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (300A,00DD):
+    action: X
+    name: 'Bolus Description'
+    keyword: BolusDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (300A,0196):
+    action: X
+    name: 'Fixation Device Description'
+    keyword: FixationDeviceDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (300A,01A6):
+    action: X
+    name: 'Shielding Device Description'
+    keyword: ShieldingDeviceDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (300A,01B2):
+    action: X
+    name: 'Setup Technique Description'
+    keyword: SetupTechniqueDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (300A,0216):
+    action: X
+    name: 'Source Manufacturer'
+    keyword: SourceManufacturer
+    vr: LO
+    options:
+      retain_device_identity: K
+  (300A,022C):
+    action: D
+    name: 'Source Strength Reference Date'
+    keyword: SourceStrengthReferenceDate
+    vr: DA
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (300A,02EB):
+    action: X
+    name: 'Compensator Description'
+    keyword: CompensatorDescription
+    vr: LT
+    options:
+      clean_descriptors: C
+  (300A,0608):
+    action: D
+    name: 'Treatment Position Group Label'
+    keyword: TreatmentPositionGroupLabel
+    vr: LO
+    options:
+      clean_descriptors: C
+  (300A,0609):
+    action: U
+    name: 'Treatment Position Group UID'
+    keyword: TreatmentPositionGroupUID
+    vr: UI
+    options:
+      retain_uids: K
+  (300A,0611):
+    action: Z
+    name: 'RT Accessory Holder Slot ID'
+    keyword: RTAccessoryHolderSlotID
+    vr: LO
+  (300A,0615):
+    action: Z
+    name: 'RT Accessory Device Slot ID'
+    keyword: RTAccessoryDeviceSlotID
+    vr: LO
+  (300A,0619):
+    action: D
+    name: 'Radiation Dose Identification Label'
+    keyword: RadiationDoseIdentificationLabel
+    vr: LO
+    options:
+      clean_descriptors: C
+  (300A,0623):
+    action: D
+    name: 'Radiation Dose In-Vivo Measurement Label'
+    keyword: RadiationDoseInVivoMeasurementLabel
+    vr: LO
+    options:
+      clean_descriptors: C
+  (300A,062A):
+    action: D
+    name: 'RT Tolerance Set Label'
+    keyword: RTToleranceSetLabel
+    vr: LO
+    options:
+      clean_descriptors: C
+  (300A,0650):
+    action: U
+    name: 'Patient Setup UID'
+    keyword: RETIRED_PatientSetupUID
+    vr: UI
+    options:
+      retain_uids: K
+  (300A,0676):
+    action: X
+    name: 'Equipment Frame of Reference Description'
+    keyword: EquipmentFrameOfReferenceDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (300A,067C):
+    action: D
+    name: 'Radiation Generation Mode Label'
+    keyword: RadiationGenerationModeLabel
+    vr: SH
+    options:
+      clean_descriptors: C
+  (300A,067D):
+    action: Z
+    name: 'Radiation Generation Mode Description'
+    keyword: RadiationGenerationModeDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (300A,0700):
+    action: U
+    name: 'Treatment Session UID'
+    keyword: TreatmentSessionUID
+    vr: UI
+    options:
+      retain_uids: K
+  (300A,0734):
+    action: D
+    name: 'Treatment Tolerance Violation Description'
+    keyword: TreatmentToleranceViolationDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (300A,0736):
+    action: D
+    name: 'Treatment Tolerance Violation DateTime'
+    keyword: TreatmentToleranceViolationDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (300A,073A):
+    action: D
+    name: 'Recorded RT Control Point DateTime'
+    keyword: RecordedRTControlPointDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (300A,0741):
+    action: D
+    name: 'Interlock DateTime'
+    keyword: InterlockDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (300A,0742):
+    action: D
+    name: 'Interlock Description'
+    keyword: InterlockDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (300A,0760):
+    action: D
+    name: 'Override DateTime'
+    keyword: OverrideDateTime
+    vr: DT
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (300A,0783):
+    action: D
+    name: 'Interlock Origin Description'
+    keyword: InterlockOriginDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (300A,0785):
+    action: U
+    name: 'Referenced Treatment Position Group UID'
+    keyword: ReferencedTreatmentPositionGroupUID
+    vr: UI
+    options:
+      retain_uids: K
+  (300A,078E):
+    action: X
+    name: 'Patient Treatment Preparation Procedure Parameter Description'
+    keyword: PatientTreatmentPreparationProcedureParameterDescription
+    vr: LT
+    options:
+      clean_descriptors: C
+  (300A,0792):
+    action: X
+    name: 'Patient Treatment Preparation Method Description'
+    keyword: PatientTreatmentPreparationMethodDescription
+    vr: LT
+    options:
+      clean_descriptors: C
+  (300A,0794):
+    action: X
+    name: 'Patient Setup Photo Description'
+    keyword: PatientSetupPhotoDescription
+    vr: LT
+    options:
+      clean_descriptors: C
+  (300A,079A):
+    action: X
+    name: 'Displacement Reference Label'
+    keyword: DisplacementReferenceLabel
+    vr: LO
+    options:
+      clean_descriptors: C
+  (300C,0113):
+    action: X
+    name: 'Reason for Omission Description'
+    keyword: ReasonForOmissionDescription
+    vr: LO
+    options:
+      clean_descriptors: C
+  (300C,0127):
+    action: D
+    name: 'Beam Hold Transition DateTime'
+    keyword: BeamHoldTransitionDateTime
+    vr: DT
+    options:
+      retain_device_identity: K
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (300E,0008):
+    action: X/Z
+    name: 'Reviewer Name'
+    keyword: ReviewerName
+    vr: PN
+  (3010,0006):
+    action: U
+    name: 'Conceptual Volume UID'
+    keyword: ConceptualVolumeUID
+    vr: UI
+    options:
+      retain_uids: K
+  (3010,000B):
+    action: U
+    name: 'Referenced Conceptual Volume UID'
+    keyword: ReferencedConceptualVolumeUID
+    vr: UI
+    options:
+      retain_uids: K
+  (3010,000F):
+    action: Z
+    name: 'Conceptual Volume Combination Description'
+    keyword: ConceptualVolumeCombinationDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (3010,0013):
+    action: U
+    name: 'Constituent Conceptual Volume UID'
+    keyword: ConstituentConceptualVolumeUID
+    vr: UI
+    options:
+      retain_uids: K
+  (3010,0015):
+    action: U
+    name: 'Source Conceptual Volume UID'
+    keyword: SourceConceptualVolumeUID
+    vr: UI
+    options:
+      retain_uids: K
+  (3010,0017):
+    action: Z
+    name: 'Conceptual Volume Description'
+    keyword: ConceptualVolumeDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (3010,001B):
+    action: Z
+    name: 'Device Alternate Identifier'
+    keyword: DeviceAlternateIdentifier
+    vr: UC
+  (3010,002D):
+    action: D
+    name: 'Device Label'
+    keyword: DeviceLabel
+    vr: LO
+    options:
+      retain_device_identity: K
+  (3010,0031):
+    action: U
+    name: 'Referenced Fiducials UID'
+    keyword: ReferencedFiducialsUID
+    vr: UI
+    options:
+      retain_uids: K
+  (3010,0033):
+    action: D
+    name: 'User Content Label'
+    keyword: UserContentLabel
+    vr: SH
+    options:
+      clean_descriptors: C
+  (3010,0034):
+    action: D
+    name: 'User Content Long Label'
+    keyword: UserContentLongLabel
+    vr: LO
+    options:
+      clean_descriptors: C
+  (3010,0035):
+    action: D
+    name: 'Entity Label'
+    keyword: EntityLabel
+    vr: SH
+    options:
+      clean_descriptors: C
+  (3010,0036):
+    action: X
+    name: 'Entity Name'
+    keyword: EntityName
+    vr: LO
+    options:
+      clean_descriptors: C
+  (3010,0037):
+    action: X
+    name: 'Entity Description'
+    keyword: EntityDescription
+    vr: ST
+    options:
+      clean_descriptors: C
+  (3010,0038):
+    action: D
+    name: 'Entity Long Label'
+    keyword: EntityLongLabel
+    vr: LO
+    options:
+      clean_descriptors: C
+  (3010,003B):
+    action: U
+    name: 'RT Treatment Phase UID'
+    keyword: RTTreatmentPhaseUID
+    vr: UI
+    options:
+      retain_uids: K
+  (3010,0043):
+    action: Z
+    name: 'Manufacturer''s Device Identifier'
+    keyword: ManufacturerDeviceIdentifier
+    vr: ST
+    options:
+      retain_device_identity: K
+  (3010,004C):
+    action: X/D
+    name: 'Intended Phase Start Date'
+    keyword: IntendedPhaseStartDate
+    vr: DA
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (3010,004D):
+    action: X/D
+    name: 'Intended Phase End Date'
+    keyword: IntendedPhaseEndDate
+    vr: DA
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (3010,0054):
+    action: D
+    name: 'RT Prescription Label'
+    keyword: RTPrescriptionLabel
+    vr: LO
+    options:
+      clean_descriptors: C
+  (3010,0056):
+    action: X/D
+    name: 'RT Treatment Approach Label'
+    keyword: RTTreatmentApproachLabel
+    vr: LO
+    options:
+      clean_descriptors: C
+  (3010,005A):
+    action: Z
+    name: 'RT Physician Intent Narrative'
+    keyword: RTPhysicianIntentNarrative
+    vr: UT
+    options:
+      clean_descriptors: C
+  (3010,005C):
+    action: Z
+    name: 'Reason for Superseding'
+    keyword: ReasonForSuperseding
+    vr: ST
+    options:
+      clean_descriptors: C
+  (3010,0061):
+    action: X
+    name: 'Prior Treatment Dose Description'
+    keyword: PriorTreatmentDoseDescription
+    vr: UT
+    options:
+      clean_descriptors: C
+  (3010,006E):
+    action: U
+    name: 'Dosimetric Objective UID'
+    keyword: DosimetricObjectiveUID
+    vr: UI
+    options:
+      retain_uids: K
+  (3010,006F):
+    action: U
+    name: 'Referenced Dosimetric Objective UID'
+    keyword: ReferencedDosimetricObjectiveUID
+    vr: UI
+    options:
+      retain_uids: K
+  (3010,0077):
+    action: X/D
+    name: 'Treatment Site'
+    keyword: TreatmentSite
+    vr: LO
+    options:
+      clean_descriptors: C
+  (3010,007A):
+    action: Z
+    name: 'Treatment Technique Notes'
+    keyword: TreatmentTechniqueNotes
+    vr: UT
+    options:
+      clean_descriptors: C
+  (3010,007B):
+    action: Z
+    name: 'Prescription Notes'
+    keyword: PrescriptionNotes
+    vr: UT
+    options:
+      clean_descriptors: C
+  (3010,007F):
+    action: Z
+    name: 'Fractionation Notes'
+    keyword: FractionationNotes
+    vr: UT
+    options:
+      clean_descriptors: C
+  (3010,0081):
+    action: Z
+    name: 'Prescription Notes Sequence'
+    keyword: PrescriptionNotesSequence
+    vr: SQ
+    options:
+      clean_descriptors: C
+  (3010,0085):
+    action: X
+    name: 'Intended Fraction Start Time'
+    keyword: IntendedFractionStartTime
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (4000,0010):
+    action: X
+    name: 'Arbitrary'
+    keyword: RETIRED_Arbitrary
+    vr: LT
+  (4000,4000):
+    action: X
+    name: 'Text Comments'
+    keyword: RETIRED_TextComments
+    vr: LT
+  (4008,0040):
+    action: X
+    name: 'Results ID'
+    keyword: RETIRED_ResultsID
+    vr: SH
+  (4008,0100):
+    action: X
+    name: 'Interpretation Recorded Date'
+    keyword: RETIRED_InterpretationRecordedDate
+    vr: DA
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (4008,0101):
+    action: X
+    name: 'Interpretation Recorded Time'
+    keyword: RETIRED_InterpretationRecordedTime
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (4008,0102):
+    action: X
+    name: 'Interpretation Recorder'
+    keyword: RETIRED_InterpretationRecorder
+    vr: PN
+  (4008,0108):
+    action: X
+    name: 'Interpretation Transcription Date'
+    keyword: RETIRED_InterpretationTranscriptionDate
+    vr: DA
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (4008,0109):
+    action: X
+    name: 'Interpretation Transcription Time'
+    keyword: RETIRED_InterpretationTranscriptionTime
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (4008,010A):
+    action: X
+    name: 'Interpretation Transcriber'
+    keyword: RETIRED_InterpretationTranscriber
+    vr: PN
+  (4008,010B):
+    action: X
+    name: 'Interpretation Text'
+    keyword: RETIRED_InterpretationText
+    vr: ST
+    options:
+      clean_descriptors: C
+  (4008,0111):
+    action: X
+    name: 'Interpretation Approver Sequence'
+    keyword: RETIRED_InterpretationApproverSequence
+    vr: SQ
+  (4008,0112):
+    action: X
+    name: 'Interpretation Approval Date'
+    keyword: RETIRED_InterpretationApprovalDate
+    vr: DA
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (4008,0113):
+    action: X
+    name: 'Interpretation Approval Time'
+    keyword: RETIRED_InterpretationApprovalTime
+    vr: TM
+    options:
+      retain_longitudinal_full_dates: K
+      retain_longitudinal_modified_dates: C
+  (4008,0115):
+    action: X
+    name: 'Interpretation Diagnosis Description'
+    keyword: RETIRED_InterpretationDiagnosisDescription
+    vr: LT
+    options:
+      clean_descriptors: C
+  (4008,0118):
+    action: X
+    name: 'Results Distribution List Sequence'
+    keyword: RETIRED_ResultsDistributionListSequence
+    vr: SQ
+  (4008,0200):
+    action: X
+    name: 'Interpretation ID'
+    keyword: RETIRED_InterpretationID
+    vr: SH
+  (4008,0300):
+    action: X
+    name: 'Impressions'
+    keyword: RETIRED_Impressions
+    vr: ST
+    options:
+      clean_descriptors: C
+  (4008,4000):
+    action: X
+    name: 'Results Comments'
+    keyword: RETIRED_ResultsComments
+    vr: ST
+    options:
+      clean_descriptors: C
+  (FFFA,FFFA):
+    action: X
+    name: 'Digital Signatures Sequence'
+    keyword: DigitalSignaturesSequence
+    vr: SQ
+  (FFFC,FFFC):
+    action: X
+    name: 'Data Set Trailing Padding'
+    keyword: DataSetTrailingPadding
+    vr: OB
   (50XX,XXXX):
     action: X
     name: ''

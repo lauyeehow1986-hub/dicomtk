@@ -1,12 +1,13 @@
-# Internal: normalize DICOM UID into FHIR urn:dicom:uid format
+# Internal: a DICOM UID as FHIR identifier value (system "urn:dicom:uid")
 .fhir_dicom_urn <- function(uid) {
-  u <- as.character(uid %||% "")
-  if (!nzchar(u) || is.na(u)) return("urn:dicom:uid:unknown")
-  if (startsWith(u, "urn:dicom:uid:")) u else paste0("urn:dicom:uid:", u)
+  u <- .fhir_strip_urn(uid)
+  paste0("urn:oid:", if (is.na(u) || !nzchar(u)) "unknown" else u)
 }
 
+# Internal: the bare UID; also accepts the "urn:dicom:uid:" values that dicomtk
+# wrote before 0.7.0
 .fhir_strip_urn <- function(u) {
-  sub("^urn:dicom:uid:", "", as.character(u %||% ""))
+  sub("^urn:(oid|dicom:uid):", "", as.character(u %||% ""))
 }
 
 #' Build an HL7 FHIR R4/R5 `ImagingStudy` Resource
@@ -103,7 +104,7 @@ as_fhir_imaging_study <- function(x,
 #' @examples
 #' st <- list(
 #'   resourceType = "ImagingStudy",
-#'   identifier = list(list(value = "urn:dicom:uid:1.2.3")),
+#'   identifier = list(list(system = "urn:dicom:uid", value = "urn:oid:1.2.3")),
 #'   subject = list(reference = "Patient/p1"),
 #'   series = list(list(uid = "1.2.3.1", modality = list(code = "CT"), numberOfInstances = 10L))
 #' )

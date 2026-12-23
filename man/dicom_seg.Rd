@@ -24,7 +24,7 @@ Constructs a \code{dicom_seg} spatial segmentation object inheriting from
 }
 \examples{
 synth <- dicom_synthesize(modality = "CT", dims = c(32L, 32L, 4L))
-vol <- read_dicom_volume(synth$files[1L])
+vol <- read_dicom_volume(synth$files)
 m <- array(0L, dim = c(32L, 32L, 4L))
 m[10:20, 10:20, 2:3] <- 1L
 seg_meta <- tibble::tibble(segment_id = 1L, label = "Liver")

@@ -89,8 +89,8 @@ cpp_dicom_echo <- function(host, port, called_ae = "ANY-SCP", calling_ae = "DICO
     .Call(`_dicomtk_cpp_dicom_echo`, host, port, called_ae, calling_ae, timeout_ms)
 }
 
-cpp_dicom_echo_loopback_test <- function(called_ae = "ORTHANC", calling_ae = "DICOMTK") {
-    .Call(`_dicomtk_cpp_dicom_echo_loopback_test`, called_ae, calling_ae)
+cpp_dicom_echo_loopback_test <- function(called_ae = "ORTHANC", calling_ae = "DICOMTK", pc_result = 0L, echo_status = 0L) {
+    .Call(`_dicomtk_cpp_dicom_echo_loopback_test`, called_ae, calling_ae, pc_result, echo_status)
 }
 
 cpp_detect_burned_boxes <- function(pixels, dims, margin_frac = 0.18) {

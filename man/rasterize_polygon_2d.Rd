@@ -7,7 +7,9 @@
 rasterize_polygon_2d(coords, width, height)
 }
 \arguments{
-\item{coords}{A 2-column numeric matrix of (x, y) vertex coordinates.}
+\item{coords}{A 2-column numeric matrix of 1-based (row, column) vertex
+coordinates, as returned by \code{\link[=trace_contours_2d]{trace_contours_2d()}}. For (x, y) coordinates
+swap the columns: \code{coords[, 2:1]}.}
 
 \item{width}{Grid width (number of columns).}
 
@@ -18,6 +20,10 @@ A logical matrix of dimension \verb{height x width}.
 }
 \description{
 Rasterizes a 2D planar polygon into a binary mask of dimensions \verb{height x width}.
+}
+\details{
+A pixel belongs to the mask when its centre lies inside the polygon or on its
+edge.
 }
 \examples{
 poly <- matrix(c(5, 5, 15, 5, 15, 15, 5, 15), ncol = 2, byrow = TRUE)

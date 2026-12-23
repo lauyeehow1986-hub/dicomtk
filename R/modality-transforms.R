@@ -410,84 +410,89 @@ dicom_mr_rescale <- function(x, philips_float = TRUE) {
     }
   }
 
-  get_tag_val <- function(candidates) {
-    for (tg in candidates) {
-      if (tg %in% names(meta) && nrow(meta) > 0L) {
-        v <- meta[[tg]][1L]
-        if (!is.na(v) && nzchar(trimws(as.character(v)))) {
-          num <- suppressWarnings(as.double(trimws(as.character(v))))
-          if (is.finite(num)) return(num)
-        }
+  # One value per slice: series may scale every slice differently
+  n <- max(nrow(meta), 1L)
+  meta_num <- function(name, default) {
+    v <- if (name %in% names(meta) && nrow(meta) > 0L) {
+      suppressWarnings(as.double(meta[[name]]))
+    } else {
+      rep(NA_real_, n)
+    }
+    ifelse(is.finite(v), v, default)
+  }
+  files <- if ("file" %in% names(meta) && nrow(meta) > 0L) as.character(meta$file) else rep(NA_character_, n)
+  known <- unique(files[!is.na(files)])
+  known <- known[file.exists(known)]
+  tag_names <- c("(0028,1053)", "(0028,1052)", "(2005,100D)", "(2005,100E)")
+  file_tags <- lapply(known, function(f) {
+    tryCatch(
+      vapply(dicom_tag_value(f, tag_names), function(x) trimws(as.character(x)[1L]), character(1L)),
+      error = function(e) rep(NA_character_, 4L)
+    )
+  })
+  get_tag_chr <- function(k, keyword) {
+    v <- vapply(file_tags, `[[`, character(1L), k)[match(files, known)]
+    for (name in c(keyword, tag_names[k], tolower(tag_names[k]))) {
+      if (name %in% names(meta) && nrow(meta) > 0L) {
+        m <- trimws(as.character(meta[[name]]))
+        use <- !is.na(m) & nzchar(m)
+        v[use] <- m[use]
       }
     }
-    files <- if ("file" %in% names(meta)) unique(meta$file[!is.na(meta$file)]) else character(0)
-    if (length(files) > 0L && file.exists(files[1L])) {
-      for (tg in candidates) {
-        v_raw <- tryCatch(dicom_tag_value(files[1L], tg)[[1L]], error = function(e) NA_character_)
-        if (!is.na(v_raw) && nzchar(trimws(v_raw))) {
-          num <- suppressWarnings(as.double(trimws(v_raw)))
-          if (is.finite(num)) return(num)
-        }
-      }
-    }
-    NULL
+    v[!is.na(v) & !nzchar(v)] <- NA_character_
+    v
+  }
+  as_num <- function(x) {
+    v <- suppressWarnings(as.double(x))
+    ifelse(is.finite(v), v, NA_real_)
   }
 
   # Recover raw stored pixel values PV if read_dicom_volume(rescale = TRUE) already applied RS/RI
-  rs_applied <- if ("rescale_slope" %in% names(meta) && nrow(meta) > 0L &&
-                    is.finite(as.double(meta$rescale_slope[1L])) &&
-                    as.double(meta$rescale_slope[1L]) != 0) {
-    as.double(meta$rescale_slope[1L])
-  } else {
-    1.0
+  rs_applied <- meta_num("rescale_slope", 1)
+  rs_applied[rs_applied == 0] <- 1
+  ri_applied <- meta_num("rescale_intercept", 0)
+
+  rs_pub <- as_num(get_tag_chr(1L, "RescaleSlope"))
+  ri_pub <- as_num(get_tag_chr(2L, "RescaleIntercept"))
+  si_priv <- as_num(get_tag_chr(3L, NULL))
+  ss_raw <- get_tag_chr(4L, NULL)
+  ss_priv <- as_num(ss_raw)
+
+  bad <- !is.na(ss_raw) & (is.na(ss_priv) | abs(ss_priv) < 1e-12)
+  if (any(bad)) {
+    cli::cli_abort(
+      "Invalid Philips private {.field ScaleSlope} (2005,100E): {ss_raw[bad][1L]} (must be a non-zero number)."
+    )
   }
-  ri_applied <- if ("rescale_intercept" %in% names(meta) && nrow(meta) > 0L &&
-                    is.finite(as.double(meta$rescale_intercept[1L]))) {
-    as.double(meta$rescale_intercept[1L])
-  } else {
-    0.0
+
+  rs_eff <- ifelse(!is.na(rs_pub) & abs(rs_pub) >= 1e-12, rs_pub, rs_applied)
+  ri_eff <- ifelse(!is.na(ri_pub), ri_pub, ifelse(!is.na(si_priv), si_priv, ri_applied))
+  use_fp <- isTRUE(philips_float) && !all(is.na(ss_priv))
+  if (use_fp && anyNA(ss_priv)) {
+    cli::cli_abort("{sum(is.na(ss_priv))} of {n} slice{?s} ha{?s/ve} no Philips private {.field ScaleSlope} (2005,100E).")
+  }
+
+  # Spread per-slice factors over the voxels (slices, then time points)
+  vox_dim <- dim(vol$voxels)
+  per_voxel <- function(v) {
+    if (length(unique(v)) == 1L) return(v[1L])
+    if (length(v) != prod(vox_dim[-(1:2)])) {
+      cli::cli_abort("The scale factors of {length(v)} slices do not match the dimensions of the volume.")
+    }
+    rep(v, each = prod(vox_dim[1:2]))
   }
 
   pv <- if (was_rescaled) {
-    (vol$voxels - ri_applied) / rs_applied
+    (vol$voxels - per_voxel(ri_applied)) / per_voxel(rs_applied)
   } else {
     vol$voxels
   }
+  dv <- pv * per_voxel(rs_eff) + per_voxel(ri_eff)
+  new_vox <- if (use_fp) dv / per_voxel(rs_eff * ss_priv) else dv
 
-  rs_pub_raw <- get_tag_val(c("RescaleSlope", "(0028,1053)"))
-  ri_pub_raw <- get_tag_val(c("RescaleIntercept", "(0028,1052)"))
-  si_priv <- get_tag_val(c("(2005,100D)", "(2005,100d)"))
-  ss_priv <- get_tag_val(c("(2005,100E)", "(2005,100e)"))
-
-  # Also detect explicit zero ScaleSlope strings before numeric coercion drops non-finite
-  if (is.null(ss_priv)) {
-    files <- if ("file" %in% names(meta)) unique(meta$file[!is.na(meta$file)]) else character(0)
-    if (length(files) > 0L && file.exists(files[1L])) {
-      raw_ss <- tryCatch(dicom_tag_value(files[1L], "(2005,100E)")[[1L]], error = function(e) NA_character_)
-      if (!is.na(raw_ss) && nzchar(trimws(raw_ss))) {
-        cli::cli_abort("Invalid Philips private {.field ScaleSlope} (2005,100E): {raw_ss}")
-      }
-    }
-  }
-  if (!is.null(ss_priv) && abs(ss_priv) < 1e-12) {
-    cli::cli_abort("Invalid Philips private {.field ScaleSlope} (2005,100E): must be non-zero.")
-  }
-
-  rs_eff <- if (!is.null(rs_pub_raw) && abs(rs_pub_raw) >= 1e-12) rs_pub_raw else rs_applied
-  ri_eff <- if (!is.null(ri_pub_raw)) {
-    ri_pub_raw
-  } else if (!is.null(si_priv)) {
-    si_priv
-  } else {
-    ri_applied
-  }
-
-  dv <- pv * rs_eff + ri_eff
-  use_fp <- isTRUE(philips_float) && !is.null(ss_priv)
-  new_vox <- if (use_fp) {
-    dv / (rs_eff * ss_priv)
-  } else {
-    dv
+  # Provenance keeps a single value when all slices share it
+  compact <- function(v) {
+    if (all(is.na(v))) NULL else if (length(unique(v)) == 1L) v[1L] else v
   }
 
   new_prov <- append_provenance(
@@ -496,10 +501,10 @@ dicom_mr_rescale <- function(x, philips_float = TRUE) {
     params = list(
       philips_float = philips_float,
       used_philips_float = use_fp,
-      rescale_slope = rs_eff,
-      rescale_intercept = ri_eff,
-      scale_slope = ss_priv,
-      scale_intercept = si_priv
+      rescale_slope = compact(rs_eff),
+      rescale_intercept = compact(ri_eff),
+      scale_slope = compact(ss_priv),
+      scale_intercept = compact(si_priv)
     )
   )
 

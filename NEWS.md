@@ -17,6 +17,7 @@
 * Random de-identification keys always come from a cryptographically secure generator; `openssl` is now an imported package.
 * Pixel de-identification handles 8-, 16- and 32-bit and planar data, and refuses subsampled YBR data instead of leaving burned-in text unmasked.
 * `dicom_deid()` no longer overwrites same-named files from different folders.
+* The PS3.15 profile covers every attribute of Table E.1-1 (#21).
 
 ### Reading and writing fixes
 
@@ -27,6 +28,20 @@
 * GSPS, SR, SEG, RTSTRUCT and burned-in exports keep the source study and series UIDs.
 * `validate_readonly_sql()` rejects host-file reads.
 * `dicom_send()` over DIMSE no longer reports files as stored when only C-ECHO was performed.
+* `dicom_modify()` leaves large binary elements intact (#2). RLE colour images are encoded and decoded with the segment layout PS3.5 requires (#6).
+* `dicom_get()`, `dicom_send()` and `dicomweb_stow()` no longer overwrite same-named files when storing to a folder (#22).
+* `dicom_echo()` checks the presentation context and the C-ECHO status, so a peer that refuses verification is no longer reported as reachable (#18).
+
+### Segmentation, radiotherapy and annotation fixes
+
+* SEG files record the position and segment of every frame, and segments of label maps stay apart (#8). RTSTRUCT contours are read and rasterized (#9).
+* RTDOSE grids are read with their own geometry and scaling, and voxels outside the dose grid are left out of the DVH (#10). MR slices are rescaled with their own factors (#11).
+* Every segment of a 4D mask is measured on its own (#17).
+* The polygon rasterizer includes pixels on the polygon edge on all sides, and `wsi_annotations_to_mask()` no longer swaps rows and columns (#15, #16). `rasterize_polygon_2d()` takes (row, column) vertices, as now documented.
+* `plot_dicom()` honours `frame` for grayscale stacks of three slices (#12).
+* Burned-in annotations use (column, row) coordinates, and presentation states record the image each annotation belongs to (#14).
+* FHIR `ImagingStudy` identifiers use `urn:oid:` values (#19).
+* OMOP: unmapped measurements and units get concept 0 with a warning, a patient has one `person_id`, and missing study dates stay missing (#20).
 
 ---
 

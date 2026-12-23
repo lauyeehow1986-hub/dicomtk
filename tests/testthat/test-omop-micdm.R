@@ -37,11 +37,12 @@ test_that("to_omop_image_occurrence and to_omop_image_feature generate valid OHD
     "image_finding_concept_id", "alg_system", "value_as_number", "unit_concept_id"
   ) %in% names(feat_seg)))
 
-  feat_sr <- to_omop_image_feature(
+  # Its SD and long-axis measurements have no OMOP concept
+  feat_sr <- suppressWarnings(to_omop_image_feature(
     sr,
     image_occurrence_id = occ$image_occurrence_id[1L],
     person_id = occ$person_id[1L]
-  )
+  ))
   expect_s3_class(feat_sr, "tbl_df")
   expect_gte(nrow(feat_sr), 1L)
   expect_true(all(feat_sr$image_occurrence_id %in% occ$image_occurrence_id))

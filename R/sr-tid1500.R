@@ -155,7 +155,7 @@ dicom_sr_tid1500 <- function(vol,
     s_id <- as.integer(seg_tbl$segment_id[i])
     s_label <- as.character(seg_tbl$label[i])
 
-    roi_mask <- (seg_vox == s_id)
+    roi_mask <- seg_roi_mask(seg_vox, i, s_id)
     n_vox <- sum(roi_mask)
     if (n_vox == 0L) next
 

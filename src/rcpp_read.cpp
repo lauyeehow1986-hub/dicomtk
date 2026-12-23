@@ -712,9 +712,9 @@ static void parse_dataset_range(const std::vector<uint8_t>& buf,
     rec.value_str = decode_element_value(vr, vptr, vlen, big_endian);
     if (converted) {
       rec.raw_bytes.assign(vptr, vptr + vlen);
-    } else if (length <= 65536 || depth > 0 || (group == 0x0042 && element == 0x0011) ||
-               group == 0x0028) {
-      // Group 0028 holds LUT data (palette, modality, VOI) that can exceed 64 KiB.
+    } else {
+      // Always keep the bytes, whatever the size: `value_str` is a shortened
+      // display string, so the writer could not restore the element from it.
       rec.raw_bytes.assign(buf.begin() + pos, buf.begin() + pos + length);
       // Keep raw bytes little endian so they can be re-emitted by the writer.
       if (big_endian) swap_units(rec.raw_bytes, vr_swap_unit(vr));

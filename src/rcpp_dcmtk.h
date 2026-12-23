@@ -116,8 +116,8 @@ std::vector<std::vector<DcmElementRecord>> r_list_to_sq_items(const Rcpp::List& 
 
 // RLE codec helpers
 std::vector<uint8_t> decode_rle_segment(const uint8_t* data, std::size_t len, std::size_t expected_size);
-std::vector<uint8_t> decode_rle_frame(const std::vector<uint8_t>& frag, std::size_t num_pixels, int bytes_per_sample, int samples_per_pixel);
-std::vector<uint8_t> encode_rle_frame(const uint8_t* raw_pixels, std::size_t num_pixels, int bytes_per_sample, int samples_per_pixel);
+std::vector<uint8_t> decode_rle_frame(const std::vector<uint8_t>& frag, std::size_t num_pixels, int bytes_per_sample, int samples_per_pixel, int planar = 0);
+std::vector<uint8_t> encode_rle_frame(const uint8_t* raw_pixels, std::size_t num_pixels, int bytes_per_sample, int samples_per_pixel, int planar = 0);
 
 // UID generator
 std::string generate_dicom_uid(const std::string& prefix = "2.25");

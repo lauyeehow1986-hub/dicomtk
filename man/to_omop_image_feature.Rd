@@ -24,7 +24,9 @@ to_omop_image_feature(
 feature (default \code{"dicomtk"}).}
 }
 \value{
-A \link[tibble:tibble]{tibble::tibble} conforming to OHDSI \code{image_feature}.
+A \link[tibble:tibble]{tibble::tibble} conforming to OHDSI \code{image_feature}. Measurements
+and units without an entry in \link{omop_imaging_concepts} get concept \code{0}
+("No matching concept"), with a warning.
 }
 \description{
 Map Segmentation Masks or TID 1500 SR Reports to OHDSI OMOP \code{IMAGE_FEATURE}

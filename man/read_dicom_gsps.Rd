@@ -11,8 +11,13 @@ read_dicom_gsps(path)
 }
 \value{
 An S3 object of class \code{c("dicom_gsps", "dicom_pstate")} containing:
-\item{graphics}{A tibble with columns \code{layer}, \code{graphic_type}, \code{n_points}, \code{coords} (list of numeric vectors), and \code{units}.}
-\item{texts}{A tibble with columns \code{layer}, \code{text}, \code{anchor_col}, and \code{anchor_row}.}
+\item{graphics}{A tibble with columns \code{layer}, \code{graphic_type}, \code{n_points},
+\code{coords} (list of numeric vectors), \code{units}, \code{ref_sop_uid} (the image the
+graphic belongs to) and \code{slice} (its frame number); the last two are \code{NA}
+when the file does not state them. A graphic that belongs to several images
+has one row per image.}
+\item{texts}{A tibble with columns \code{layer}, \code{text}, \code{anchor_col}, \code{anchor_row},
+\code{ref_sop_uid} and \code{slice}.}
 \item{window_center}{Numeric \code{WindowCenter} (or \code{NA_real_}).}
 \item{window_width}{Numeric \code{WindowWidth} (or \code{NA_real_}).}
 \item{annotations}{Raw group \code{0x0070} header rows.}

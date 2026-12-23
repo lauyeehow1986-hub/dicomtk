@@ -11,13 +11,15 @@ to_omop_image_occurrence(source, person_map = NULL, wadors_base = NULL)
 data frame from \code{\link[=read_dicom]{read_dicom()}}.}
 
 \item{person_map}{Optional named integer vector mapping \code{PatientID} strings
-to integer OMOP \code{person_id} values.}
+to integer OMOP \code{person_id} values. Patients it does not name get an unused
+\code{person_id} each, shared by all their series.}
 
 \item{wadors_base}{Optional base DICOMweb WADO-RS URL for constructing
 \code{wadors_uri} values.}
 }
 \value{
 A \link[tibble:tibble]{tibble::tibble} conforming to OHDSI \code{image_occurrence}.
+\code{image_occurrence_date} is \code{NA} for studies without a valid \code{StudyDate}.
 }
 \description{
 Converts a \code{\link[=dicom_index_build]{dicom_index_build()}} index, DICOM directory path, or header tibble

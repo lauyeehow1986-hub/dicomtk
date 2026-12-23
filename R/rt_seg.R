@@ -59,14 +59,54 @@ read_dicom_rt <- function(path) {
     }
   }
 
-  structure(
-    list(
-      modality = mod,
-      summary = top_summary,
-      rt_elements = rt_elems,
-      dose_grid = dose_grid
+  out <- list(
+    modality = mod,
+    summary = top_summary,
+    rt_elements = rt_elems,
+    dose_grid = dose_grid
+  )
+  if (identical(mod, "RTSTRUCT")) {
+    out <- c(out, parse_rt_contours(hdr))
+  }
+  structure(out, class = "dicom_rt")
+}
+
+# Internal: `rois` and `contours` tables of an RTSTRUCT header
+parse_rt_contours <- function(hdr) {
+  # Values of `tag` in the sequence items `paths`
+  value_at <- function(tag, paths) {
+    rows <- which(hdr$tag == tag)
+    hdr$value[rows][match(paths, hdr$sequence_path[rows])]
+  }
+  as_int <- function(x) suppressWarnings(as.integer(x))
+
+  roi_rows <- which(hdr$tag == "(3006,0022)" & startsWith(hdr$sequence_path, "(3006,0020)"))
+  roi_number <- as_int(hdr$value[roi_rows])
+  roi_name <- value_at("(3006,0026)", hdr$sequence_path[roi_rows])
+  unnamed <- is.na(roi_name) | !nzchar(roi_name)
+  roi_name[unnamed] <- paste0("ROI_", roi_number[unnamed])
+
+  ref_rows <- which(hdr$tag == "(3006,0084)" & startsWith(hdr$sequence_path, "(3006,0039)"))
+  color <- value_at("(3006,002A)", hdr$sequence_path[ref_rows])
+
+  data_rows <- which(hdr$tag == "(3006,0050)")
+  paths <- hdr$sequence_path[data_rows]
+  contour_data <- lapply(strsplit(hdr$value[data_rows], "\\", fixed = TRUE), function(x) {
+    suppressWarnings(as.double(x))
+  })
+
+  list(
+    rois = tibble::tibble(
+      roi_number = roi_number,
+      roi_name = roi_name,
+      roi_color = color[match(roi_number, as_int(hdr$value[ref_rows]))]
     ),
-    class = "dicom_rt"
+    contours = tibble::tibble(
+      roi_number = as_int(value_at("(3006,0084)", sub("/\\(3006,0040\\)\\[[0-9]+\\]$", "", paths))),
+      geometric_type = value_at("(3006,0042)", paths),
+      n_points = lengths(contour_data) %/% 3L,
+      contour_data = contour_data
+    )
   )
 }
 
@@ -107,33 +147,47 @@ read_dicom_seg <- function(path, ref_volume = NULL) {
     mask <- tryCatch(read_dicom_pixels(path, rescale = FALSE), error = function(e) NULL)
   }
 
-  labels <- character()
-  if (nrow(seg_rows) > 0L) {
-    lbl_rows <- seg_rows[seg_rows$keyword == "SegmentLabel" | seg_rows$tag == "(0062,0005)", , drop = FALSE]
-    if (nrow(lbl_rows) > 0L) {
-      labels <- lbl_rows$value
-    }
+  seg_type <- toupper(dicom_tag_value(path, "SegmentationType")[[1L]])
+  seg_type <- if (identical(bits_alloc, 1L)) {
+    "binary"
+  } else if (identical(seg_type, "LABELMAP")) {
+    "labelmap"
+  } else {
+    "fractional"
   }
 
-  if (length(labels) == 0L) {
-    # Check top-level ContentLabel
-    cl_val <- dicom_tag_value(path, "(0070,0080)")[[1L]]
-    if (!is.null(cl_val) && !is.na(cl_val) && nzchar(cl_val)) {
-      labels <- cl_val
-    } else {
-      labels <- "Segment_1"
-    }
+  # Segments described in SegmentSequence (0062,0002)
+  item <- function(tag) {
+    r <- hdr$tag == tag & grepl("^\\(0062,0002\\)\\[[0-9]+\\]$", hdr$sequence_path)
+    stats::setNames(hdr$value[r], hdr$sequence_path[r])
+  }
+  numbers <- item("(0062,0004)")
+  lbl <- item("(0062,0005)")
+  items <- union(names(numbers), names(lbl))
+  if (length(items) > 0L) {
+    segment_id <- suppressWarnings(as.integer(unname(numbers[items])))
+    segment_id[is.na(segment_id)] <- seq_along(items)[is.na(segment_id)]
+    labels <- unname(lbl[items])
+    labels[is.na(labels)] <- paste0("Segment_", segment_id[is.na(labels)])
+  } else {
+    segment_id <- 1L
+    labels <- dicom_tag_value(path, "ContentLabel")[[1L]]
+    if (is.null(labels) || is.na(labels) || !nzchar(labels)) labels <- "Segment_1"
   }
 
   seg_meta <- tibble::tibble(
-    segment_id = seq_along(labels),
+    segment_id = segment_id,
     label = labels,
     category = "Anatomy",
-    type = if (identical(bits_alloc, 1L)) "binary" else "fractional"
+    type = seg_type
   )
 
   if (!is.null(ref_volume)) {
-    return(dicom_seg(mask = mask, ref_volume = ref_volume, segments = seg_meta))
+    if (is.null(mask)) {
+      cli::cli_abort("The pixel data of {.file {path}} could not be read.")
+    }
+    placed <- place_seg_frames(mask, hdr, ref_volume, segment_id, seg_type)
+    return(dicom_seg(mask = placed, ref_volume = ref_volume, segments = seg_meta))
   }
 
   structure(
@@ -144,6 +198,78 @@ read_dicom_seg <- function(path, ref_volume = NULL) {
     ),
     class = "dicom_seg"
   )
+}
+
+# Internal: put the frames of a SEG file on the slices of `ref_volume`. Returns a
+# 3D array for one segment (or a label map) and a 4D array for several.
+place_seg_frames <- function(frames, hdr, ref_volume, segment_id, seg_type) {
+  if (length(dim(frames)) == 2L) frames <- array(frames, dim = c(dim(frames), 1L))
+  n <- dim(frames)[3L]
+  dims <- as.integer(dim(ref_volume$voxels %||% ref_volume$array)[1:3])
+  if (!identical(as.integer(dim(frames)[1:2]), dims[1:2])) {
+    cli::cli_abort(c(
+      "The in-plane dimensions of the segmentation and {.arg ref_volume} differ.",
+      "x" = "Segmentation frames are {paste(dim(frames)[1:2], collapse = ' x ')}; {.arg ref_volume} is {paste(dims[1:2], collapse = ' x ')}."
+    ))
+  }
+
+  numeric_parts <- function(x) {
+    lapply(strsplit(x, "\\", fixed = TRUE), function(p) suppressWarnings(as.double(p)))
+  }
+  numbers <- suppressWarnings(as.integer(vol_extract_fg_vec(hdr, "ReferencedSegmentNumber", n)))
+  if (seg_type == "labelmap" || length(segment_id) == 1L) {
+    layer <- rep(1L, n)
+  } else {
+    layer <- match(numbers, segment_id)
+    if (anyNA(layer)) {
+      cli::cli_abort("{sum(is.na(layer))} frame{?s} of the segmentation name{?s/} no known segment.")
+    }
+  }
+
+  ipp <- numeric_parts(vol_extract_fg_vec(
+    hdr, "ImagePositionPatient", n, vol_hdr_top_val(hdr, "ImagePositionPatient")
+  ))
+  has_pos <- vapply(ipp, function(p) length(p) == 3L && all(is.finite(p)), logical(1L))
+  if (all(has_pos) && (n == 1L || length(unique(ipp)) > 1L || max(tabulate(layer)) == 1L)) {
+    iop <- numeric_parts(vol_extract_fg_vec(
+      hdr, "ImageOrientationPatient", n, vol_hdr_top_val(hdr, "ImageOrientationPatient")
+    ))
+    ref_iop <- c(ref_volume$direction$d_row, ref_volume$direction$d_col)
+    turned <- vapply(iop, function(p) {
+      length(p) == 6L && all(is.finite(p)) && length(ref_iop) == 6L && max(abs(p - ref_iop)) > 1e-2
+    }, logical(1L))
+    if (any(turned)) {
+      cli::cli_abort("The segmentation and {.arg ref_volume} have different image orientations.")
+    }
+    ijk <- world_to_voxel(ref_volume, do.call(rbind, ipp), index_base = 1L)
+    slice <- as.integer(round(ijk[, 3L]))
+    off <- slice < 1L | slice > dims[3L] | abs(ijk[, 3L] - slice) > 0.25 |
+      abs(ijk[, 1L] - 1) > 0.5 | abs(ijk[, 2L] - 1) > 0.5
+    if (any(off)) {
+      cli::cli_abort(c(
+        "The position of {sum(off)} segmentation frame{?s} matches no slice of {.arg ref_volume}.",
+        "i" = "Use the image series the segmentation was drawn on as {.arg ref_volume}."
+      ))
+    }
+  } else {
+    # No usable positions: only a full set of frames has an obvious order
+    if (!all(tabulate(layer, max(layer)) == dims[3L])) {
+      cli::cli_abort(
+        "The segmentation has {n} frame{?s} without a position, which cannot be matched to the {dims[3L]} slice{?s} of {.arg ref_volume}."
+      )
+    }
+    slice <- as.integer(stats::ave(seq_len(n), layer, FUN = seq_along))
+  }
+
+  n_layers <- if (seg_type == "labelmap") 1L else length(segment_id)
+  out <- array(0L, dim = c(dims, n_layers))
+  if (is.double(frames)) storage.mode(out) <- "double"
+  # A single binary segment is stored as a label map of its segment number
+  scale <- if (seg_type == "binary" && n_layers == 1L) segment_id else 1L
+  for (f in seq_len(n)) {
+    out[, , slice[f], layer[f]] <- pmax(out[, , slice[f], layer[f]], frames[, , f] * scale)
+  }
+  if (n_layers == 1L) array(out, dim = dims) else out
 }
 
 #' Read DICOM Parametric Map Objects (`dcmpmap`)

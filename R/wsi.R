@@ -292,7 +292,8 @@ wsi_annotations_to_mask <- function(annotations, level_dims = NULL) {
   for (i in seq_along(annotations$rois)) {
     roi <- annotations$rois[[i]]
     if (identical(toupper(roi$type), "POLYGON")) {
-      m <- rasterize_polygon_2d(roi$coords, width = w, height = h)
+      # ROI vertices are (x, y); the rasterizer takes (row, column)
+      m <- rasterize_polygon_2d(roi$coords[, 2:1, drop = FALSE], width = w, height = h)
       mask[m] <- as.integer(i)
     }
   }

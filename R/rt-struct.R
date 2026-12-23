@@ -38,6 +38,10 @@ rtstruct_to_seg <- function(rt, ref_volume, roi_numbers = NULL) {
       contours <- contours[contours$roi_number %in% roi_numbers, , drop = FALSE]
     }
 
+  }
+  if (nrow(contours) == 0L) {
+    cli::cli_warn("{.arg rt} has no contours to rasterize; the segmentation is empty.")
+  } else {
     for (i in seq_len(nrow(contours))) {
       cdata <- contours$contour_data[[i]]
       if (length(cdata) < 9L) next # Need at least 3 points (9 numbers)
@@ -127,11 +131,12 @@ seg_to_rtstruct <- function(seg, ref_volume, roi_name = NULL, roi_color = "255\\
 
   for (r_idx in seq_len(nrow(seg_tbl))) {
     s_id <- as.integer(seg_tbl$segment_id[r_idx])
+    roi_mask <- seg_roi_mask(mask_data, r_idx, s_id)
     for (k in seq_len(n_slices)) {
-      slice_mat <- if (nrow(seg_tbl) == 1L && s_id == 1L) {
+      slice_mat <- if (length(dim(mask_data)) == 3L && nrow(seg_tbl) == 1L && s_id == 1L) {
         as.matrix(mask_data[, , k] > 0)
       } else {
-        as.matrix(mask_data[, , k] == s_id)
+        roi_mask[, , k]
       }
       if (!any(slice_mat)) next
 

@@ -12,7 +12,8 @@
 #'     \item `slice`: 1-based slice index (optional, default `1L`).
 #'     \item `layer`: Graphic layer name (optional, default `"LAYER_1"`).
 #'     \item `graphic_type`: One of `"POINT"`, `"POLYLINE"`, `"INTERPOLATED"`, `"CIRCLE"`, or `"ELLIPSE"`.
-#'     \item `coords`: A list-column of numeric vectors `c(x1, y1, x2, y2, ...)` giving 2D pixel coordinates.
+#'     \item `coords`: A list-column of numeric vectors `c(x1, y1, x2, y2, ...)` giving
+#'       2D pixel coordinates, x being the column and y the row.
 #'     \item `text`: Optional character column with text annotation labels (`NA` or `""` for no text).
 #'   }
 #' @param out_path Path to the output `.dcm` presentation state file.
@@ -58,6 +59,34 @@ write_dicom_gsps <- function(annotations,
     rep(1L, n_ann)
   }
 
+  # The image every annotation belongs to. Without `ref_volume` only the slice
+  # number is known; it is stored as the frame number.
+  image_ref <- function(k) list(`(0008,1160)` = as.character(k))
+  ref_series <- NULL
+  meta <- if (inherits(ref_volume, "dicom_volume")) ref_volume$frame_meta
+  if ("SOPInstanceUID" %in% names(meta) && nrow(meta) > 0L) {
+    n_ref <- min(dim(ref_volume$voxels)[3L], nrow(meta))
+    if (n_ann > 0L && (anyNA(slices) || any(slices < 1L | slices > n_ref))) {
+      cli::cli_abort("{.field slice} of {.arg annotations} must be between 1 and {n_ref}, the slices of {.arg ref_volume}.")
+    }
+    ref_uid <- as.character(meta$SOPInstanceUID)
+    ref_class <- as.character(meta$SOPClassUID %||% rep(ref_volume$uids$sop_class_uid %||% "", nrow(meta)))
+    multiframe <- anyDuplicated(ref_uid[seq_len(n_ref)]) > 0L
+    image_ref <- function(k) {
+      ref <- list(`(0008,1150)` = ref_class[k], `(0008,1155)` = ref_uid[k])
+      if (multiframe) ref[["(0008,1160)"]] <- as.character(meta$frame[k] %||% k)
+      ref
+    }
+    used <- sort(unique(slices))
+    used <- used[!duplicated(ref_uid[used])]
+    if (length(used)) {
+      ref_series <- list(list(
+        `(0008,1140)` = lapply(used, function(k) image_ref(k)[1:2]),
+        `(0020,000E)` = vol_uid(ref_volume, "series") %||% ""
+      ))
+    }
+  }
+
   ann_items <- vector("list", n_ann)
   for (i in seq_len(n_ann)) {
     lyr <- layers[i]
@@ -80,6 +109,7 @@ write_dicom_gsps <- function(annotations,
     ))
 
     item_i <- list(
+      `(0008,1140)` = list(image_ref(slices[i])), # ReferencedImageSequence
       `(0070,0002)` = lyr,                        # GraphicLayer
       `(0070,0009)` = g_obj                       # GraphicObjectSequence
     )
@@ -148,6 +178,9 @@ write_dicom_gsps <- function(annotations,
     `(0070,0001)` = ann_items,
     `(0070,0060)` = layer_items
   )
+  if (!is.null(ref_series)) {
+    extra_sq[["(0008,1115)"]] <- ref_series       # ReferencedSeriesSequence
+  }
 
   ok <- cpp_write_dicom_dataset(
     out_path = out_path,
@@ -172,8 +205,13 @@ write_dicom_gsps <- function(annotations,
 #' @param path Path to a DICOM GSPS `.dcm` file.
 #'
 #' @return An S3 object of class `c("dicom_gsps", "dicom_pstate")` containing:
-#'   \item{graphics}{A tibble with columns `layer`, `graphic_type`, `n_points`, `coords` (list of numeric vectors), and `units`.}
-#'   \item{texts}{A tibble with columns `layer`, `text`, `anchor_col`, and `anchor_row`.}
+#'   \item{graphics}{A tibble with columns `layer`, `graphic_type`, `n_points`,
+#'     `coords` (list of numeric vectors), `units`, `ref_sop_uid` (the image the
+#'     graphic belongs to) and `slice` (its frame number); the last two are `NA`
+#'     when the file does not state them. A graphic that belongs to several images
+#'     has one row per image.}
+#'   \item{texts}{A tibble with columns `layer`, `text`, `anchor_col`, `anchor_row`,
+#'     `ref_sop_uid` and `slice`.}
 #'   \item{window_center}{Numeric `WindowCenter` (or `NA_real_`).}
 #'   \item{window_width}{Numeric `WindowWidth` (or `NA_real_`).}
 #'   \item{annotations}{Raw group `0x0070` header rows.}
@@ -189,6 +227,22 @@ read_dicom_gsps <- function(path) {
     rlang::abort("`path` must be a single existing DICOM file path.")
   }
   hdr <- read_dicom(path, include_sequences = TRUE)
+
+  # Images that the graphic annotation item at `prefix` belongs to
+  image_refs <- function(prefix) {
+    in_ref <- startsWith(hdr$sequence_path, paste0(prefix, "/(0008,1140)["))
+    items <- unique(hdr$sequence_path[in_ref])
+    refs <- lapply(items, function(p) {
+      at <- function(tag) hdr$value[in_ref & hdr$sequence_path == p & hdr$tag == tag][1L]
+      frames <- suppressWarnings(as.integer(strsplit(at("(0008,1160)"), "\\", fixed = TRUE)[[1L]]))
+      tibble::tibble(ref_sop_uid = at("(0008,1155)"), slice = frames)
+    })
+    if (length(refs)) {
+      dplyr::bind_rows(refs)
+    } else {
+      tibble::tibble(ref_sop_uid = NA_character_, slice = NA_integer_)
+    }
+  }
 
   # Parse GraphicObjectSequence (0070,0009) items
   gtype_rows <- which(hdr$tag == "(0070,0023)")
@@ -217,7 +271,8 @@ read_dicom_gsps <- function(path) {
       graphic_type = g_type,
       n_points = if (!is.na(n_pts_val)) n_pts_val else length(coords_num) %/% 2L,
       coords = list(coords_num),
-      units = units_val
+      units = units_val,
+      image_refs(ann_prefix)
     )
   }
 
@@ -245,7 +300,8 @@ read_dicom_gsps <- function(path) {
       layer = lyr_val,
       text = txt_val,
       anchor_col = anc_num[1L],
-      anchor_row = anc_num[2L]
+      anchor_row = anc_num[2L],
+      image_refs(ann_prefix)
     )
   }
 
@@ -257,7 +313,9 @@ read_dicom_gsps <- function(path) {
       graphic_type = character(),
       n_points = integer(),
       coords = list(),
-      units = character()
+      units = character(),
+      ref_sop_uid = character(),
+      slice = integer()
     )
   }
 
@@ -268,7 +326,9 @@ read_dicom_gsps <- function(path) {
       layer = character(),
       text = character(),
       anchor_col = numeric(),
-      anchor_row = numeric()
+      anchor_row = numeric(),
+      ref_sop_uid = character(),
+      slice = integer()
     )
   }
 

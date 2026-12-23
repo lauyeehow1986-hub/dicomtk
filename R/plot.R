@@ -156,10 +156,13 @@ plot_dicom <- function(x,
   cols <- dims[2L]
 
   # Extract 2D slice if 3D monochrome
-  if (length(dims) == 3L && dims[3L] != 3L) {
+  photometric <- toupper(as.character(attr(px, "photometric") %||% ""))[1L]
+  is_color <- length(dims) == 3L && dims[3L] == 3L &&
+    grepl("^(RGB|YBR|PALETTE)", photometric)
+  if (length(dims) == 3L && !is_color) {
     idx <- max(1L, min(as.integer(frame), dims[3L]))
     mat <- win[, , idx]
-  } else if (length(dims) == 3L && dims[3L] == 3L) {
+  } else if (is_color) {
     # Convert RGB to luminance for tidy raster or use raster annotation
     mat <- 0.299 * win[, , 1L] + 0.587 * win[, , 2L] + 0.114 * win[, , 3L]
   } else {

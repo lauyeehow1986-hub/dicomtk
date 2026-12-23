@@ -10,7 +10,7 @@ test_that("as_fhir_imaging_study and from_fhir_imaging_study round-trip Study/Se
   expect_equal(study$subject$reference, "Patient/p-001")
   expect_gte(study$numberOfSeries, 1L)
   expect_gte(study$numberOfInstances, 3L)
-  expect_true(grepl("^urn:dicom:uid:", study$identifier[[1L]]$value))
+  expect_true(grepl("^urn:oid:", study$identifier[[1L]]$value))
 
   rt <- from_fhir_imaging_study(study)
   expect_s3_class(rt, "tbl_df")

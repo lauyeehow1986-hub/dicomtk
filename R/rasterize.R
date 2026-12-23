@@ -2,7 +2,12 @@
 #'
 #' Rasterizes a 2D planar polygon into a binary mask of dimensions `height x width`.
 #'
-#' @param coords A 2-column numeric matrix of (x, y) vertex coordinates.
+#' A pixel belongs to the mask when its centre lies inside the polygon or on its
+#' edge.
+#'
+#' @param coords A 2-column numeric matrix of 1-based (row, column) vertex
+#'   coordinates, as returned by [trace_contours_2d()]. For (x, y) coordinates
+#'   swap the columns: `coords[, 2:1]`.
 #' @param width Grid width (number of columns).
 #' @param height Grid height (number of rows).
 #'
@@ -29,7 +34,8 @@ rasterize_polygon_2d <- function(coords, width, height) {
 #' Rasterizes multiple 2D planar polygons (e.g. outer contour and inner holes)
 #' using either `"evenodd"` or `"nonzero"` winding fill rules.
 #'
-#' @param polygons A list of 2-column numeric matrices.
+#' @param polygons A list of 2-column numeric matrices of (row, column) vertices,
+#'   as for [rasterize_polygon_2d()].
 #' @param width Grid width.
 #' @param height Grid height.
 #' @param rule Fill rule: `"evenodd"` (default) or `"nonzero"`.
