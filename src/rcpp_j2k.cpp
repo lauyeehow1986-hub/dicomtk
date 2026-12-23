@@ -7,16 +7,21 @@
 // decoder understands HTJ2K codestreams. Without it every entry point below
 // still compiles and simply reports that the codec is unavailable.
 //
-// Only decoding is implemented. DICOM transfer syntaxes covered:
+// Decoding covers these DICOM transfer syntaxes:
 //   1.2.840.10008.1.2.4.90   JPEG 2000 Image Compression (Lossless Only)
 //   1.2.840.10008.1.2.4.91   JPEG 2000 Image Compression
 //   1.2.840.10008.1.2.4.201  HTJ2K (Lossless Only)
 //   1.2.840.10008.1.2.4.202  HTJ2K (Lossless Only, RPCL)
 //   1.2.840.10008.1.2.4.203  HTJ2K
+//
+// Encoding covers .90 and .91 only. OpenJPEG has no HTJ2K *encoder* (that
+// would need OpenJPH), so .201/.202/.203 are decode-only.
 
 #include "rcpp_dcmtk.h"
 #include <Rcpp.h>
 
+#include <algorithm>
+#include <cstdint>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -122,6 +127,48 @@ void mem_msg(const char* msg, void* client) {
   if (msg == nullptr || client == nullptr) return;
   std::string* sink = static_cast<std::string*>(client);
   if (sink->size() < 1024) sink->append(msg);
+}
+
+// Random-access sink for the encoder: OpenJPEG writes mostly sequentially but
+// seeks back to patch marker lengths, so writes must be able to land before
+// the end of the buffer.
+struct MemSink {
+  std::vector<uint8_t> buf;
+  OPJ_SIZE_T pos = 0;
+  void grow_to(OPJ_SIZE_T n) {
+    if (buf.size() < n) buf.resize(n, 0);
+  }
+};
+
+OPJ_SIZE_T sink_write(void* buffer, OPJ_SIZE_T nbytes, void* user) {
+  MemSink* m = static_cast<MemSink*>(user);
+  if (m == nullptr || nbytes == 0) return static_cast<OPJ_SIZE_T>(-1);
+  m->grow_to(m->pos + nbytes);
+  std::memcpy(m->buf.data() + m->pos, buffer, nbytes);
+  m->pos += nbytes;
+  return nbytes;
+}
+
+OPJ_OFF_T sink_skip(OPJ_OFF_T nbytes, void* user) {
+  MemSink* m = static_cast<MemSink*>(user);
+  if (m == nullptr) return -1;
+  if (nbytes < 0) {
+    OPJ_SIZE_T back = static_cast<OPJ_SIZE_T>(-nbytes);
+    if (back > m->pos) return -1;
+    m->pos -= back;
+    return nbytes;
+  }
+  m->pos += static_cast<OPJ_SIZE_T>(nbytes);
+  m->grow_to(m->pos);
+  return nbytes;
+}
+
+OPJ_BOOL sink_seek(OPJ_OFF_T nbytes, void* user) {
+  MemSink* m = static_cast<MemSink*>(user);
+  if (m == nullptr || nbytes < 0) return OPJ_FALSE;
+  m->pos = static_cast<OPJ_SIZE_T>(nbytes);
+  m->grow_to(m->pos);
+  return OPJ_TRUE;
 }
 
 // Frees OpenJPEG handles on every exit path, including Rcpp::stop().
@@ -289,7 +336,180 @@ J2kFrameInfo decode_j2k_frame_bytes(const uint8_t* data, std::size_t len,
   return info;
 }
 
+std::vector<uint8_t> encode_j2k_frame(const uint8_t* data, std::size_t len,
+                                      const J2kEncodeSpec& spec) {
+  if (data == nullptr) {
+    Rcpp::stop("No pixel data to JPEG 2000 compress.");
+  }
+  if (spec.width <= 0 || spec.height <= 0 || spec.samples <= 0) {
+    Rcpp::stop("Invalid image geometry for JPEG 2000 compression.");
+  }
+  if (spec.samples > 4) {
+    Rcpp::stop("JPEG 2000 compression supports at most 4 samples per pixel.");
+  }
+
+  const int bytes_per_sample = (spec.bits_allocated + 7) / 8;
+  if (bytes_per_sample < 1 || bytes_per_sample > 4) {
+    Rcpp::stop("Unsupported BitsAllocated (" +
+               std::to_string(spec.bits_allocated) +
+               ") for JPEG 2000 compression.");
+  }
+  const std::size_t npix = static_cast<std::size_t>(spec.width) *
+                           static_cast<std::size_t>(spec.height);
+  const std::size_t need = npix * static_cast<std::size_t>(spec.samples) *
+                           static_cast<std::size_t>(bytes_per_sample);
+  if (len < need) {
+    Rcpp::stop("Pixel data is " + std::to_string(len) + " bytes but " +
+               std::to_string(need) + " are needed for a " +
+               std::to_string(spec.width) + "x" + std::to_string(spec.height) +
+               " frame.");
+  }
+
+  int prec = spec.bits_stored > 0 ? spec.bits_stored : spec.bits_allocated;
+  if (prec < 1 || prec > spec.bits_allocated) prec = spec.bits_allocated;
+  // JPEG 2000 Part 1 allows up to 38 bits, but OpenJPEG implements at most 31.
+  if (prec > 31) {
+    Rcpp::stop(
+        "JPEG 2000 compression supports at most 31 bits per sample, but this "
+        "image stores " + std::to_string(prec) +
+        ". Keep it uncompressed or use RLE (dicom_compress(method = \"rle\")).");
+  }
+
+  // Build the OpenJPEG image.
+  opj_image_cmptparm_t cmptparm[4];
+  std::memset(cmptparm, 0, sizeof(cmptparm));
+  for (int c = 0; c < spec.samples; ++c) {
+    cmptparm[c].dx = 1;
+    cmptparm[c].dy = 1;
+    cmptparm[c].w = static_cast<OPJ_UINT32>(spec.width);
+    cmptparm[c].h = static_cast<OPJ_UINT32>(spec.height);
+    cmptparm[c].x0 = 0;
+    cmptparm[c].y0 = 0;
+    cmptparm[c].prec = static_cast<OPJ_UINT32>(prec);
+#if OPJ_VERSION_MAJOR == 2 && OPJ_VERSION_MINOR < 5
+    cmptparm[c].bpp = static_cast<OPJ_UINT32>(prec);
+#endif
+    cmptparm[c].sgnd = spec.pixel_representation == 1 ? 1 : 0;
+  }
+
+  OPJ_COLOR_SPACE cs = (spec.samples >= 3) ? OPJ_CLRSPC_SRGB : OPJ_CLRSPC_GRAY;
+  std::string log;
+  OpjHandles h;
+  h.image = opj_image_create(static_cast<OPJ_UINT32>(spec.samples), cmptparm, cs);
+  if (h.image == nullptr) {
+    Rcpp::stop("OpenJPEG could not allocate an image for compression.");
+  }
+  h.image->x0 = 0;
+  h.image->y0 = 0;
+  h.image->x1 = static_cast<OPJ_UINT32>(spec.width);
+  h.image->y1 = static_cast<OPJ_UINT32>(spec.height);
+
+  // Copy DICOM samples into per-component planes, honouring both pixel- and
+  // plane-interleaved sources. Bits outside BitsStored carry no pixel value
+  // (PS3.5 C.7.6.3), so shift by HighBit and mask exactly as the pixel reader
+  // does; otherwise padding bits would be compressed as if they were data.
+  const bool sgnd = spec.pixel_representation == 1;
+  const int high_bit = (spec.high_bit >= 0 && spec.high_bit < spec.bits_allocated)
+                           ? spec.high_bit
+                           : prec - 1;
+  const int shift_right = std::max(0, (high_bit + 1) - prec);
+  const uint64_t value_mask = (prec >= 64) ? ~0ULL
+                                           : ((1ULL << prec) - 1ULL);
+  const uint64_t sign_bit = 1ULL << (prec - 1);
+
+  for (int c = 0; c < spec.samples; ++c) {
+    int32_t* dst = h.image->comps[c].data;
+    for (std::size_t p = 0; p < npix; ++p) {
+      std::size_t idx = spec.planar ? (static_cast<std::size_t>(c) * npix + p)
+                                    : (p * static_cast<std::size_t>(spec.samples) +
+                                       static_cast<std::size_t>(c));
+      const uint8_t* s = data + idx * static_cast<std::size_t>(bytes_per_sample);
+      uint64_t u = 0;
+      for (int b = bytes_per_sample - 1; b >= 0; --b) {
+        u = (u << 8) | static_cast<uint64_t>(s[b]);
+      }
+      u = (u >> shift_right) & value_mask;
+      int32_t v;
+      if (sgnd && (u & sign_bit)) {
+        v = static_cast<int32_t>(static_cast<int64_t>(u | ~value_mask));
+      } else {
+        v = static_cast<int32_t>(u);
+      }
+      dst[p] = v;
+    }
+    Rcpp::checkUserInterrupt();
+  }
+
+  opj_cparameters_t params;
+  opj_set_default_encoder_parameters(&params);
+  params.cod_format = 0;      // raw J2K codestream, as DICOM encapsulates it
+  params.tcp_numlayers = 1;
+  params.cp_disto_alloc = 1;
+  if (spec.lossless) {
+    params.tcp_rates[0] = 0;  // 0 means lossless in OpenJPEG's rate allocation
+    params.irreversible = 0;  // 5/3 reversible wavelet
+  } else {
+    double rate = spec.rate > 1.0 ? spec.rate : 10.0;
+    params.tcp_rates[0] = static_cast<float>(rate);
+    params.irreversible = 1;  // 9/7 irreversible wavelet
+  }
+  // The multi-component transform is only defined for >= 3 components.
+  params.tcp_mct = (spec.samples >= 3 && spec.use_mct) ? 1 : 0;
+
+  // 2^(numresolution-1) must fit inside the image.
+  int smaller = spec.width < spec.height ? spec.width : spec.height;
+  int numres = 1;
+  while (numres < 6 && (1 << numres) <= smaller) ++numres;
+  params.numresolution = numres;
+
+  h.codec = opj_create_compress(OPJ_CODEC_J2K);
+  if (h.codec == nullptr) {
+    Rcpp::stop("OpenJPEG could not create a JPEG 2000 encoder.");
+  }
+  opj_set_error_handler(h.codec, mem_msg, &log);
+  opj_set_warning_handler(h.codec, mem_msg, &log);
+  opj_set_info_handler(h.codec, nullptr, nullptr);
+
+  if (!opj_setup_encoder(h.codec, &params, h.image)) {
+    Rcpp::stop("OpenJPEG encoder setup failed. " + tidy(log));
+  }
+
+  MemSink sink;
+  h.stream = opj_stream_default_create(OPJ_FALSE);  // write stream
+  if (h.stream == nullptr) {
+    Rcpp::stop("OpenJPEG could not allocate an encoding stream.");
+  }
+  opj_stream_set_user_data(h.stream, &sink, nullptr);
+  opj_stream_set_write_function(h.stream, sink_write);
+  opj_stream_set_skip_function(h.stream, sink_skip);
+  opj_stream_set_seek_function(h.stream, sink_seek);
+
+  if (!opj_start_compress(h.codec, h.image, h.stream)) {
+    Rcpp::stop("OpenJPEG could not start compression. " + tidy(log));
+  }
+  if (!opj_encode(h.codec, h.stream)) {
+    Rcpp::stop("OpenJPEG could not encode the frame. " + tidy(log));
+  }
+  if (!opj_end_compress(h.codec, h.stream)) {
+    Rcpp::stop("OpenJPEG could not finish compression. " + tidy(log));
+  }
+
+  // The sink is only as long as the farthest byte written.
+  if (sink.buf.size() < sink.pos) sink.buf.resize(sink.pos, 0);
+  if (sink.buf.empty()) {
+    Rcpp::stop("OpenJPEG produced an empty JPEG 2000 codestream.");
+  }
+  return sink.buf;
+}
+
 #else  // !DICOMTK_HAVE_OPENJPEG
+
+std::vector<uint8_t> encode_j2k_frame(const uint8_t*, std::size_t,
+                                      const J2kEncodeSpec&) {
+  Rcpp::stop(
+      "dicomtk was built without OpenJPEG, so JPEG 2000 compression is not "
+      "available. Install OpenJPEG and reinstall dicomtk from source.");
+}
 
 J2kFrameInfo decode_j2k_frame_bytes(const uint8_t*, std::size_t, int, int,
                                     std::vector<uint8_t>&) {

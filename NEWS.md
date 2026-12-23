@@ -11,6 +11,14 @@
   `OPENJPEG_CFLAGS`/`OPENJPEG_LIBS` override the search and
   `DICOMTK_DISABLE_OPENJPEG=1` skips it. Builds without OpenJPEG are
   unaffected and report the codecs as unavailable.
+* `dicom_compress()` gains `method = "j2k"` (JPEG 2000 Lossless,
+  `1.2.840.10008.1.2.4.90`, reversible 5/3 wavelet) and
+  `method = "j2k_lossy"` (`...4.91`, irreversible 9/7 wavelet at the new
+  `ratio` argument). Three-sample RGB input uses the multi-component
+  transform, so output carries `YBR_RCT`/`YBR_ICT` as PS3.5 A.4.4 requires and
+  `dicom_decompress()` converts it back to `RGB`; lossy output also sets
+  Lossy Image Compression (0028,2110), its ratio and method. There is no HTJ2K
+  method: OpenJPEG decodes HTJ2K but cannot encode it.
 * `dicom_info()` gains `openjpeg_version` and `htj2k` columns, and
   `dicom_capabilities()`'s `jpeg2000`/`htj2k` entries now become `TRUE` when
   OpenJPEG is linked in.

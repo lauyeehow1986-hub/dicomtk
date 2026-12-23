@@ -144,6 +144,27 @@ J2kFrameInfo decode_j2k_frame_bytes(const uint8_t* data, std::size_t len,
                                     int pixel_representation,
                                     std::vector<uint8_t>& out);
 
+// How one frame should be JPEG 2000 compressed. OpenJPEG has no HTJ2K
+// encoder, so this covers .4.90 (lossless) and .4.91 (lossy) only.
+struct J2kEncodeSpec {
+  int width = 0;
+  int height = 0;
+  int samples = 1;
+  int bits_allocated = 16;
+  int bits_stored = 16;
+  int high_bit = 15;
+  int pixel_representation = 0;
+  bool planar = false;   // source is plane-interleaved (PlanarConfiguration 1)
+  bool lossless = true;
+  bool use_mct = false;  // apply the multi-component transform (>= 3 samples)
+  double rate = 10.0;    // target compression ratio when lossy
+};
+
+// Returns one JPEG 2000 codestream for the frame at `data`. Raises an R error
+// (never returns) when OpenJPEG is absent or encoding fails.
+std::vector<uint8_t> encode_j2k_frame(const uint8_t* data, std::size_t len,
+                                      const J2kEncodeSpec& spec);
+
 // UID generator
 std::string generate_dicom_uid(const std::string& prefix = "2.25");
 

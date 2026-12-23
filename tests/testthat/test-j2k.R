@@ -165,3 +165,151 @@ test_that("a corrupt JPEG 2000 codestream fails cleanly", {
   writeBin(raw_bytes[seq_len(as.integer(length(raw_bytes) * 0.6))], bad)
   expect_error(dicom_decompress(bad, withr::local_tempfile(fileext = ".dcm")))
 })
+
+# ---- compression -----------------------------------------------------------
+
+# OpenJPEG encodes JPEG 2000 Part 1 but not HTJ2K, so dicom_compress() offers
+# "j2k" (.4.90, reversible 5/3) and "j2k_lossy" (.4.91, irreversible 9/7).
+
+j2k_fixture <- function(name) {
+  p <- system.file("extdata", "fixtures", name, package = "dicomtk")
+  if (!nzchar(p)) skip(paste("fixture", name, "not installed"))
+  p
+}
+
+# A real, downloaded CT slice; synthetic noise fixtures do not compress.
+j2k_real_image <- function() {
+  p <- file.path(dicomtk_fixture_dir(), "ct_pydicom_small", "CT_small.dcm")
+  if (file.exists(p)) p else NULL
+}
+
+test_that("dicom_compress() rejects an unknown method", {
+  f <- j2k_fixture("mono16_bits12.dcm")
+  expect_error(dicom_compress(f, tempfile(fileext = ".dcm"), method = "htj2k"))
+})
+
+test_that("dicom_compress() explains itself when OpenJPEG is absent", {
+  skip_if(dicomtk:::cpp_has_openjpeg(), "OpenJPEG is linked in")
+  f <- j2k_fixture("mono16_bits12.dcm")
+  expect_error(
+    dicom_compress(f, tempfile(fileext = ".dcm"), method = "j2k"),
+    "OpenJPEG"
+  )
+})
+
+for (fx in c("mono16_bits12.dcm", "rgb8_planar0.dcm", "rgb8_planar1.dcm")) {
+  local({
+    fx <- fx
+    test_that(paste("lossless JPEG 2000 round-trips exactly:", fx), {
+      require_codec("jpeg2000")
+      skip_if_not(dicomtk:::cpp_has_openjpeg(), "built without OpenJPEG")
+      src <- j2k_fixture(fx)
+
+      enc <- withr::local_tempfile(fileext = ".dcm")
+      dec <- withr::local_tempfile(fileext = ".dcm")
+      dicom_compress(src, enc, method = "j2k")
+
+      expect_equal(dicomtk:::dicom_transfer_syntax_of(enc),
+                   "1.2.840.10008.1.2.4.90")
+      # Encapsulated pixel data still needs decompressing before reading.
+      expect_error(read_dicom_pixels(enc, rescale = FALSE), "dicom_decompress")
+
+      dicom_decompress(enc, dec)
+      expect_equal(
+        as.numeric(read_dicom_pixels(dec, rescale = FALSE)),
+        as.numeric(read_dicom_pixels(src, rescale = FALSE))
+      )
+    })
+  })
+}
+
+test_that("RGB is carried as YBR_RCT/YBR_ICT and comes back as RGB", {
+  require_codec("jpeg2000")
+  skip_if_not(dicomtk:::cpp_has_openjpeg(), "built without OpenJPEG")
+  src <- j2k_fixture("rgb8_planar1.dcm")
+  pi_of <- function(p) {
+    h <- read_dicom_header(p)
+    trimws(h$value[h$tag == "(0028,0004)"][1])
+  }
+
+  for (spec in list(c("j2k", "YBR_RCT"), c("j2k_lossy", "YBR_ICT"))) {
+    enc <- withr::local_tempfile(fileext = ".dcm")
+    dec <- withr::local_tempfile(fileext = ".dcm")
+    dicom_compress(src, enc, method = spec[1], ratio = 4)
+    # PS3.5 A.4.4: the MCT changes the photometric interpretation...
+    expect_equal(pi_of(enc), spec[2])
+    h <- read_dicom_header(enc)
+    expect_equal(trimws(h$value[h$tag == "(0028,0006)"][1]), "0")
+    # ...and decoding undoes it.
+    dicom_decompress(enc, dec)
+    expect_equal(pi_of(dec), "RGB")
+  }
+})
+
+test_that("lossy JPEG 2000 shrinks the file and declares itself", {
+  require_codec("jpeg2000")
+  skip_if_not(dicomtk:::cpp_has_openjpeg(), "built without OpenJPEG")
+  # A real image, not synthetic noise, so compression actually bites.
+  src <- j2k_real_image()
+  skip_if(is.null(src), "CT fixture not cached")
+
+  enc <- withr::local_tempfile(fileext = ".dcm")
+  dec <- withr::local_tempfile(fileext = ".dcm")
+  dicom_compress(src, enc, method = "j2k_lossy", ratio = 10)
+
+  expect_equal(dicomtk:::dicom_transfer_syntax_of(enc), "1.2.840.10008.1.2.4.91")
+  expect_lt(file.size(enc), file.size(src))
+
+  h <- read_dicom_header(enc)
+  tag <- function(t) trimws(h$value[h$tag == t][1])
+  expect_equal(tag("(0028,2110)"), "01")          # LossyImageCompression
+  expect_equal(tag("(0028,2112)"), "10")          # ratio actually requested
+  expect_equal(tag("(0028,2114)"), "ISO_15444_1") # method
+
+  dicom_decompress(enc, dec)
+  a <- as.numeric(read_dicom_pixels(src, rescale = FALSE))
+  b <- as.numeric(read_dicom_pixels(dec, rescale = FALSE))
+  expect_equal(length(a), length(b))
+  # Lossy, but it must still be the same picture.
+  expect_lt(mean(abs(a - b)), 0.02 * diff(range(a)))
+})
+
+test_that("lossless JPEG 2000 compresses a real image", {
+  require_codec("jpeg2000")
+  skip_if_not(dicomtk:::cpp_has_openjpeg(), "built without OpenJPEG")
+  src <- j2k_real_image()
+  skip_if(is.null(src), "CT fixture not cached")
+
+  enc <- withr::local_tempfile(fileext = ".dcm")
+  dec <- withr::local_tempfile(fileext = ".dcm")
+  dicom_compress(src, enc, method = "j2k")
+  expect_lt(file.size(enc), file.size(src))
+  dicom_decompress(enc, dec)
+  expect_equal(
+    as.numeric(read_dicom_pixels(dec, rescale = FALSE)),
+    as.numeric(read_dicom_pixels(src, rescale = FALSE))
+  )
+})
+
+test_that("dicom_compress() refuses input it cannot encode", {
+  require_codec("jpeg2000")
+  skip_if_not(dicomtk:::cpp_has_openjpeg(), "built without OpenJPEG")
+
+  # 32 bits per sample is beyond what OpenJPEG encodes.
+  wide <- j2k_fixture("mono32_signed.dcm")
+  expect_error(dicom_compress(wide, tempfile(fileext = ".dcm"), method = "j2k"),
+               "31 bits")
+
+  # Already-encapsulated input must be decompressed first.
+  src <- j2k_fixture("mono16_bits12.dcm")
+  rle <- withr::local_tempfile(fileext = ".dcm")
+  dicom_compress(src, rle, method = "rle")
+  expect_error(dicom_compress(rle, tempfile(fileext = ".dcm"), method = "j2k"),
+               "decompress")
+
+  # A nonsensical ratio is caught before any work happens.
+  expect_error(
+    dicom_compress(src, tempfile(fileext = ".dcm"), method = "j2k_lossy", ratio = 0.5),
+    "greater than 1"
+  )
+})

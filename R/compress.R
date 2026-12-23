@@ -1,28 +1,94 @@
-#' Compress a DICOM File (Lossless RLE)
+#' Compress a DICOM File (RLE or JPEG 2000)
 #'
-#' Compresses native uncompressed pixel data into DICOM Lossless RLE transfer
-#' syntax (`1.2.840.10008.1.2.5`, per DICOM PS3.5 Annex G).
+#' Compresses native uncompressed pixel data into an encapsulated DICOM
+#' transfer syntax.
 #'
-#' @param path Input DICOM file path.
+#' Available methods:
+#'
+#' * `"rle"` (default): RLE Lossless (`1.2.840.10008.1.2.5`, DICOM PS3.5
+#'   Annex G). Always available.
+#' * `"j2k"`: JPEG 2000 Image Compression (Lossless Only),
+#'   `1.2.840.10008.1.2.4.90`, using the reversible 5/3 wavelet.
+#' * `"j2k_lossy"`: JPEG 2000 Image Compression, `1.2.840.10008.1.2.4.91`,
+#'   using the irreversible 9/7 wavelet at the compression ratio given by
+#'   `ratio`.
+#'
+#' Both JPEG 2000 methods need `dicomtk` to have been compiled against
+#' OpenJPEG; check with `dicom_capabilities("jpeg2000")` and see
+#' [dicom_decompress()] for how to install it. There is no HTJ2K method:
+#' OpenJPEG decodes HTJ2K but cannot encode it.
+#'
+#' For three-sample `RGB` images the JPEG 2000 methods apply the
+#' multi-component transform, so the output's Photometric Interpretation
+#' becomes `YBR_RCT` (lossless) or `YBR_ICT` (lossy), as DICOM PS3.5 A.4.4
+#' requires. [dicom_decompress()] converts it back to `RGB`. Lossy output also
+#' sets Lossy Image Compression (0028,2110), its ratio (0028,2112) and method
+#' (0028,2114).
+#'
+#' @param path Input DICOM file path. Must hold uncompressed pixel data;
+#'   decompress an already-encapsulated file first.
 #' @param out_path Output compressed DICOM file path. Defaults to a temporary
 #'   `.dcm` file.
-#' @param method Compression method (`"rle"`).
+#' @param method Compression method: `"rle"` (default), `"j2k"` or
+#'   `"j2k_lossy"`.
+#' @param ratio Target compression ratio for `method = "j2k_lossy"`; a number
+#'   greater than 1, where 10 means roughly a tenth of the original size.
+#'   Ignored by the lossless methods.
 #'
 #' @return Invisibly returns `out_path`.
+#' @seealso [dicom_decompress()], [dicom_codecs()], [dicom_capabilities()]
 #' @export
 #' @examples
 #' dcm_file <- system.file("extdata", "example.dcm", package = "dicomtk")
 #' rle_file <- dicom_compress(dcm_file)
 #' file.exists(rle_file)
 #' unlink(rle_file)
+#'
+#' # JPEG 2000, when this build has OpenJPEG:
+#' if (dicom_capabilities("jpeg2000")) {
+#'   j2k_file <- dicom_compress(dcm_file, method = "j2k")
+#'   back <- dicom_decompress(j2k_file)
+#'   identical(
+#'     as.numeric(read_dicom_pixels(back, rescale = FALSE)),
+#'     as.numeric(read_dicom_pixels(dcm_file, rescale = FALSE))
+#'   )
+#'   unlink(c(j2k_file, back))
+#' }
 dicom_compress <- function(path,
                            out_path = tempfile(fileext = ".dcm"),
-                           method = c("rle")) {
+                           method = c("rle", "j2k", "j2k_lossy"),
+                           ratio = 10) {
   method <- match.arg(method)
   if (length(path) != 1L || !file.exists(path)) {
     rlang::abort("`path` must be a single existing DICOM file path.")
   }
-  cpp_dcm_transcode_rle(normalizePath(path, mustWork = TRUE), out_path, compress = TRUE)
+  path <- normalizePath(path, mustWork = TRUE)
+
+  if (method == "rle") {
+    cpp_dcm_transcode_rle(path, out_path, compress = TRUE)
+    return(invisible(out_path))
+  }
+
+  if (!cpp_has_openjpeg()) {
+    rlang::abort(c(
+      sprintf("JPEG 2000 compression (`method = \"%s\"`) needs OpenJPEG.", method),
+      i = "This build of dicomtk was compiled without it.",
+      i = paste(
+        "Install OpenJPEG (`brew install openjpeg`,",
+        "`apt install libopenjp2-7-dev`, `dnf install openjpeg2-devel`)",
+        "and reinstall dicomtk from source."
+      )
+    ))
+  }
+
+  lossless <- method == "j2k"
+  if (!lossless) {
+    if (!is.numeric(ratio) || length(ratio) != 1L || is.na(ratio) || ratio <= 1) {
+      rlang::abort("`ratio` must be a single number greater than 1.")
+    }
+  }
+  cpp_dcm_transcode_j2k(path, out_path, lossless = lossless,
+                        rate = if (lossless) 0 else as.numeric(ratio))
   invisible(out_path)
 }
 

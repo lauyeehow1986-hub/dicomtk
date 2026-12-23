@@ -2,28 +2,77 @@
 % Please edit documentation in R/compress.R
 \name{dicom_compress}
 \alias{dicom_compress}
-\title{Compress a DICOM File (Lossless RLE)}
+\title{Compress a DICOM File (RLE or JPEG 2000)}
 \usage{
-dicom_compress(path, out_path = tempfile(fileext = ".dcm"), method = c("rle"))
+dicom_compress(
+  path,
+  out_path = tempfile(fileext = ".dcm"),
+  method = c("rle", "j2k", "j2k_lossy"),
+  ratio = 10
+)
 }
 \arguments{
-\item{path}{Input DICOM file path.}
+\item{path}{Input DICOM file path. Must hold uncompressed pixel data;
+decompress an already-encapsulated file first.}
 
 \item{out_path}{Output compressed DICOM file path. Defaults to a temporary
 \code{.dcm} file.}
 
-\item{method}{Compression method (\code{"rle"}).}
+\item{method}{Compression method: \code{"rle"} (default), \code{"j2k"} or
+\code{"j2k_lossy"}.}
+
+\item{ratio}{Target compression ratio for \code{method = "j2k_lossy"}; a number
+greater than 1, where 10 means roughly a tenth of the original size.
+Ignored by the lossless methods.}
 }
 \value{
 Invisibly returns \code{out_path}.
 }
 \description{
-Compresses native uncompressed pixel data into DICOM Lossless RLE transfer
-syntax (\verb{1.2.840.10008.1.2.5}, per DICOM PS3.5 Annex G).
+Compresses native uncompressed pixel data into an encapsulated DICOM
+transfer syntax.
+}
+\details{
+Available methods:
+\itemize{
+\item \code{"rle"} (default): RLE Lossless (\verb{1.2.840.10008.1.2.5}, DICOM PS3.5
+Annex G). Always available.
+\item \code{"j2k"}: JPEG 2000 Image Compression (Lossless Only),
+\verb{1.2.840.10008.1.2.4.90}, using the reversible 5/3 wavelet.
+\item \code{"j2k_lossy"}: JPEG 2000 Image Compression, \verb{1.2.840.10008.1.2.4.91},
+using the irreversible 9/7 wavelet at the compression ratio given by
+\code{ratio}.
+}
+
+Both JPEG 2000 methods need \code{dicomtk} to have been compiled against
+OpenJPEG; check with \code{dicom_capabilities("jpeg2000")} and see
+\code{\link[=dicom_decompress]{dicom_decompress()}} for how to install it. There is no HTJ2K method:
+OpenJPEG decodes HTJ2K but cannot encode it.
+
+For three-sample \code{RGB} images the JPEG 2000 methods apply the
+multi-component transform, so the output's Photometric Interpretation
+becomes \code{YBR_RCT} (lossless) or \code{YBR_ICT} (lossy), as DICOM PS3.5 A.4.4
+requires. \code{\link[=dicom_decompress]{dicom_decompress()}} converts it back to \code{RGB}. Lossy output also
+sets Lossy Image Compression (0028,2110), its ratio (0028,2112) and method
+(0028,2114).
 }
 \examples{
 dcm_file <- system.file("extdata", "example.dcm", package = "dicomtk")
 rle_file <- dicom_compress(dcm_file)
 file.exists(rle_file)
 unlink(rle_file)
+
+# JPEG 2000, when this build has OpenJPEG:
+if (dicom_capabilities("jpeg2000")) {
+  j2k_file <- dicom_compress(dcm_file, method = "j2k")
+  back <- dicom_decompress(j2k_file)
+  identical(
+    as.numeric(read_dicom_pixels(back, rescale = FALSE)),
+    as.numeric(read_dicom_pixels(dcm_file, rescale = FALSE))
+  )
+  unlink(c(j2k_file, back))
+}
+}
+\seealso{
+\code{\link[=dicom_decompress]{dicom_decompress()}}, \code{\link[=dicom_codecs]{dicom_codecs()}}, \code{\link[=dicom_capabilities]{dicom_capabilities()}}
 }

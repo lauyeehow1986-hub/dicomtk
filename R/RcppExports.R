@@ -17,6 +17,10 @@ cpp_dcm_transcode_rle <- function(in_path, out_path, compress = TRUE) {
     .Call(`_dicomtk_cpp_dcm_transcode_rle`, in_path, out_path, compress)
 }
 
+cpp_dcm_transcode_j2k <- function(in_path, out_path, lossless = TRUE, rate = 10.0) {
+    .Call(`_dicomtk_cpp_dcm_transcode_j2k`, in_path, out_path, lossless, rate)
+}
+
 cpp_dcmtk_lib_decompress <- function(in_path, out_path) {
     .Call(`_dicomtk_cpp_dcmtk_lib_decompress`, in_path, out_path)
 }

@@ -57,6 +57,20 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cpp_dcm_transcode_j2k
+bool cpp_dcm_transcode_j2k(const std::string& in_path, const std::string& out_path, bool lossless, double rate);
+RcppExport SEXP _dicomtk_cpp_dcm_transcode_j2k(SEXP in_pathSEXP, SEXP out_pathSEXP, SEXP losslessSEXP, SEXP rateSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const std::string& >::type in_path(in_pathSEXP);
+    Rcpp::traits::input_parameter< const std::string& >::type out_path(out_pathSEXP);
+    Rcpp::traits::input_parameter< bool >::type lossless(losslessSEXP);
+    Rcpp::traits::input_parameter< double >::type rate(rateSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_dcm_transcode_j2k(in_path, out_path, lossless, rate));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cpp_dcmtk_lib_decompress
 bool cpp_dcmtk_lib_decompress(const std::string& in_path, const std::string& out_path);
 RcppExport SEXP _dicomtk_cpp_dcmtk_lib_decompress(SEXP in_pathSEXP, SEXP out_pathSEXP) {
@@ -619,6 +633,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_dicomtk_cpp_dcm_to_json", (DL_FUNC) &_dicomtk_cpp_dcm_to_json, 1},
     {"_dicomtk_cpp_dcm_extract_pdf", (DL_FUNC) &_dicomtk_cpp_dcm_extract_pdf, 2},
     {"_dicomtk_cpp_dcm_transcode_rle", (DL_FUNC) &_dicomtk_cpp_dcm_transcode_rle, 3},
+    {"_dicomtk_cpp_dcm_transcode_j2k", (DL_FUNC) &_dicomtk_cpp_dcm_transcode_j2k, 4},
     {"_dicomtk_cpp_dcmtk_lib_decompress", (DL_FUNC) &_dicomtk_cpp_dcmtk_lib_decompress, 2},
     {"_dicomtk_cpp_hmac_sha256_hex", (DL_FUNC) &_dicomtk_cpp_hmac_sha256_hex, 2},
     {"_dicomtk_cpp_pbkdf2_sha256", (DL_FUNC) &_dicomtk_cpp_pbkdf2_sha256, 4},

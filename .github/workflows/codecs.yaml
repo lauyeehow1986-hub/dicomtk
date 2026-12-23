@@ -121,6 +121,84 @@ jobs:
           DICOMTK_REQUIRE_CODECS: jpeg2000,htj2k
         run: Rscript -e 'testthat::test_local(reporter = "summary", stop_on_failure = TRUE)'
 
+      # Our own decoder agreeing with our own encoder proves little. pydicom
+      # is an independent implementation, so make it read what we wrote.
+      - name: Install pydicom for cross-implementation checks
+        if: runner.os == 'Linux'
+        run: |
+          python3 -m pip install --quiet --upgrade pip
+          python3 -m pip install --quiet pydicom numpy pylibjpeg pylibjpeg-openjpeg
+
+      - name: Write JPEG 2000 with dicomtk
+        if: runner.os == 'Linux'
+        shell: Rscript {0}
+        run: |
+          src <- file.path(Sys.getenv("DICOMTK_FIXTURE_DIR"), "ct_pydicom_small",
+                           "CT_small.dcm")
+          if (!file.exists(src)) {
+            cat("CT fixture not cached; skipping interop check\n"); quit(status = 0)
+          }
+          dir.create("interop", showWarnings = FALSE)
+          file.copy(src, "interop/source.dcm", overwrite = TRUE)
+          dicomtk::dicom_compress(src, "interop/lossless.dcm", method = "j2k")
+          dicomtk::dicom_compress(src, "interop/lossy.dcm",
+                                  method = "j2k_lossy", ratio = 10)
+          # RGB exercises the multi-component transform (YBR_RCT / YBR_ICT).
+          rgb <- system.file("extdata", "fixtures", "rgb8_planar1.dcm",
+                             package = "dicomtk")
+          if (nzchar(rgb)) {
+            file.copy(rgb, "interop/rgb_source.dcm", overwrite = TRUE)
+            dicomtk::dicom_compress(rgb, "interop/rgb_lossless.dcm", method = "j2k")
+          }
+
+      - name: pydicom must decode dicomtk's JPEG 2000 bit-exactly
+        if: runner.os == 'Linux'
+        run: |
+          if [ ! -f interop/lossless.dcm ]; then
+            echo "nothing written; skipping"; exit 0
+          fi
+          python3 -I - <<'PY'
+          import sys
+          import numpy as np, pydicom
+
+          failures = []
+
+          def check_lossless(src, enc, label):
+              r = pydicom.dcmread(src).pixel_array.astype(np.int64)
+              ds = pydicom.dcmread(enc)
+              a = ds.pixel_array.astype(np.int64)
+              ok = np.array_equal(a, r)
+              print(f"{label}: ts={ds.file_meta.TransferSyntaxUID} "
+                    f"PI={ds.PhotometricInterpretation} -> "
+                    f"{'EXACT' if ok else 'MISMATCH'}")
+              if not ok:
+                  failures.append(f"{label}: pydicom decoded different pixels")
+
+          check_lossless("interop/source.dcm", "interop/lossless.dcm", "mono lossless")
+          import os
+          if os.path.exists("interop/rgb_lossless.dcm"):
+              check_lossless("interop/rgb_source.dcm", "interop/rgb_lossless.dcm",
+                             "rgb lossless")
+
+          ref = pydicom.dcmread("interop/source.dcm").pixel_array.astype(np.int64)
+          ds = pydicom.dcmread("interop/lossy.dcm")
+          a = ds.pixel_array.astype(np.int64)
+          err = np.abs(a - ref).mean()
+          span = ref.max() - ref.min()
+          print(f"lossy: mean|err|={err:.2f} over range {span}, "
+                f"LossyImageCompression={ds.get('LossyImageCompression')} "
+                f"ratio={ds.get('LossyImageCompressionRatio')}")
+          if err > 0.02 * span:
+              failures.append("lossy output differs from the source by too much")
+          if str(ds.get("LossyImageCompression")) != "01":
+              failures.append("LossyImageCompression (0028,2110) was not set")
+
+          if failures:
+              print("::error::" + "; ".join(failures))
+              sys.exit(1)
+          print("pydicom agrees with dicomtk on every file.")
+          PY
+
   without-openjpeg:
     runs-on: ubuntu-latest
     name: without OpenJPEG (optional path)

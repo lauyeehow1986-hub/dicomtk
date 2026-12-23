@@ -30,3 +30,5 @@ src/Makevars.win
 # Git worktrees
 .worktrees/
 
+# macOS Finder metadata
+.DS_Store

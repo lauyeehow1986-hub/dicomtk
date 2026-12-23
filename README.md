@@ -30,6 +30,80 @@ Or install from GitHub:
 remotes::install_github("lauyeehow1986-hub/dicomtk")
 ```
 
+### Optional: JPEG 2000 and HTJ2K support
+
+`dicomtk` decodes uncompressed, Deflated and RLE Lossless pixel data out of
+the box, and JPEG / JPEG-LS through DCMTK. **JPEG 2000 and HTJ2K need one
+extra system library**, because DCMTK's own JPEG 2000 module (`dcmjp2k`) is a
+commercial OFFIS product and is not part of the open-source toolkit.
+`dicomtk` uses [OpenJPEG](https://www.openjpeg.org) (BSD-2-Clause) instead.
+
+| Transfer syntax | UID | Needs |
+|---|---|---|
+| JPEG 2000 Lossless / JPEG 2000 | `1.2.840.10008.1.2.4.90` / `.91` | OpenJPEG |
+| HTJ2K Lossless / RPCL / HTJ2K | `1.2.840.10008.1.2.4.201` / `.202` / `.203` | OpenJPEG **>= 2.5.0** |
+
+Install OpenJPEG first:
+
+```sh
+brew install openjpeg                       # macOS
+sudo apt install libopenjp2-7-dev           # Debian / Ubuntu
+sudo dnf install openjpeg2-devel            # Fedora / RHEL
+pacman -S mingw-w64-ucrt-x86_64-openjpeg2   # Windows, in the Rtools shell
+```
+
+then **reinstall `dicomtk` from source** so its `configure` script picks the
+library up (a pre-built binary will not have it compiled in):
+
+```r
+install.packages("dicomtk", type = "source")
+# or: remotes::install_github("lauyeehow1986-hub/dicomtk")
+```
+
+`configure` finds OpenJPEG with `pkg-config`, and failing that by searching
+the usual install prefixes. To point it somewhere specific, or to opt out:
+
+```sh
+OPENJPEG_CFLAGS="-I/opt/openjpeg/include/openjpeg-2.5" \
+OPENJPEG_LIBS="-L/opt/openjpeg/lib -lopenjp2" R CMD INSTALL .
+
+DICOMTK_DISABLE_OPENJPEG=1 R CMD INSTALL .   # build without it
+```
+
+#### Checking that it worked
+
+`dicom_capabilities()` reports what this build can do, and `dicom_codecs()`
+breaks it down per transfer syntax:
+
+```r
+library(dicomtk)
+
+dicom_capabilities(c("jpeg2000", "htj2k"))
+#> jpeg2000    htj2k
+#>     TRUE     TRUE
+
+dicom_info()[, c("openjpeg_version", "htj2k")]
+#> # A tibble: 1 x 2
+#>   openjpeg_version htj2k
+#>   <chr>            <lgl>
+#> 1 2.5.4            TRUE
+
+subset(dicom_codecs(), grepl("4\\.(90|91|20)", transfer_syntax),
+       c(transfer_syntax, name, decodable))
+```
+
+If `jpeg2000` is `FALSE`, OpenJPEG was not found at build time. If `htj2k`
+alone is `FALSE`, OpenJPEG is older than 2.5.0. In both cases
+`dicom_decompress()` says so and tells you what to install.
+
+Both are also covered by the test suite, which skips these transfer syntaxes
+when no decoder is present. To make a missing codec a **failure** instead of a
+skip — useful in CI, where a silent skip looks green — set:
+
+```sh
+DICOMTK_REQUIRE_CODECS=jpeg2000,htj2k Rscript -e 'testthat::test_local()'
+```
+
 ---
 
 ## How to Use `dicomtk`
@@ -112,5 +186,30 @@ pyr <- read_dicom_wsi_pyramid(wsi_dir)
 region <- wsi_stitch_region(pyr, level = 1L, x = 1L, y = 1L, width = 64L, height = 64L)
 ```
 
-### 7. Documentation & Vignettes
+### 7. Compressed Pixel Data (RLE, JPEG, JPEG 2000, HTJ2K)
+```r
+# What can this build decode?
+dicom_capabilities(c("rle", "jpeg", "jpeg_ls", "jpeg2000", "htj2k"))
+dicom_codecs()
+
+# Decompress any supported transfer syntax to Explicit VR Little Endian
+plain <- dicom_decompress(compressed_file)
+
+# Compress: RLE Lossless, JPEG 2000 lossless, or JPEG 2000 lossy
+rle  <- dicom_compress(dcm_file, method = "rle")
+j2k  <- dicom_compress(dcm_file, method = "j2k")                  # 1.2.840.10008.1.2.4.90
+lossy <- dicom_compress(dcm_file, method = "j2k_lossy", ratio = 10) # ...4.91
+
+# Lossless round-trips are bit-exact
+identical(
+  as.numeric(read_dicom_pixels(dicom_decompress(j2k), rescale = FALSE)),
+  as.numeric(read_dicom_pixels(dcm_file, rescale = FALSE))
+)
+```
+
+JPEG 2000 compression needs OpenJPEG (see
+[Installation](#optional-jpeg-2000-and-htj2k-support)). HTJ2K is **decode
+only** — OpenJPEG has no HTJ2K encoder.
+
+### 8. Documentation & Vignettes
 Browse the full function reference and vignettes on the [pkgdown site](https://lauyeehow1986-hub.github.io/dicomtk/).
