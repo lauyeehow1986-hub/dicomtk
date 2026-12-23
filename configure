@@ -34,6 +34,130 @@ elif command -v pkg-config >/dev/null 2>&1 && pkg-config --exists dcmdata 2>/dev
   fi
 fi
 
+# ---------------------------------------------------------------------------
+# Optional JPEG 2000 / HTJ2K decoding via OpenJPEG (BSD-2-Clause).
+#
+# DCMTK's own JPEG 2000 module (dcmjp2k) is a commercial OFFIS product, so the
+# .90/.91/.201/.202/.203 transfer syntaxes are decoded with OpenJPEG instead.
+# HTJ2K decoding needs OpenJPEG >= 2.5.0.
+#
+# Detection order: OPENJPEG_CFLAGS/OPENJPEG_LIBS, then pkg-config, then a
+# search of the usual install prefixes. Nothing is hard-coded into the shipped
+# sources: whatever is found is written into the generated src/Makevars on the
+# machine doing the install. Set DICOMTK_DISABLE_OPENJPEG=1 to skip it. Every
+# path is optional, so a failed probe just leaves JPEG 2000 unsupported.
+# ---------------------------------------------------------------------------
+if [ -z "${DICOMTK_DISABLE_OPENJPEG}" ]; then
+
+  # R always exports R_HOME to configure; the fallback is for a manual run.
+  if [ -z "${R_HOME}" ]; then
+    R_HOME=$(R RHOME 2>/dev/null)
+  fi
+  if [ -z "${R_HOME}" ] || [ ! -x "${R_HOME}/bin/R" ]; then
+    echo "* Cannot locate R to probe for OpenJPEG; JPEG 2000 / HTJ2K disabled."
+  else
+    RBIN="${R_HOME}/bin/R"
+    OPJ_CC=$("${RBIN}" CMD config CC 2>/dev/null)
+    OPJ_CFLAGS_R=$("${RBIN}" CMD config CFLAGS 2>/dev/null)
+    OPJ_CPPFLAGS_R=$("${RBIN}" CMD config CPPFLAGS 2>/dev/null)
+    OPJ_LDFLAGS_R=$("${RBIN}" CMD config LDFLAGS 2>/dev/null)
+
+    OPJ_TESTDIR=$(mktemp -d 2>/dev/null || echo "./.dicomtk-conftest")
+    mkdir -p "${OPJ_TESTDIR}"
+    cat > "${OPJ_TESTDIR}/conftest.c" <<'OPJEOF'
+#include <stdio.h>
+#include <openjpeg.h>
+int main(void) {
+  opj_codec_t *c = opj_create_decompress(OPJ_CODEC_J2K);
+  if (c) opj_destroy_codec(c);
+  printf("%d\n", OPJ_VERSION_MAJOR * 10000 + OPJ_VERSION_MINOR * 100 + OPJ_VERSION_BUILD);
+  return 0;
+}
+OPJEOF
+
+    # Compiles, links and runs the probe with "$1" as CFLAGS and "$2" as LIBS.
+    # On success sets OPJ_VERNUM to the detected version as MMmmbb.
+    opj_try() {
+      OPJ_VERNUM=0
+      ${OPJ_CC} ${OPJ_CFLAGS_R} ${OPJ_CPPFLAGS_R} $1 \
+        "${OPJ_TESTDIR}/conftest.c" -o "${OPJ_TESTDIR}/conftest" \
+        ${OPJ_LDFLAGS_R} $2 >/dev/null 2>&1 || return 1
+      OPJ_VERNUM=$("${OPJ_TESTDIR}/conftest" 2>/dev/null)
+      # Cross-compiled or otherwise unrunnable: accept the link, assume < 2.5.
+      case "${OPJ_VERNUM}" in
+        ''|*[!0-9]*) OPJ_VERNUM=0 ;;
+      esac
+      return 0
+    }
+
+    # Build the list of (CFLAGS|LIBS|label) candidates to try, in order.
+    OPJ_CANDIDATES=""
+    if [ -n "${OPENJPEG_CFLAGS}" ] || [ -n "${OPENJPEG_LIBS}" ]; then
+      OPJ_CANDIDATES="${OPENJPEG_CFLAGS}|${OPENJPEG_LIBS:--lopenjp2}|OPENJPEG_CFLAGS/OPENJPEG_LIBS"
+    else
+      if command -v pkg-config >/dev/null 2>&1 && pkg-config --exists libopenjp2 2>/dev/null; then
+        OPJ_CANDIDATES="$(pkg-config --cflags libopenjp2)|$(pkg-config --libs libopenjp2)|pkg-config libopenjp2 $(pkg-config --modversion libopenjp2)"
+      fi
+      # Headers live in a versioned directory (openjpeg-2.5/openjpeg.h), so a
+      # bare -lopenjp2 only works where the compiler already sees that dir.
+      OPJ_CANDIDATES="${OPJ_CANDIDATES}
+|-lopenjp2|compiler default search path"
+      OPJ_PREFIXES="/usr /usr/local /opt/homebrew /opt/local /sw"
+      if command -v brew >/dev/null 2>&1; then
+        OPJ_BREW=$(brew --prefix openjpeg 2>/dev/null)
+        [ -n "${OPJ_BREW}" ] && OPJ_PREFIXES="${OPJ_BREW} ${OPJ_PREFIXES}"
+      fi
+      for p in ${OPJ_PREFIXES}; do
+        for inc in "${p}"/include/openjpeg-2.*; do
+          [ -f "${inc}/openjpeg.h" ] || continue
+          for libdir in "${p}/lib" "${p}/lib64" "${p}/lib/x86_64-linux-gnu" "${p}/lib/aarch64-linux-gnu"; do
+            [ -d "${libdir}" ] || continue
+            OPJ_CANDIDATES="${OPJ_CANDIDATES}
+-I${inc}|-L${libdir} -lopenjp2|${inc}"
+          done
+        done
+      done
+    fi
+
+    OPJ_FOUND=no
+    OLD_IFS="${IFS}"
+    IFS='
+'
+    for cand in ${OPJ_CANDIDATES}; do
+      IFS="${OLD_IFS}"
+      [ -n "${cand}" ] || continue
+      c_flags=$(printf '%s' "${cand}" | cut -d'|' -f1)
+      c_libs=$(printf '%s' "${cand}" | cut -d'|' -f2)
+      c_label=$(printf '%s' "${cand}" | cut -d'|' -f3)
+      if opj_try "${c_flags}" "${c_libs}"; then
+        PKG_CPPFLAGS="${PKG_CPPFLAGS} -DDICOMTK_HAVE_OPENJPEG ${c_flags}"
+        PKG_LIBS="${PKG_LIBS} ${c_libs}"
+        if [ "${OPJ_VERNUM}" -ge 20500 ]; then
+          PKG_CPPFLAGS="${PKG_CPPFLAGS} -DDICOMTK_HAVE_HTJ2K"
+          echo "* OpenJPEG found (${c_label}): JPEG 2000 and HTJ2K decoding enabled"
+        else
+          echo "* OpenJPEG found (${c_label}): JPEG 2000 decoding enabled; HTJ2K needs >= 2.5.0"
+        fi
+        OPJ_FOUND=yes
+        break
+      fi
+      IFS='
+'
+    done
+    IFS="${OLD_IFS}"
+
+    if [ "${OPJ_FOUND}" = "no" ]; then
+      echo "* OpenJPEG not found; JPEG 2000 / HTJ2K decoding disabled."
+      echo "  Install it and reinstall dicomtk to enable it:"
+      echo "    macOS   brew install openjpeg"
+      echo "    Debian  apt install libopenjp2-7-dev"
+      echo "    Fedora  dnf install openjpeg2-devel"
+      echo "  Or point at an existing copy with OPENJPEG_CFLAGS / OPENJPEG_LIBS."
+    fi
+    rm -rf "${OPJ_TESTDIR}"
+  fi
+fi
+
 sed -e "s|@PKG_CPPFLAGS@|${PKG_CPPFLAGS}|g" \
     -e "s|@PKG_LIBS@|${PKG_LIBS}|g" \
     src/Makevars.in > src/Makevars

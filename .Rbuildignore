@@ -22,3 +22,5 @@
 ^dev$
 ^\.worktrees$
 ^data-raw$
+^src/Makevars$
+^src/Makevars\.win$

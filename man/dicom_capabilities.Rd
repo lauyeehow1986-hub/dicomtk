@@ -19,7 +19,10 @@ library.}
 via \code{getOption("dicomtk.dcmtk_bin")}, \code{DCMTK_BIN}, or the \code{PATH}.}
 \item{\code{rle}, \code{deflate}, \code{jpeg}, \code{jpeg_lossless}, \code{jpeg_ls}, \code{jpeg2000},
 \code{htj2k}}{\code{\link[=dicom_decompress]{dicom_decompress()}} can decode that transfer syntax family.
-See \code{\link[=dicom_codecs]{dicom_codecs()}} for the per-transfer-syntax breakdown.}
+See \code{\link[=dicom_codecs]{dicom_codecs()}} for the per-transfer-syntax breakdown. \code{jpeg2000}
+and \code{htj2k} come from the optional OpenJPEG build dependency (HTJ2K
+needs OpenJPEG >= 2.5.0), not from DCMTK, whose JPEG 2000 module is a
+commercial add-on; see \code{\link[=dicom_decompress]{dicom_decompress()}} for how to enable them.}
 \item{\code{network}}{DIMSE networking (\code{\link[=dicom_echo]{dicom_echo()}}, \code{\link[=dicom_find]{dicom_find()}}, ...);
 always native.}
 \item{\code{nifti}}{NIfTI export (\code{\link[=dicom_to_nifti]{dicom_to_nifti()}}); needs \pkg{RNifti}.}
