@@ -2,18 +2,25 @@ name: Sync Upstream DCMTK
 
 on:
   schedule:
-    # Runs automatically every Monday at 03:00 UTC to check DCMTK/dcmtk for updates
+    # Runs every Monday at 03:00 UTC. Syncs from a pinned DCMTK release (see
+    # upstream_ref below; bump it by hand for a new release) and proposes any
+    # change as a pull request. It never pushes to main.
     - cron: '0 3 * * 1'
   workflow_dispatch:
     inputs:
       upstream_ref:
-        description: 'Upstream DCMTK git branch or tag to synchronize'
+        description: 'Upstream DCMTK release tag to synchronize'
         required: false
-        default: 'master'
+        default: 'DCMTK-3.7.1'
         type: string
 
 permissions:
   contents: write
+  pull-requests: write
+  actions: write # to start the check workflows on the sync branch
+
+concurrency:
+  group: sync-upstream-dcmtk
 
 jobs:
   sync-dcmtk:
@@ -26,7 +33,7 @@ jobs:
 
       - name: Checkout upstream OFFIS DCMTK
         env:
-          UPSTREAM_REF: ${{ inputs.upstream_ref || 'master' }}
+          UPSTREAM_REF: ${{ inputs.upstream_ref || 'DCMTK-3.7.1' }}
         run: |
           rm -rf ../dcmtk_upstream
           git clone --depth 1 --branch "$UPSTREAM_REF" https://github.com/DCMTK/dcmtk.git ../dcmtk_upstream
@@ -40,18 +47,43 @@ jobs:
         run: |
           Rscript tools/bundle_dcmtk.R ../dcmtk_upstream
 
-      - name: Check for upstream changes and commit
+      - name: Propose upstream changes as a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_BRANCH: chore/dcmtk-sync
         run: |
           git status -s
-          if [ -n "$(git status --porcelain)" ]; then
-            UPSTREAM_SHA=$(git -C ../dcmtk_upstream rev-parse --short HEAD)
-            UPSTREAM_VER=$(head -n 1 ../dcmtk_upstream/VERSION | tr -d '[:space:]')
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/dicom_tags.rda inst/extdata/dicom.dic inst/extdata/dcmtk_upstream_version.txt src/dcmtk_dict_builtin.h inst/include/dcmtk
-            git commit -m "chore(dcmtk): auto-sync upstream DCMTK ${UPSTREAM_VER} (${UPSTREAM_SHA})"
-            git push origin HEAD:main
-            echo "Pushed upstream DCMTK sync commit (${UPSTREAM_VER} @ ${UPSTREAM_SHA})."
-          else
+          if [ -z "$(git status --porcelain)" ]; then
             echo "Already in sync with upstream DCMTK/dcmtk."
+            exit 0
+          fi
+
+          UPSTREAM_SHA=$(git -C ../dcmtk_upstream rev-parse --short HEAD)
+          UPSTREAM_VER=$(head -n 1 ../dcmtk_upstream/VERSION | tr -d '[:space:]')
+          TITLE="chore(dcmtk): sync upstream DCMTK ${UPSTREAM_VER} (${UPSTREAM_SHA})"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$SYNC_BRANCH"
+          git add data/dicom_tags.rda inst/extdata/dicom.dic inst/extdata/dcmtk_upstream_version.txt src/dcmtk_dict_builtin.h inst/include/dcmtk
+          git commit -m "$TITLE"
+
+          # The branch belongs to this job and is rebuilt from main each time.
+          # Leave it alone if it already holds exactly these files.
+          if git fetch origin "$SYNC_BRANCH" && git diff --quiet HEAD FETCH_HEAD; then
+            echo "$SYNC_BRANCH is already up to date."
+          else
+            git push --force origin "HEAD:$SYNC_BRANCH"
+            # Pushes made with the workflow token start no workflows by
+            # themselves, so start the checks explicitly.
+            gh workflow run R-CMD-check.yaml --ref "$SYNC_BRANCH"
+            gh workflow run codecs.yaml --ref "$SYNC_BRANCH"
+          fi
+
+          if [ -n "$(gh pr list --head "$SYNC_BRANCH" --base main --state open --json number --jq '.[].number')" ]; then
+            echo "A pull request for $SYNC_BRANCH is already open."
+          elif ! gh pr create --base main --head "$SYNC_BRANCH" --title "$TITLE" \
+              --body "Automated sync from DCMTK/dcmtk. Review the diff and wait for the checks on this branch before merging."; then
+            echo "::error::Changes are on $SYNC_BRANCH but the pull request could not be created. Open it at ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/main...${SYNC_BRANCH}"
+            exit 1
           fi
