@@ -40,6 +40,7 @@ dic_df <- dic_df[!duplicated(dic_df$tag, fromLast = TRUE), ]
 
 # Load existing dicom_tags.rda to preserve human-readable names where available
 legacy_rda <- file.path(pkg_dir, "data", "dicom_tags.rda")
+old_tags <- NULL
 if (file.exists(legacy_rda)) {
   env <- new.env(parent = emptyenv())
   load(legacy_rda, envir = env)
@@ -73,8 +74,14 @@ dicom_tags <- data.frame(
 )
 rownames(dicom_tags) <- NULL
 
-save(dicom_tags, file = file.path(pkg_dir, "data", "dicom_tags.rda"), compress = "xz")
-cat("Updated data/dicom_tags.rda with", nrow(dicom_tags), "DICOM tags from DCMTK 3.7.1.\n")
+# save() stamps the writing R version into the file, so rewriting an unchanged
+# table with a newer R would look like an upstream change.
+if (identical(old_tags, dicom_tags)) {
+  cat("data/dicom_tags.rda is unchanged (", nrow(dicom_tags), " DICOM tags).\n", sep = "")
+} else {
+  save(dicom_tags, file = legacy_rda, compress = "xz")
+  cat("Updated data/dicom_tags.rda with", nrow(dicom_tags), "DICOM tags from DCMTK 3.7.1.\n")
+}
 
 # Generate C++ built-in dictionary header for exact, zero-overhead tag lookups
 std_idx <- grepl("^\\([0-9A-F]{4},[0-9A-F]{4}\\)$", dicom_tags$tag)
